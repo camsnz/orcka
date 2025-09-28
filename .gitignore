@@ -1,4 +1,7 @@
-
 bin/
+etc/reports/
+
 node_modules/
 tmp/
+
+.orcka
