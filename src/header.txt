@@ -4,8 +4,8 @@
  * 
  * orcka - A CLI tool to calculate deterministic SHA sums from various inputs
  * Generated on: ${BUILD_DATE}
- * Ref: https://github.com/orcka/orcka/blob/${GIT_SHA}/${DIR_PATH}/README.md
+ * Ref: https://github.com/camsnz/orcka/blob/${GIT_SHA}/${DIR_PATH}/README.md
  * 
- * Source: https://github.com/orcka/orcka/tree/${GIT_BRANCH}/${DIR_PATH}/
+ * Source: https://github.com/camsnz/orcka/tree/${GIT_BRANCH}/${DIR_PATH}/
  * Version: ${GIT_SHA}
  */

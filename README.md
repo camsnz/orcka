@@ -8,10 +8,10 @@ Install orcka directly from the Git repository using pnpm:
 
 ```bash
 # Install as development dependency
-pnpm add -D git+https://github.com/orcka/orcka.git
+pnpm add -D git+https://github.com/camsnz/orcka.git
 
 # Or install globally
-pnpm add -g git+https://github.com/orcka/orcka.git
+pnpm add -g git+https://github.com/camsnz/orcka.git
 ```
 
 Once installed, the tool is available in your project:
@@ -258,3 +258,43 @@ node bin/orcka.cjs calculate --file docker-sha.yml
 ## License
 
 MIT
+
+
+## tsconfig stuff
+```
+
+    // "compilerOptions": {
+    //     "allowImportingTsExtensions": true,
+    //     "allowUnreachableCode": false,
+    //     "allowUnusedLabels": false,
+    //     "checkJs": true,
+    //     "composite": true,
+    //     "emitDeclarationOnly": true,
+    //     "esModuleInterop": true,
+    //     "exactOptionalPropertyTypes": true,
+    //     "forceConsistentCasingInFileNames": true,
+    //     "isolatedModules": true,
+    //     "lib": ["dom", "esnext"],
+    //     "module": "esnext",
+    //     "moduleResolution": "Bundler",
+    //     "noFallthroughCasesInSwitch": true,
+    //     "noImplicitOverride": true,
+    //     "noImplicitReturns": true,
+    //     "noPropertyAccessFromIndexSignature": true,
+    //     "noUncheckedIndexedAccess": true,
+    //     "noUnusedLocals": true,
+    //     "noUnusedParameters": true,
+    //     "outDir": "...",
+    //     "paths": {
+    //         "@lib1/*": [".../lib1/src/*"]
+    //     },
+    //     "rootDir": "./src",
+    //     "skipLibCheck": true,
+    //     "sourceMap": true,
+    //     "strict": true,
+    //     "target": "es2022",
+    //     "tsBuildInfoFile": "...tsbuildinfo"
+    // },
+    // "exclude": ["tests"],
+    // "references": [{ "path": ".../lib1" }]
+```

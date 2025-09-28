@@ -7,7 +7,7 @@ const BUILD_INFO = {
   buildDate: "${BUILD_DATE}",
   gitSha: "${GIT_SHA}",
   gitBranch: "${GIT_BRANCH}",
-  repoUrl: "https://github.com/orcka/orcka",
+  repoUrl: "https://github.com/camsnz/orcka",
 };
 
 /**

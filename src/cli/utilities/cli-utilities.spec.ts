@@ -77,7 +77,7 @@ describe("cli-utilities", () => {
       expect(versionCall).toContain("${GIT_SHA}");
       expect(builtCall).toContain("${BUILD_DATE}");
       expect(branchCall).toContain("${GIT_BRANCH}");
-      expect(sourceCall).toContain("github.com/orcka/orcka");
+      expect(sourceCall).toContain("github.com/camsnz/orcka");
     });
   });
 
@@ -201,9 +201,9 @@ describe("cli-utilities", () => {
 
     it("should contain correct repository URL", () => {
       expect(BUILD_INFO_CONFIG.repoUrl).toContain(
-        "github.com/orcka/orcka",
+        "github.com/camsnz/orcka",
       );
-      expect(BUILD_INFO_CONFIG.repoUrl).toContain("app/orcka");
+      expect(BUILD_INFO_CONFIG.repoUrl).toContain("bin/orcka");
     });
   });
 

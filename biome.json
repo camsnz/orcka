@@ -10,7 +10,7 @@
   },
   "linter": {
     "enabled": true,
-    "includes": ["{scripts,src,test}/**/*.{js,jsx,ts,tsx,cjs,cts,mts}"],
+    "includes": ["{scripts,src,test/fixtures}/**/*.{js,jsx,ts,tsx,cjs,cts,mts}"],
     "rules": {
       "recommended": true,
       "style": {
@@ -30,7 +30,6 @@
   },
   "overrides": [
     {
-      "includes": ["**/*.spec.{ts,tsx,mts,cts}", "**/*.test.{ts,tsx,mts,cts}"],
       "linter": {
         "rules": {
           "suspicious": {

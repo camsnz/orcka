@@ -41,40 +41,5 @@
     }
   },
   "include": ["src/**/*"],
-  "exclude": ["node_modules", "bin", "**/*.spec.ts", "**/*.test.ts"]
+  "exclude": ["node_modules", "bin", "test/examples", "**/*.spec.ts", "**/*.test.ts"]
 }
-
-    // "compilerOptions": {
-    //     "allowImportingTsExtensions": true,
-    //     "allowUnreachableCode": false,
-    //     "allowUnusedLabels": false,
-    //     "checkJs": true,
-    //     "composite": true,
-    //     "emitDeclarationOnly": true,
-    //     "esModuleInterop": true,
-    //     "exactOptionalPropertyTypes": true,
-    //     "forceConsistentCasingInFileNames": true,
-    //     "isolatedModules": true,
-    //     "lib": ["dom", "esnext"],
-    //     "module": "esnext",
-    //     "moduleResolution": "Bundler",
-    //     "noFallthroughCasesInSwitch": true,
-    //     "noImplicitOverride": true,
-    //     "noImplicitReturns": true,
-    //     "noPropertyAccessFromIndexSignature": true,
-    //     "noUncheckedIndexedAccess": true,
-    //     "noUnusedLocals": true,
-    //     "noUnusedParameters": true,
-    //     "outDir": "...",
-    //     "paths": {
-    //         "@lib1/*": [".../lib1/src/*"]
-    //     },
-    //     "rootDir": "./src",
-    //     "skipLibCheck": true,
-    //     "sourceMap": true,
-    //     "strict": true,
-    //     "target": "es2022",
-    //     "tsBuildInfoFile": "...tsbuildinfo"
-    // },
-    // "exclude": ["tests"],
-    // "references": [{ "path": ".../lib1" }]
