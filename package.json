@@ -1,0 +1,57 @@
+{
+  "name": "orcka",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A CLI tool for docker build orchestration and SHA calculation.",
+  "type": "module",
+  "main": "bin/orcka.cjs",
+  "bin": {
+    "orcka": "bin/orcka.cjs"
+  },
+  "scripts": {
+    "ci": "pnpm install && pnpm test && pnpm run type-check && pnpm run build && pnpm run lint:ci",
+    "build": "vite build && node scripts/post-build.js",
+    "dev": "vite build --watch",
+    "start": "node bin/orcka.cjs",
+    "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "test:ci": "vitest run --reporter=github-actions",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:coverage:open": "vitest run --coverage && open etc/reports/index.html",
+    "test:coverage:force": "vitest run --coverage --reporter=verbose --passWithNoTests",
+    "type-check": "tsc --noEmit",
+    "type-check:ci": "tsc --noEmit --pretty false",
+    "format:imports": "organize-imports-cli tsconfig.json",
+    "format:biomejs": "biome format --fix",
+    "format": "pnpm run format:imports && pnpm run format:biomejs",
+    "lint:ci": "biome lint --reporter=summary",
+    "lint:fix": "biome lint --fix",
+    "lint": "biome lint",
+    "refactor:analyze": "node cmd/ts-analyze-names.js --suggest-renames",
+    "refactor:comments": "node cmd/ts-extract-comments.js",
+    "refactor:rename": "node cmd/ts-rename.js"
+  },
+  "dependencies": {
+    "@cdktf/hcl2json": "^0.21.0",
+    "js-yaml": "^4.1.0",
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.2.4",
+    "@types/node": "^24.5.2",
+    "@vitest/coverage-istanbul": "^3.2.4",
+    "@vitest/coverage-v8": "^3.2.4",
+    "knip": "^5.64.1",
+    "organize-imports-cli": "^0.10.0",
+    "ts-morph": "^27.0.0",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.7",
+    "vitest": "^3.2.4"
+  },
+  "packageManager": "pnpm@8.15.0",
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  }
+}

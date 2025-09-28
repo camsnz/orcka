@@ -1,0 +1,48 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.2.4/schema.json",
+  "formatter": {
+    "enabled": true,
+    "includes": [
+      "src/**/*.{js,jsx,ts,tsx,cjs,cts,mts}",
+      "*.{json,yaml,yml,js,jsx,ts,tsx,cjs,cts,mts}"
+    ],
+    "indentStyle": "space"
+  },
+  "linter": {
+    "enabled": true,
+    "includes": ["{scripts,src,test}/**/*.{js,jsx,ts,tsx,cjs,cts,mts}"],
+    "rules": {
+      "recommended": true,
+      "style": {
+        "noInferrableTypes": "warn"
+      },
+      "suspicious": {
+        "noExplicitAny": "warn",
+        "noTemplateCurlyInString": "off"
+      },
+      "complexity": {
+        "noStaticOnlyClass": "off"
+      },
+      "correctness": {
+        "noUnusedVariables": "warn"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["**/*.spec.{ts,tsx,mts,cts}", "**/*.test.{ts,tsx,mts,cts}"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noExplicitAny": "off"
+          }
+        }
+      }
+    }
+  ],
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double"
+    }
+  }
+}

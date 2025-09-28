@@ -1,0 +1,9 @@
+
+bin/
+node_modules/
+tmp/
+
+etc/reports/
+
+# WASM file for @cdktf/hcl2json - copied during build
+main.wasm.gz
