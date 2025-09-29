@@ -20,8 +20,9 @@ DESCRIPTION:
     remain manageable for AI-assisted development.
 
 OPTIONS:
-    --summary    Show only summary statistics and top 10 worst files
-    --help       Display this help message and exit
+    --summary     Show only summary statistics and top 10 worst files
+    --no-color    Disable ANSI color output (useful for programmatic parsing)
+    --help        Display this help message and exit
 
 ANALYSIS CATEGORIES:
     ✅ GOOD      Files within baseline (≤350 LoC, ≤2800 tokens)
@@ -47,11 +48,16 @@ EOF
 
 # Parse command line arguments
 SUMMARY_MODE=false
+USE_COLOR=true
 
 while [[ $# -gt 0 ]]; do
     case $1 in
         --summary)
             SUMMARY_MODE=true
+            shift
+            ;;
+        --no-color|--plain)
+            USE_COLOR=false
             shift
             ;;
         --help)
@@ -149,6 +155,10 @@ get_category() {
 # Function to get category color
 get_category_color() {
     local category="$1"
+    if [ "$USE_COLOR" != true ]; then
+        echo ''
+        return
+    fi
     case "$category" in
         "GOOD") echo '\033[0;32m' ;;      # Green
         "WARNING") echo '\033[1;33m' ;;   # Yellow
@@ -158,14 +168,24 @@ get_category_color() {
     esac
 }
 
-# Colors for output
-RED='\033[0;31m'
-YELLOW='\033[1;33m'
-GREEN='\033[0;32m'
-BLUE='\033[0;34m'
-MAGENTA='\033[0;35m'
-CYAN='\033[0;36m'
-NC='\033[0m' # No Color
+if [ "$USE_COLOR" = true ]; then
+    # Colors for output
+    RED='\033[0;31m'
+    YELLOW='\033[1;33m'
+    GREEN='\033[0;32m'
+    BLUE='\033[0;34m'
+    MAGENTA='\033[0;35m'
+    CYAN='\033[0;36m'
+    NC='\033[0m' # No Color
+else
+    RED=''
+    YELLOW=''
+    GREEN=''
+    BLUE=''
+    MAGENTA=''
+    CYAN=''
+    NC=''
+fi
 
 echo "🔍 Enhanced File Size Analysis"
 printf "📏 LoC Baseline: ${LoC_BASELINE} lines | Token Baseline: ${TOKEN_BASELINE} tokens\n"
