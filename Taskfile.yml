@@ -101,18 +101,16 @@ tasks:
     dir: "{{.TASKFILE_DIR}}"
     cmd: "./cmd/health-check.sh --help"
 
-  # Legacy CI task (deprecated - use 'task health' instead)
   ci:
-    desc: "Legacy CI tasks (deprecated - use 'task health')"
+    desc: "Run critical CI checks (fail-fast)"
     dir: "{{.TASKFILE_DIR}}"
     cmds:
       - "pnpm install"
-      - "pnpm run test:ci"
       - "pnpm run type-check:ci"
       - "pnpm run lint:ci"
-      - "./cmd/analyze-file-complexity.sh --summary"
-      - "echo 'ℹ️  Legacy CI task - consider using: task health'"
-    ignore_error: true
+      - "pnpm run build"
+      - "pnpm run test:ci"
+      - "pnpm run test:e2e"
 
   release:
     desc: "Run full distributable binary and apply tag"

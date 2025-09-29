@@ -40,11 +40,22 @@ check_file_complexity() {
     if [[ -f "cmd/analyze-file-complexity.sh" ]]; then
         local complexity_output
         if complexity_output=$(./cmd/analyze-file-complexity.sh --summary 2>/dev/null); then
-            # Check if any files are in SEVERE or BAD categories
-            if echo "$complexity_output" | grep -q "\[SEVERE\]"; then
+            # Strip ANSI color codes so category detection works regardless of terminal support
+            local sanitized_output
+            sanitized_output=$(echo "$complexity_output" | sed -E 's/\x1B\[[0-9;]*[A-Za-z]//g')
+
+            # Check if any files are outside the GOOD range
+            if echo "$sanitized_output" | grep -q "\[SEVERE\]"; then
                 print_check_result "error" "Files exceed LLM-friendly limits" "./cmd/analyze-file-complexity.sh"
                 return 2  # Error
-            elif echo "$complexity_output" | grep -q "\[BAD\]"; then
+            elif echo "$sanitized_output" | grep -q "\[BAD\]"; then
+                print_check_result "warning" "Some files significantly exceed size limits" "./cmd/analyze-file-complexity.sh"
+                return 1  # Warning
+            elif echo "$sanitized_output" | grep -Eiq "\[WARN"; then
+                print_check_result "warning" "Some files are approaching size limits" "./cmd/analyze-file-complexity.sh"
+                return 1  # Warning
+            elif echo "$sanitized_output" | grep -Eq "Warning: *[1-9]"; then
+                # Fallback: detect category distribution counts when top 10 isn't present
                 print_check_result "warning" "Some files are approaching size limits" "./cmd/analyze-file-complexity.sh"
                 return 1  # Warning
             else

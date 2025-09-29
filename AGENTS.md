@@ -1,8 +1,5 @@
 # Agent Development Guidelines
 
-## How To
-[use hcl2json](./doc/how-to/USE_HCL_PARSE.md)
-
 ## Core Principles
 
 ### Test-Driven Development
