@@ -24,6 +24,8 @@ export default defineConfig({
         "src/**/*.spec.ts",
         "src/**/*.test.ts",
         "src/test-utils/**",
+        "src/e2e/**",
+        "src/generators/reports/**",
         "src/types.ts",
         "node_modules/**",
       ],

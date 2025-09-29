@@ -44,13 +44,13 @@ check_file_complexity() {
 
             # Check if any files are outside the GOOD range
             if echo "$sanitized_output" | grep -q "\[SEVERE\]"; then
-                print_check_result "error" "Files exceed LLM-friendly limits" "./cmd/analyze-file-complexity.sh"
+                print_check_result "error" "Files exceed LLM-friendly limits" "./cmd/analyze-file-complexity.sh --summary"
                 return 2  # Error
             elif echo "$sanitized_output" | grep -q "\[BAD\]"; then
-                print_check_result "warning" "Some files significantly exceed size limits" "./cmd/analyze-file-complexity.sh"
+                print_check_result "warning" "Some files significantly exceed size limits" "./cmd/analyze-file-complexity.sh --summary"
                 return 1  # Warning
             elif echo "$sanitized_output" | grep -Eq "\[WARN"; then
-                print_check_result "warning" "Some files are approaching size limits" "./cmd/analyze-file-complexity.sh"
+                print_check_result "warning" "Some files are approaching size limits" "./cmd/analyze-file-complexity.sh --summary"
                 return 1  # Warning
             else
                 print_check_result "success" "All files within optimal size limits"
