@@ -15,6 +15,9 @@ targets:
 
   invoice-api:
     calculate_on:
+      period:
+        unit: weeks
+        number: 2
       files:
         - python-fast-api/requirements.txt
         - python-fast-api/app

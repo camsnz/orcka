@@ -190,7 +190,7 @@ export function generateTagVersion(
 ): string {
   const timestamp = period 
     ? formatTimestamp(currentTime, period)
-    : formatTimestamp(currentTime);
+    : ""; // No period specified - no timestamp
     
   // Handle empty timestamp (e.g., "none" period) - just return the hash
   if (timestamp === "") {

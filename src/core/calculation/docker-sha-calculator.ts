@@ -25,7 +25,7 @@ import {
   validateTargetsAndVariables,
   type ParsedBakeConfig
 } from "../validation/target-validator.js";
-import { displayFilesSection, collectCalculationFiles } from "../../utils/formatting/files-display.js";
+import { collectCalculationFiles } from "../../utils/formatting/files-display.js";
 import { displayTargetsSection, formatCalculationCriteria, type TargetDisplayData } from "../../utils/formatting/targets-display.js";
 
 /**
@@ -61,24 +61,7 @@ export async function calculateDockerSha(
   logger.verbose(`Starting docker-sha calculation for: ${options.inputFile}`);
 
   try {
-    // 1. Validate the docker-sha.yml file
-    logger.verbose("Validating docker-sha.yml configuration...");
-    const validationResult = await validateDockerShaFile(options.inputFile);
-    if (!validationResult.valid) {
-      for (const error of validationResult.errors) {
-        logger.error(`Validation error: ${error.message}`);
-      }
-      return {
-        success: false,
-        outputFile: "",
-        servicesCalculated: 0,
-        generatedServices: [],
-        errors: validationResult.errors.map((e) => e.message),
-      };
-    }
-    logger.verbose("✓ Configuration validation passed");
-
-    // 2. Parse the main docker-sha.yml configuration file
+    // 1. Parse the main docker-sha.yml configuration file first (for display)
     logger.verbose("Parsing docker-sha.yml configuration...");
     const shaFileContent = readFileSync(options.inputFile, "utf-8");
     config = yamlParse(shaFileContent);
@@ -88,6 +71,73 @@ export async function calculateDockerSha(
     outputFile = join(contextDir, config.project?.write || "docker-sha.hcl");
     logger.verbose(`Context directory: ${contextDir}`);
     logger.verbose(`Output file: ${outputFile}`);
+
+    // Display files being read (unless quiet mode) - show even if files are missing
+    if (!options.quiet) {
+      const filesData = collectCalculationFiles(
+        options.inputFile,
+        config.project.bake,
+        [] // No compose files in calculate command
+      );
+      
+      // Check for missing bake files and add error indicators
+      const { existsSync } = await import("node:fs");
+      console.log("");
+      console.log("orcka:> reading files:");
+      console.log(` * orcka: ${filesData.orcka[0]}`);
+      
+      if (filesData.bake.length > 0) {
+        console.log(" * bake:");
+        for (const bakeFile of filesData.bake) {
+          const bakeFilePath = join(contextDir, bakeFile);
+          const exists = existsSync(bakeFilePath);
+          const errorIcon = exists ? "" : " ❌";
+          console.log(`    - ${bakeFile}${errorIcon}`);
+        }
+      }
+      
+      if (filesData.compose.length > 0) {
+        console.log(" * compose:");
+        for (const composeFile of filesData.compose) {
+          const composeFilePath = join(contextDir, composeFile);
+          const exists = existsSync(composeFilePath);
+          const errorIcon = exists ? "" : " ❌";
+          console.log(`    - ${composeFile}${errorIcon}`);
+        }
+      }
+    }
+
+    // 2. Validate the docker-sha.yml file
+    logger.verbose("Validating docker-sha.yml configuration...");
+    const validationResult = await validateDockerShaFile(options.inputFile);
+    if (!validationResult.valid) {
+      // Show targets info before showing errors
+      if (!options.quiet) {
+        const configTargets = Object.keys(config.targets || {});
+        if (configTargets.length > 0) {
+          console.log("");
+          console.log("orcka:> targets:");
+          for (const targetName of configTargets) {
+            console.log(` - ${targetName}`);
+          }
+        }
+        
+        console.log("");
+        console.log("ERROR(s):");
+        for (const error of validationResult.errors) {
+          console.log(`❌ ${error.message}`);
+        }
+      }
+      
+      return {
+        success: false,
+        outputFile: "",
+        servicesCalculated: 0,
+        generatedServices: [],
+        errors: validationResult.errors.map((e) => e.message),
+      };
+    }
+    logger.verbose("✓ Configuration validation passed");
 
     // 3. Read and parse all bake files specified in the project config
     logger.verbose(`Processing ${config.project.bake.length} bake file(s)...`);
@@ -143,20 +193,9 @@ export async function calculateDockerSha(
           }
         }
       } catch (e) {
-        throw new Error(
-          `Failed to read or parse bake file: ${bakeFilePath}: ${e}`,
-        );
+        // Don't throw immediately - we'll show the error in the display and let validation handle it
+        logger.verbose(`Failed to read bake file ${bakeFile}: ${e}`);
       }
-    }
-
-    // Display files being read (unless quiet mode)
-    if (!options.quiet) {
-      const filesData = collectCalculationFiles(
-        options.inputFile,
-        config.project.bake,
-        [] // No compose files in calculate command
-      );
-      displayFilesSection(filesData);
     }
 
     // 4. Validate targets and TAG_VER variables
@@ -166,7 +205,35 @@ export async function calculateDockerSha(
       allBakeTargets,
       parsedBakeConfigs,
     );
+
+    // Display targets information (unless quiet mode) - show even if validation fails
+    if (!options.quiet) {
+      // Get all target names from both config and bake files
+      const configTargets = Object.keys(config.targets || {});
+      const bakeTargets = Object.keys(allBakeTargets);
+      const allTargetNames = [...new Set([...configTargets, ...bakeTargets])];
+      
+      if (allTargetNames.length > 0) {
+        console.log("");
+        console.log("orcka:> targets:");
+        for (const targetName of allTargetNames) {
+          const isInBake = targetName in allBakeTargets;
+          const errorIcon = isInBake ? "" : " ❌";
+          console.log(` - ${targetName}${errorIcon}`);
+        }
+      }
+    }
+
     if (validationErrors.length > 0) {
+      // Display errors after showing target info
+      if (!options.quiet) {
+        console.log("");
+        console.log("ERROR(s):");
+        for (const error of validationErrors) {
+          console.log(`❌ ${error}`);
+        }
+      }
+      
       return {
         success: false,
         outputFile,
@@ -195,7 +262,7 @@ export async function calculateDockerSha(
       buildHashInput,
     );
 
-    // Display targets section (unless quiet mode)
+    // Display the calculation results table (unless quiet mode)
     if (!options.quiet) {
       const targetsData: TargetDisplayData[] = generatedServices.map(service => ({
         name: service.name,

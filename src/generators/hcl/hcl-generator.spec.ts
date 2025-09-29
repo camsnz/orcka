@@ -41,10 +41,10 @@ describe("hcl-generator", () => {
       expect(result).toHaveLength(40);
     });
 
-    it("should generate full timestamp when no period", () => {
+    it("should generate no timestamp when no period", () => {
       const result = generateTagVersion(testDate, undefined, testHash);
-      // "20240912_134530_" = 17 chars total, so remove first 17 chars from hash
-      expect(result).toBe("20240912_134530_97555ec24fbd2901217a9b38");
+      // No period specified - should return just the hash
+      expect(result).toBe("8e117c7a48692bde97555ec24fbd2901217a9b38");
       expect(result).toHaveLength(40);
     });
 
