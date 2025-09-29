@@ -23,28 +23,37 @@ import type { Logger } from "../../utils/logging/logger.js";
 describe("hcl-generator", () => {
   describe("generateTagVersion", () => {
     const testDate = new Date("2024-09-12T13:45:30.000Z");
-    const testHash = "abc123def456";
+    const testHash = "8e117c7a48692bde97555ec24fbd2901217a9b38"; // 40 character hash
 
     it("should generate tag with period formatting", () => {
       const result = generateTagVersion(testDate, "hourly", testHash);
-      expect(result).toBe("20240912_13mmss_abc123def456");
+      // "20240912_13_" = 12 chars total, so remove first 12 chars from hash
+      // Hash becomes: "2bde97555ec24fbd2901217a9b38" (28 chars)
+      expect(result).toBe("20240912_13_2bde97555ec24fbd2901217a9b38");
+      expect(result).toHaveLength(40);
     });
 
     it("should generate tag with object period", () => {
       const period = { unit: "hours" as const, number: 2 };
       const result = generateTagVersion(testDate, period, testHash);
-      expect(result).toBe("20240912_13mmss_abc123def456");
+      // Same as hourly: "20240912_13_" = 12 chars total
+      expect(result).toBe("20240912_13_2bde97555ec24fbd2901217a9b38");
+      expect(result).toHaveLength(40);
     });
 
     it("should generate full timestamp when no period", () => {
       const result = generateTagVersion(testDate, undefined, testHash);
-      expect(result).toBe("20240912_134530_abc123def456");
+      // "20240912_134530_" = 17 chars total, so remove first 17 chars from hash
+      expect(result).toBe("20240912_134530_97555ec24fbd2901217a9b38");
+      expect(result).toHaveLength(40);
     });
 
     it("should handle none period", () => {
       const period = { unit: "none" as const };
       const result = generateTagVersion(testDate, period, testHash);
-      expect(result).toBe("yyyymmdd_hhmmss_abc123def456");
+      // Empty timestamp returns just the hash
+      expect(result).toBe("8e117c7a48692bde97555ec24fbd2901217a9b38");
+      expect(result).toHaveLength(40);
     });
   });
 
@@ -87,26 +96,26 @@ describe("hcl-generator", () => {
   describe("formatAlignedVariables", () => {
     it("should align variables properly", () => {
       const variables = [
-        { name: "WEB_TAG_VER", value: "20240912_134530_abc123" },
-        { name: "API_SERVER_TAG_VER", value: "20240912_134530_def456" },
-        { name: "DB_TAG_VER", value: "20240912_134530_ghi789" },
+        { name: "WEB_TAG_VER", value: "20240912_134530_555ec24fbd2901217a9b38" },
+        { name: "API_SERVER_TAG_VER", value: "20240912_134530_97555ec24fbd2901217a9b38" },
+        { name: "DB_TAG_VER", value: "20240912_134530_c24fbd2901217a9b38555ec2" },
       ];
 
       const result = formatAlignedVariables(variables);
       const lines = result.split("\n");
 
-      expect(lines[0]).toBe('WEB_TAG_VER        = "20240912_134530_abc123"');
-      expect(lines[1]).toBe('API_SERVER_TAG_VER = "20240912_134530_def456"');
-      expect(lines[2]).toBe('DB_TAG_VER         = "20240912_134530_ghi789"');
+      expect(lines[0]).toBe('WEB_TAG_VER        = "20240912_134530_555ec24fbd2901217a9b38"');
+      expect(lines[1]).toBe('API_SERVER_TAG_VER = "20240912_134530_97555ec24fbd2901217a9b38"');
+      expect(lines[2]).toBe('DB_TAG_VER         = "20240912_134530_c24fbd2901217a9b38555ec2"');
     });
 
     it("should handle single variable", () => {
       const variables = [
-        { name: "WEB_TAG_VER", value: "20240912_134530_abc123" },
+        { name: "WEB_TAG_VER", value: "20240912_134530_555ec24fbd2901217a9b38" },
       ];
 
       const result = formatAlignedVariables(variables);
-      expect(result).toBe('WEB_TAG_VER = "20240912_134530_abc123"');
+      expect(result).toBe('WEB_TAG_VER = "20240912_134530_555ec24fbd2901217a9b38"');
     });
 
     it("should handle empty variables array", () => {
@@ -118,15 +127,15 @@ describe("hcl-generator", () => {
   describe("formatSimpleVariables", () => {
     it("should format variables without alignment", () => {
       const variables = [
-        { name: "WEB_TAG_VER", value: "20240912_134530_abc123" },
-        { name: "API_SERVER_TAG_VER", value: "20240912_134530_def456" },
+        { name: "WEB_TAG_VER", value: "20240912_134530_555ec24fbd2901217a9b38" },
+        { name: "API_SERVER_TAG_VER", value: "20240912_134530_97555ec24fbd2901217a9b38" },
       ];
 
       const result = formatSimpleVariables(variables);
       const lines = result.split("\n");
 
-      expect(lines[0]).toBe('WEB_TAG_VER = "20240912_134530_abc123"');
-      expect(lines[1]).toBe('API_SERVER_TAG_VER = "20240912_134530_def456"');
+      expect(lines[0]).toBe('WEB_TAG_VER = "20240912_134530_555ec24fbd2901217a9b38"');
+      expect(lines[1]).toBe('API_SERVER_TAG_VER = "20240912_134530_97555ec24fbd2901217a9b38"');
     });
 
     it("should handle empty variables array", () => {
@@ -140,12 +149,12 @@ describe("hcl-generator", () => {
       {
         name: "web",
         varName: "WEB_TAG_VER",
-        imageTag: "20240912_134530_abc123",
+        imageTag: "20240912_134530_555ec24fbd2901217a9b38",
       },
       {
         name: "api",
         varName: "API_TAG_VER",
-        imageTag: "20240912_134530_def456",
+        imageTag: "20240912_134530_97555ec24fbd2901217a9b38",
       },
     ];
 
@@ -190,8 +199,8 @@ describe("hcl-generator", () => {
       const lines = result.split("\n");
 
       // Without alignment, shorter names won't have padding
-      expect(lines[0]).toBe('WEB_TAG_VER = "20240912_134530_abc123"');
-      expect(lines[1]).toBe('API_TAG_VER = "20240912_134530_def456"');
+      expect(lines[0]).toBe('WEB_TAG_VER = "20240912_134530_555ec24fbd2901217a9b38"');
+      expect(lines[1]).toBe('API_TAG_VER = "20240912_134530_97555ec24fbd2901217a9b38"');
     });
   });
 

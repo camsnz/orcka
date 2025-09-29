@@ -113,12 +113,12 @@ target "api" {
       const hclContent = readFileSync(outputFile, "utf-8");
       expect(hclContent).toMatch(/WEB_TAG_VER\s*=\s*"/);
       expect(hclContent).toMatch(/API_TAG_VER\s*=\s*"/);
-      // Updated regex for new YYYYMMDD_hhmmss format
+      // Updated regex for new 40-character format (timestamp + hash = 40 chars total)
       expect(hclContent).toMatch(
-        /WEB_TAG_VER\s*=\s*"\d{8}_\w{6}_[a-f0-9]{40}"/,
+        /WEB_TAG_VER\s*=\s*"[a-f0-9_]{40}"/,
       );
       expect(hclContent).toMatch(
-        /API_TAG_VER\s*=\s*"\d{8}_\w{6}_[a-f0-9]{40}"/,
+        /API_TAG_VER\s*=\s*"[a-f0-9_]{40}"/,
       );
       // Verify PULL_POLICY variables are also generated
       expect(hclContent).toMatch(/WEB_PULL_POLICY\s*=\s*"never"/);

@@ -181,20 +181,30 @@ async function processService(
 
 /**
  * Generates a tag version based on period configuration and hash
+ * Always returns a 40-character tag where timestamp replaces the beginning of the hash
  */
 export function generateTagVersion(
   currentTime: Date,
   period: DockerShaCalculateOnConfig["period"],
   hash: string,
 ): string {
-  if (period) {
-    const timestamp = formatTimestamp(currentTime, period);
-    return `${timestamp}_${hash}`;
-  } else {
-    // No period specified - use full timestamp
-    const timestamp = formatTimestamp(currentTime);
-    return `${timestamp}_${hash}`;
+  const timestamp = period 
+    ? formatTimestamp(currentTime, period)
+    : formatTimestamp(currentTime);
+    
+  // Handle empty timestamp (e.g., "none" period) - just return the hash
+  if (timestamp === "") {
+    return hash;
   }
+    
+  // Calculate how many characters the final timestamp + underscore will take
+  const finalTimestampLength = timestamp.length + 1; // +1 for underscore
+  
+  // Remove the first N characters from the hash (where N = final timestamp length)
+  // This ensures the final result is exactly 40 characters
+  const hashSuffix = hash.slice(finalTimestampLength);
+  
+  return `${timestamp}_${hashSuffix}`;
 }
 
 /**

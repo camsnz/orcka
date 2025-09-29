@@ -19,22 +19,22 @@ describe("timestamp-formatter", () => {
     describe("string period formats", () => {
       it("should format hourly period correctly", () => {
         const result = formatTimestamp(testDate, "hourly");
-        expect(result).toBe("20240912_13mmss");
+        expect(result).toBe("20240912_13");
       });
 
       it("should format weekly period correctly", () => {
         const result = formatTimestamp(testDate, "weekly");
-        expect(result).toBe("20240912_hhmmss");
+        expect(result).toBe("20240912");
       });
 
       it("should format monthly period correctly", () => {
         const result = formatTimestamp(testDate, "monthly");
-        expect(result).toBe("202409DD_hhmmss");
+        expect(result).toBe("202409");
       });
 
       it("should format yearly period correctly", () => {
         const result = formatTimestamp(testDate, "yearly");
-        expect(result).toBe("2024mmDD_hhmmss");
+        expect(result).toBe("2024");
       });
 
       it("should throw error for unknown string period", () => {
@@ -58,32 +58,32 @@ describe("timestamp-formatter", () => {
           unit: "minutes",
           number: 1,
         });
-        expect(result).toBe("20240912_1345ss");
+        expect(result).toBe("20240912_1345");
       });
 
       it("should format hours period correctly", () => {
         const result = formatTimestamp(testDate, { unit: "hours", number: 1 });
-        expect(result).toBe("20240912_13mmss");
+        expect(result).toBe("20240912_13");
       });
 
       it("should format days period correctly", () => {
         const result = formatTimestamp(testDate, { unit: "days", number: 1 });
-        expect(result).toBe("20240912_hhmmss");
+        expect(result).toBe("20240912");
       });
 
       it("should format weeks period correctly", () => {
         const result = formatTimestamp(testDate, { unit: "weeks", number: 1 });
-        expect(result).toBe("20240912_hhmmss");
+        expect(result).toBe("20240912");
       });
 
       it("should format months period correctly", () => {
         const result = formatTimestamp(testDate, { unit: "months", number: 1 });
-        expect(result).toBe("202409DD_hhmmss");
+        expect(result).toBe("202409");
       });
 
       it("should format none period correctly", () => {
         const result = formatTimestamp(testDate, { unit: "none" });
-        expect(result).toBe("yyyymmdd_hhmmss");
+        expect(result).toBe("");
       });
 
       it("should throw error for unknown object period unit", () => {
@@ -115,13 +115,13 @@ describe("timestamp-formatter", () => {
       it("should handle end of year correctly", () => {
         const endOfYear = new Date("2024-12-31T23:59:59.000Z");
         const result = formatTimestamp(endOfYear, "monthly");
-        expect(result).toBe("202412DD_hhmmss");
+        expect(result).toBe("202412");
       });
 
       it("should handle leap year correctly", () => {
         const leapDay = new Date("2024-02-29T12:00:00.000Z");
         const result = formatTimestamp(leapDay, "yearly");
-        expect(result).toBe("2024mmDD_hhmmss");
+        expect(result).toBe("2024");
       });
     });
   });
@@ -135,14 +135,14 @@ describe("timestamp-formatter", () => {
 
     it("should apply period formatting", () => {
       const result = getCurrentTimestamp("monthly");
-      // Should match YYYYMMDD_hhmmss format with masked values
-      expect(result).toMatch(/^\d{6}DD_hhmmss$/);
+      // Should match YYYYMM format (year and month only)
+      expect(result).toMatch(/^\d{6}$/);
     });
 
     it("should handle object period", () => {
       const result = getCurrentTimestamp({ unit: "hours", number: 1 });
-      // Should match YYYYMMDD_HHmmss format
-      expect(result).toMatch(/^\d{8}_\d{2}mmss$/);
+      // Should match YYYYMMDD_HH format (down to hours)
+      expect(result).toMatch(/^\d{8}_\d{2}$/);
     });
   });
 
@@ -257,11 +257,11 @@ describe("timestamp-formatter", () => {
 
       // Hourly builds - changes every hour
       const hourlyTag = formatTimestamp(buildTime, "hourly");
-      expect(hourlyTag).toBe("20240912_13mmss");
+      expect(hourlyTag).toBe("20240912_13");
 
       // Daily builds - changes every day
       const dailyTag = formatTimestamp(buildTime, { unit: "days", number: 1 });
-      expect(dailyTag).toBe("20240912_hhmmss");
+      expect(dailyTag).toBe("20240912");
 
       // No cache - always rebuilds
       const alwaysTag = formatTimestamp(buildTime);
@@ -277,7 +277,7 @@ describe("timestamp-formatter", () => {
 
       for (const date of dates) {
         const result = formatTimestamp(date, "monthly");
-        expect(result).toMatch(/^\d{6}DD_hhmmss$/);
+        expect(result).toMatch(/^\d{6}$/); // YYYYMM format
       }
     });
 
@@ -296,7 +296,8 @@ describe("timestamp-formatter", () => {
       for (const period of validPeriods) {
         const timestamp = formatTimestamp(testDate, period as PeriodConfig);
         expect(typeof timestamp).toBe("string");
-        expect(timestamp.length).toBeGreaterThan(0);
+        // Note: "none" period returns empty string, which is valid
+        expect(timestamp.length).toBeGreaterThanOrEqual(0);
       }
     });
   });

@@ -65,8 +65,8 @@ tasks:
       - "pnpm audit"
       - "pnpm run type-check"
       - "pnpm run lint"
-      - "pnpm test"
       - task: build
+      - "pnpm test"
       - task: code-hygiene
   
   # Health Assessment System (Modular)

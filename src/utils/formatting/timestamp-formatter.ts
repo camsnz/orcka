@@ -45,6 +45,7 @@ export function formatTimestamp(date: Date, period?: PeriodConfig): string {
 
 /**
  * Formats timestamp for string-based period configurations
+ * Returns only the significant date parts (no masking)
  */
 function formatStringPeriod(
   period: string,
@@ -57,13 +58,13 @@ function formatStringPeriod(
 ): string {
   switch (period) {
     case "hourly":
-      return `${year}${month}${day}_${hour}mmss`; // minute and second are not replaced
+      return `${year}${month}${day}_${hour}`; // year, month, day, hour
     case "weekly":
-      return `${year}${month}${day}_hhmmss`; // day and above are set, hour, minute, and second are not set
+      return `${year}${month}${day}`; // year, month, day (weekly granularity)
     case "monthly":
-      return `${year}${month}DD_hhmmss`; // year+month are set. day and lower are not replaced
+      return `${year}${month}`; // year, month
     case "yearly":
-      return `${year}mmDD_hhmmss`; // year is set. month and lower are not replaced
+      return `${year}`; // year only
     default:
       throw new Error(`Unknown string period format: ${period}`);
   }
@@ -71,6 +72,7 @@ function formatStringPeriod(
 
 /**
  * Formats timestamp for object-based period configurations
+ * Returns only the significant date parts (no masking)
  */
 function formatObjectPeriod(
   period: { unit: string; number?: number },
@@ -82,22 +84,22 @@ function formatObjectPeriod(
   second: string,
 ): string {
   if (period.unit === "none") {
-    return "yyyymmdd_hhmmss"; // All values are masked
+    return ""; // No significant parts - empty timestamp
   }
 
   switch (period.unit) {
     case "seconds":
-      return `${year}${month}${day}_${hour}${minute}${second}`; // All values set (most granular)
+      return `${year}${month}${day}_${hour}${minute}${second}`; // All values (most granular)
     case "minutes":
-      return `${year}${month}${day}_${hour}${minute}ss`; // second is not replaced
+      return `${year}${month}${day}_${hour}${minute}`; // down to minutes
     case "hours":
-      return `${year}${month}${day}_${hour}mmss`; // minute and second are not replaced
+      return `${year}${month}${day}_${hour}`; // down to hours
     case "days":
-      return `${year}${month}${day}_hhmmss`; // hour, minute, and second are not replaced
+      return `${year}${month}${day}`; // down to days
     case "weeks":
-      return `${year}${month}${day}_hhmmss`; // day and above are set, hour, minute, and second are not set
+      return `${year}${month}${day}`; // down to days (weekly granularity)
     case "months":
-      return `${year}${month}DD_hhmmss`; // year+month are set. day and lower are not replaced
+      return `${year}${month}`; // down to months
     default:
       throw new Error(`Unknown object period unit: ${period.unit}`);
   }
