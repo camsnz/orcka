@@ -73,7 +73,8 @@ export async function calculateDockerSha(
     logger.verbose(`Output file: ${outputFile}`);
 
     // Display files being read (unless quiet mode) - show even if files are missing
-    if (!options.quiet) {
+    // Only display if we have a valid project section with bake files
+    if (!options.quiet && config.project?.bake && Array.isArray(config.project.bake)) {
       const filesData = collectCalculationFiles(
         options.inputFile,
         config.project.bake,
@@ -82,8 +83,22 @@ export async function calculateDockerSha(
       
       // Check for missing bake files and add error indicators
       const { existsSync } = await import("node:fs");
+      
+      // Check if any files are missing for header emoji
+      let hasMissingFiles = false;
+      if (filesData.bake.length > 0) {
+        for (const bakeFile of filesData.bake) {
+          const bakeFilePath = join(contextDir, bakeFile);
+          if (!existsSync(bakeFilePath)) {
+            hasMissingFiles = true;
+            break;
+          }
+        }
+      }
+      
+      const filesHeaderEmoji = hasMissingFiles ? "🔴" : "✅";
       console.log("");
-      console.log("orcka:> reading files:");
+      console.log(`${filesHeaderEmoji} orcka:> reading files:`);
       console.log(` * orcka: ${filesData.orcka[0]}`);
       
       if (filesData.bake.length > 0) {
@@ -140,11 +155,12 @@ export async function calculateDockerSha(
     logger.verbose("✓ Configuration validation passed");
 
     // 3. Read and parse all bake files specified in the project config
-    logger.verbose(`Processing ${config.project.bake.length} bake file(s)...`);
+    const bakeFiles = config.project?.bake || [];
+    logger.verbose(`Processing ${bakeFiles.length} bake file(s)...`);
     const allBakeTargets: Record<string, DockerBakeTarget> = {};
     const bakeFileContents = new Map<string, string>();
     const parsedBakeConfigs = new Map<string, ParsedBakeConfig>();
-    for (const bakeFile of config.project.bake) {
+    for (const bakeFile of bakeFiles) {
       const bakeFilePath = join(contextDir, bakeFile);
       logger.verbose(`Reading bake file: ${bakeFile}`);
       try {
@@ -206,27 +222,34 @@ export async function calculateDockerSha(
       parsedBakeConfigs,
     );
 
-    // Display targets information (unless quiet mode) - show even if validation fails
+    // Build comprehensive targets table data (unless quiet mode) - show even if validation fails
+    const targetsDisplayData: TargetDisplayData[] = [];
     if (!options.quiet) {
-      // Get all target names from both config and bake files
       const configTargets = Object.keys(config.targets || {});
-      const bakeTargets = Object.keys(allBakeTargets);
-      const allTargetNames = [...new Set([...configTargets, ...bakeTargets])];
       
-      if (allTargetNames.length > 0) {
-        console.log("");
-        console.log("orcka:> targets:");
-        for (const targetName of allTargetNames) {
-          const isInBake = targetName in allBakeTargets;
-          const errorIcon = isInBake ? "" : " ❌";
-          console.log(` - ${targetName}${errorIcon}`);
-        }
+      // Create display data for all configured targets
+      for (const targetName of configTargets) {
+        const isInBake = targetName in allBakeTargets;
+        const targetConfig = config.targets[targetName];
+        
+        targetsDisplayData.push({
+          name: targetName,
+          calculationCriteria: formatCalculationCriteria(targetConfig?.calculate_on),
+          tagVer: "", // Will be filled later if calculation succeeds
+          status: isInBake ? "success" : "not_found"
+        });
       }
     }
 
     if (validationErrors.length > 0) {
-      // Display errors after showing target info
-      if (!options.quiet) {
+      // Display targets table with errors
+      if (!options.quiet && targetsDisplayData.length > 0) {
+        const hasErrors = targetsDisplayData.some(t => t.status === "not_found");
+        const headerEmoji = hasErrors ? "🔴" : "✅";
+        console.log("");
+        console.log(`${headerEmoji} orcka:> targets:`);
+        displayTargetsSection(targetsDisplayData);
+        
         console.log("");
         console.log("ERROR(s):");
         for (const error of validationErrors) {
@@ -262,14 +285,23 @@ export async function calculateDockerSha(
       buildHashInput,
     );
 
-    // Display the calculation results table (unless quiet mode)
+    // Update targets display data with successful calculations and display table
     if (!options.quiet) {
-      const targetsData: TargetDisplayData[] = generatedServices.map(service => ({
-        name: service.name,
-        calculationCriteria: formatCalculationCriteria(config.targets[service.name]?.calculate_on),
-        tagVer: service.imageTag,
-      }));
-      displayTargetsSection(targetsData);
+      // Update the display data with calculated tag versions
+      for (const service of generatedServices) {
+        const targetData = targetsDisplayData.find(t => t.name === service.name);
+        if (targetData) {
+          targetData.tagVer = service.imageTag;
+          targetData.status = "success";
+        }
+      }
+      
+      // Display targets table
+      const hasErrors = targetsDisplayData.some(t => t.status === "not_found");
+      const headerEmoji = hasErrors ? "🔴" : "✅";
+      console.log("");
+      console.log(`${headerEmoji} orcka:> targets:`);
+      displayTargetsSection(targetsDisplayData);
     }
 
     // 7. Write the HCL output file with header
@@ -283,7 +315,23 @@ export async function calculateDockerSha(
 `;
     const finalOutput = headerContent + hclOutput;
     writeFileSync(outputFile, finalOutput, "utf-8");
-    logger.success(`Generated ${outputFile}`);
+    
+    // Display success message in standard header format with variables table
+    if (!options.quiet) {
+      const filename = outputFile.split('/').pop() || outputFile;
+      console.log("");
+      console.log(`✅ Wrote file: ${filename}`);
+      
+      // Display variables table
+      if (generatedServices.length > 0) {
+        console.log("");
+        const varNameWidth = Math.max(...generatedServices.map(s => s.varName.length));
+        for (const service of generatedServices) {
+          const paddedVarName = service.varName.padEnd(varNameWidth);
+          console.log(`${paddedVarName} = "${service.imageTag}"`);
+        }
+      }
+    }
 
     // 8. Generate dotfile if requested
     if (options.dotFile) {
@@ -303,13 +351,12 @@ export async function calculateDockerSha(
         allBakeTargets,
         dependencyMap,
         options.inputFile,
-        config.project.bake,
+        config.project?.bake || [],
       );
       console.log(asciiTree);
     }
 
-    // Log service summary
-    logger.logServiceSummary(generatedServices);
+    // Service summary is now displayed in the variables table above
 
     return {
       success: true,

@@ -8,6 +8,8 @@ export interface TargetDisplayData {
   name: string;
   calculationCriteria: string;
   tagVer: string;
+  status?: "success" | "not_found" | "requires_dependency";
+  requiredTarget?: string;
 }
 
 /**
@@ -44,21 +46,45 @@ export function formatCalculationCriteria(calculateOn: DockerShaCalculateOnConfi
 }
 
 /**
+ * Truncate text to fit within column width, adding ellipsis if needed
+ */
+function truncateText(text: string, maxWidth: number): string {
+  if (text.length <= maxWidth) return text;
+  return text.slice(0, maxWidth - 3) + "...";
+}
+
+/**
  * Display the targets section showing calculation criteria and tag versions
+ * Fixed 80-character width table with proper error handling
  */
 export function displayTargetsSection(targets: TargetDisplayData[]): void {
   if (targets.length === 0) return;
   
-  console.log("");
-  
-  // Find column widths
-  const nameWidth = Math.max(18, Math.max(...targets.map(t => t.name.length)));
-  const criteriaWidth = Math.max(15, Math.max(...targets.map(t => t.calculationCriteria.length)));
+  // Fixed column widths for 80-char table: 18 + 3 + 15 + 3 + 40 + 1 = 80
+  const nameWidth = 18;
+  const criteriaWidth = 15;
+  const tagVerWidth = 40;
   
   // Display table
   for (const target of targets) {
-    const paddedName = target.name.padEnd(nameWidth);
-    const paddedCriteria = target.calculationCriteria.padEnd(criteriaWidth);
-    console.log(`${paddedName} | ${paddedCriteria} | ${target.tagVer}`);
+    const name = truncateText(target.name, nameWidth);
+    const criteria = truncateText(target.calculationCriteria, criteriaWidth);
+    let tagVer = target.tagVer;
+    
+    // Handle different statuses
+    if (target.status === "not_found") {
+      tagVer = "❌ not found";
+    } else if (target.status === "requires_dependency") {
+      tagVer = `requires ${target.requiredTarget || "dependency"}`;
+    }
+    
+    // Ensure tagVer fits in its column
+    tagVer = truncateText(tagVer, tagVerWidth);
+    
+    const paddedName = name.padEnd(nameWidth);
+    const paddedCriteria = criteria.padEnd(criteriaWidth);
+    const paddedTagVer = tagVer.padEnd(tagVerWidth);
+    
+    console.log(`${paddedName} | ${paddedCriteria} | ${paddedTagVer}`);
   }
 }
