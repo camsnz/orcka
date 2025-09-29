@@ -44,6 +44,7 @@ Commands:
   compose-overrides  Generate docker-compose override with pull_policy values
   modify             Modify docker-compose.yml with calculated tags
   build              Build docker images using calculated tags
+  workflow           Run stat, checks, bake, and compose up as a single pipeline
 
 Global Options:
   --help, -h   Show this help message
@@ -54,6 +55,7 @@ Examples:
   orcka stat --file orcka.yml    # Stat a specific config file
   orcka compose-overrides        # Write docker-compose override file
   orcka build --target web       # Build specific target with calculated tags
+  orcka workflow                 # Execute the cached-build workflow
 
 For command-specific help, use: orcka [command] --help
 `);

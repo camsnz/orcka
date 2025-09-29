@@ -7,6 +7,7 @@ import {
   COMPOSE_OVERRIDES_HELP_TEXT,
   MODIFY_HELP_TEXT,
   STAT_HELP_TEXT,
+  WORKFLOW_HELP_TEXT,
   handleCommandHelp,
   parseAndValidateCommonOptions,
   parseCommandArguments,
@@ -16,6 +17,7 @@ import {
   ComposeOverridesCommandConfig,
   ModifyCommandConfig,
   StatCommandConfig,
+  WorkflowCommandConfig,
 } from "@/cli/parsers/command-configs.js";
 import { showMainUsage, showVersion } from "@/cli/utilities/cli-utilities.js";
 import { calculateDockerSha } from "@/core/calculation/docker-sha-calculator.js";
@@ -28,6 +30,9 @@ import { modifyDockerCompose } from "@/docker/compose/docker-compose-modifier.js
 import { validateDockerEnvironment } from "@/docker/environment/docker-env-validator.js";
 import { generateComposeOverridesYaml } from "@/generators/compose/compose-overrides-generator.js";
 import { Logger } from "@/utils/logging/logger.js";
+import { gatherRegistryInfo } from "@/docker/registry/registry-checker.js";
+import { checkImageAvailability } from "@/docker/images/image-checker.js";
+import { runComposeUp } from "@/docker/compose/docker-compose-runner.js";
 
 interface ResolvedConfigFile {
   path: string;
@@ -227,6 +232,130 @@ async function handleModifyCommand(argv: string[]): Promise<void> {
   }
 }
 
+async function handleWorkflowCommand(argv: string[]): Promise<void> {
+  try {
+    const parsed = parseCommandArguments(argv, WorkflowCommandConfig);
+
+    if (parsed.help) {
+      handleCommandHelp(WORKFLOW_HELP_TEXT);
+      return;
+    }
+
+    const { verbose, quiet } = parseAndValidateCommonOptions(parsed);
+    const logger = new Logger({ verbose, quiet });
+
+    const fileArg = typeof parsed.file === "string" ? parsed.file : undefined;
+    const pullPolicy =
+      typeof parsed["pull-policy"] === "string" ? parsed["pull-policy"] : "never";
+    const skipBake = Boolean(parsed["skip-bake"]);
+    const skipUp = Boolean(parsed["skip-up"]);
+    const showAncestry = Boolean(parsed.ancestry);
+
+    const resolved = resolveConfigFile(fileArg, quiet);
+
+    if (!quiet) {
+      console.log(`Running workflow with configuration: ${resolved.path}`);
+    }
+
+    const statResult = await runStatCalculation({
+      inputFile: resolved.path,
+      ascii: showAncestry,
+      verbose,
+      quiet,
+    });
+
+    const registrySummaries = gatherRegistryInfo();
+    if (!quiet) {
+      if (registrySummaries.length === 0) {
+        logger.info("Registry authentication status: (none reported)");
+      } else {
+        logger.info("Registry authentication status:");
+        for (const summary of registrySummaries) {
+          const statusEmoji = summary.authenticated ? "✅" : "⚠️";
+          logger.info(`  ${statusEmoji} ${summary.name}`);
+        }
+      }
+    }
+
+    const images = Array.from(
+      new Set(
+        statResult.generatedServices
+          .map((service) => service.imageTag)
+          .filter((tag): tag is string => typeof tag === "string" && tag.length > 0),
+      ),
+    );
+    if (!quiet) {
+      if (images.length === 0) {
+        logger.info("No image tags produced during stat phase");
+      } else {
+        const availability = checkImageAvailability(images);
+        logger.info("Image availability checks:");
+        for (const entry of availability) {
+          const localStatus = entry.local ? "✅" : "❌";
+          const remoteStatus = entry.remote ? "✅" : "❌";
+          logger.info(`  ${entry.image} -> local ${localStatus} remote ${remoteStatus}`);
+        }
+      }
+    }
+
+    if (!skipBake) {
+      logger.info("Checking docker buildx bake availability...");
+      const bakeAvailability = await DockerBakeExecutor.checkBakeAvailability();
+
+      if (!bakeAvailability.available) {
+        console.error(`❌ ${bakeAvailability.error}`);
+        process.exit(1);
+      }
+
+      logger.info("Executing docker buildx bake...");
+      const bakeResult = await executeBake(
+        {
+          configFile: resolved.path,
+          verbose,
+          quiet,
+        },
+        logger,
+      );
+
+      if (!bakeResult.success) {
+        console.error("❌ Docker build failed:");
+        if (bakeResult.error) {
+          console.error(`  ${bakeResult.error}`);
+        }
+        process.exit(bakeResult.exitCode ?? 1);
+      }
+
+      logger.success("✅ Docker bake completed successfully");
+    } else if (!quiet) {
+      logger.info("Skipping bake stage (--skip-bake)");
+    }
+
+    if (!skipUp) {
+      const serviceNames = statResult.generatedServices.map((service) => service.name);
+      const overrideYaml = generateComposeOverridesYaml(serviceNames, pullPolicy);
+      const overridePath = resolve(
+        dirname(resolved.path),
+        "docker-compose.orcka.override.yml",
+      );
+
+      writeFileSync(overridePath, overrideYaml, "utf-8");
+      logger.info(`Generated compose override: ${overridePath}`);
+
+      runComposeUp({
+        configFile: resolved.path,
+        overrideFile: overridePath,
+        quiet,
+      });
+      logger.success("✅ Docker compose up completed");
+    } else if (!quiet) {
+      logger.info("Skipping compose up stage (--skip-up)");
+    }
+  } catch (error) {
+    console.error(`Error: ${error}`);
+    process.exit(1);
+  }
+}
+
 async function handleBuildCommand(argv: string[]): Promise<void> {
   try {
     const parsed = parseCommandArguments(argv, BuildCommandConfig);
@@ -340,6 +469,7 @@ const COMMAND_REGISTRY: Record<string, CommandHandler> = {
   "compose-overrides": handleComposeOverridesCommand,
   modify: handleModifyCommand,
   build: handleBuildCommand,
+  workflow: handleWorkflowCommand,
 };
 
 const GLOBAL_FLAGS: Record<string, () => void> = {

@@ -127,3 +127,27 @@ Examples:
   orcka compose-overrides --pull-policy always
   orcka compose-overrides --output compose.override.yml
 `;
+
+/**
+ * Standard help text for workflow command
+ */
+export const WORKFLOW_HELP_TEXT = `
+Usage: orcka workflow [options]
+
+Run the fast cached build workflow: stat, registry checks, image validation, bake, and compose up.
+
+Options:
+  --file <path>                        Path to orcka configuration file (optional, auto-detected if not provided).
+  --ancestry                           Display dependency ancestry output during stat phase.
+  --skip-bake                          Skip docker buildx bake execution.
+  --skip-up                            Skip docker compose up step.
+  --pull-policy <value>                pull_policy value to use in the generated compose override (default: never).
+  --verbose, -v                        Output detailed information about each workflow stage.
+  --quiet, -q                          Suppress all output except errors.
+  --help                               Show this help message.
+
+Examples:
+  orcka workflow
+  orcka workflow --ancestry
+  orcka workflow --skip-bake --skip-up
+`;

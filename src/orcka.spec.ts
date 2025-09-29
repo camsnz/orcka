@@ -117,6 +117,25 @@ async function loadCli() {
     writeFileSync,
   }));
 
+  const gatherRegistryInfo = vi
+    .fn()
+    .mockReturnValue([{ name: "registry.example.com", authenticated: true }]);
+  vi.doMock("@/docker/registry/registry-checker.js", () => ({
+    gatherRegistryInfo,
+  }));
+
+  const checkImageAvailability = vi
+    .fn()
+    .mockReturnValue([{ image: "web:tag", local: true, remote: true }]);
+  vi.doMock("@/docker/images/image-checker.js", () => ({
+    checkImageAvailability,
+  }));
+
+  const runComposeUp = vi.fn();
+  vi.doMock("@/docker/compose/docker-compose-runner.js", () => ({
+    runComposeUp,
+  }));
+
   const module = await import("@/orcka.ts");
 
   return {
@@ -136,6 +155,9 @@ async function loadCli() {
       checkBakeAvailability,
       generateComposeOverridesYaml,
       writeFileSync,
+      gatherRegistryInfo,
+      checkImageAvailability,
+      runComposeUp,
     },
   } as const;
 }
@@ -333,6 +355,114 @@ describe("orcka CLI main", () => {
       "services:\n  web:\n    pull_policy: never\n",
       "utf-8",
     );
+  });
+
+  it("runs workflow command end-to-end", async () => {
+    const { main, mocks } = await loadCli();
+    process.argv = ["node", "orcka", "workflow"];
+
+    mocks.parseArgumentsMock.mockReturnValue({
+      help: false,
+      ancestry: false,
+    });
+
+    mocks.calculateDockerSha.mockResolvedValue({
+      success: true,
+      outputFile: "docker-sha.hcl",
+      servicesCalculated: 1,
+      generatedServices: [
+        { name: "web", varName: "WEB_TAG_VER", imageTag: "web:tag" },
+      ],
+    });
+
+    mocks.executeBake.mockResolvedValue({ success: true });
+
+    await expect(main()).resolves.toBeUndefined();
+
+    expect(mocks.parseArgumentsMock).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ name: "workflow" }),
+    );
+    expect(mocks.calculateDockerSha).toHaveBeenCalledWith({
+      inputFile: "./discovered.yml",
+      dotFile: undefined,
+      ascii: false,
+      verbose: false,
+      quiet: false,
+    });
+    expect(mocks.gatherRegistryInfo).toHaveBeenCalledTimes(1);
+    expect(mocks.checkImageAvailability).toHaveBeenCalledWith([
+      "web:tag",
+    ]);
+    expect(mocks.checkBakeAvailability).toHaveBeenCalledTimes(1);
+    expect(mocks.executeBake).toHaveBeenCalledTimes(1);
+    expect(mocks.generateComposeOverridesYaml).toHaveBeenCalledWith(
+      ["web"],
+      "never",
+    );
+    expect(mocks.writeFileSync).toHaveBeenCalledWith(
+      expect.stringContaining("docker-compose.orcka.override.yml"),
+      expect.any(String),
+      "utf-8",
+    );
+    expect(mocks.runComposeUp).toHaveBeenCalledWith({
+      configFile: "./discovered.yml",
+      overrideFile: expect.stringContaining(
+        "docker-compose.orcka.override.yml",
+      ),
+      quiet: false,
+    });
+  });
+
+  it("enables ancestry output when requested in workflow", async () => {
+    const { main, mocks } = await loadCli();
+    process.argv = ["node", "orcka", "workflow", "--ancestry"];
+
+    mocks.parseArgumentsMock.mockReturnValue({ help: false, ancestry: true });
+    mocks.calculateDockerSha.mockResolvedValue({
+      success: true,
+      outputFile: "docker-sha.hcl",
+      servicesCalculated: 1,
+      generatedServices: [],
+    });
+
+    mocks.executeBake.mockResolvedValue({ success: true });
+
+    await expect(main()).resolves.toBeUndefined();
+
+    expect(mocks.calculateDockerSha).toHaveBeenCalledWith(
+      expect.objectContaining({ ascii: true }),
+    );
+  });
+
+  it("skips bake and compose stages when configured", async () => {
+    const { main, mocks } = await loadCli();
+    process.argv = [
+      "node",
+      "orcka",
+      "workflow",
+      "--skip-bake",
+      "--skip-up",
+    ];
+
+    mocks.parseArgumentsMock.mockReturnValue({
+      help: false,
+      ancestry: false,
+      "skip-bake": true,
+      "skip-up": true,
+    });
+    mocks.calculateDockerSha.mockResolvedValue({
+      success: true,
+      outputFile: "docker-sha.hcl",
+      servicesCalculated: 1,
+      generatedServices: [],
+    });
+
+    await expect(main()).resolves.toBeUndefined();
+
+    expect(mocks.checkBakeAvailability).not.toHaveBeenCalled();
+    expect(mocks.executeBake).not.toHaveBeenCalled();
+    expect(mocks.runComposeUp).not.toHaveBeenCalled();
   });
 
   it("shows compose-overrides help when requested", async () => {

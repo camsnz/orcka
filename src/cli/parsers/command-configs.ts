@@ -146,3 +146,52 @@ export const ComposeOverridesCommandConfig: CommandConfig = {
     "orcka compose-overrides --pull-policy always",
   ],
 };
+
+export const WorkflowCommandConfig: CommandConfig = {
+  name: "workflow",
+  args: {
+    file: CommonArgs.file,
+    help: CommonArgs.help,
+    ancestry: {
+      names: ["--ancestry"],
+      description: "Display dependency ancestry as part of the workflow run",
+      hasValue: false,
+      required: false,
+    },
+    "skip-bake": {
+      names: ["--skip-bake"],
+      description: "Skip docker buildx bake execution",
+      hasValue: false,
+      required: false,
+    },
+    "skip-up": {
+      names: ["--skip-up"],
+      description: "Skip docker compose up after generating overrides",
+      hasValue: false,
+      required: false,
+    },
+    "pull-policy": {
+      names: ["--pull-policy"],
+      description: "Override pull_policy when generating compose overrides",
+      hasValue: true,
+      required: false,
+    },
+    verbose: {
+      names: ["--verbose", "-v"],
+      description: "Output detailed information about each workflow stage",
+      hasValue: false,
+      required: false,
+    },
+    quiet: {
+      names: ["--quiet", "-q"],
+      description: "Suppress informational output from the workflow",
+      hasValue: false,
+      required: false,
+    },
+  },
+  examples: [
+    "orcka workflow",
+    "orcka workflow --ancestry",
+    "orcka workflow --skip-bake --skip-up",
+  ],
+};

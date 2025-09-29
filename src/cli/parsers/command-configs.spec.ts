@@ -4,6 +4,7 @@ import {
   ComposeOverridesCommandConfig,
   ModifyCommandConfig,
   BuildCommandConfig,
+  WorkflowCommandConfig,
 } from "./command-configs.js";
 
 describe("command-configs", () => {
@@ -149,12 +150,62 @@ describe("command-configs", () => {
     });
   });
 
+  describe("WorkflowCommandConfig", () => {
+    it("should have correct command name", () => {
+      expect(WorkflowCommandConfig.name).toBe("workflow");
+    });
+
+    it("should include orchestrated workflow arguments", () => {
+      const expectedArgs = [
+        "file",
+        "help",
+        "ancestry",
+        "skip-bake",
+        "skip-up",
+        "pull-policy",
+        "verbose",
+        "quiet",
+      ];
+
+      for (const arg of expectedArgs) {
+        expect(WorkflowCommandConfig.args).toHaveProperty(arg);
+      }
+    });
+
+    it("should configure ancestry flag correctly", () => {
+      const ancestryArg = WorkflowCommandConfig.args.ancestry;
+      expect(ancestryArg.names).toEqual(["--ancestry"]);
+      expect(ancestryArg.hasValue).toBe(false);
+      expect(ancestryArg.required).toBe(false);
+    });
+
+    it("should configure skip-bake flag correctly", () => {
+      const skipBakeArg = WorkflowCommandConfig.args["skip-bake"];
+      expect(skipBakeArg.names).toEqual(["--skip-bake"]);
+      expect(skipBakeArg.hasValue).toBe(false);
+      expect(skipBakeArg.required).toBe(false);
+    });
+
+    it("should configure pull-policy option correctly", () => {
+      const pullPolicyArg = WorkflowCommandConfig.args["pull-policy"];
+      expect(pullPolicyArg.names).toEqual(["--pull-policy"]);
+      expect(pullPolicyArg.hasValue).toBe(true);
+      expect(pullPolicyArg.required).toBe(false);
+    });
+
+    it("should provide workflow examples", () => {
+      expect(WorkflowCommandConfig.examples).toBeInstanceOf(Array);
+      expect(WorkflowCommandConfig.examples).toContain("orcka workflow");
+    });
+  });
+
   describe("configuration consistency", () => {
     const allConfigs = [
       StatCommandConfig,
       ComposeOverridesCommandConfig,
       ModifyCommandConfig,
       BuildCommandConfig,
+      WorkflowCommandConfig,
     ];
 
     it("should all be valid CommandConfig objects", () => {

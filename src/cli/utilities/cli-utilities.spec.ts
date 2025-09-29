@@ -102,6 +102,7 @@ describe("cli-utilities", () => {
       expect(usageText).toContain("compose-overrides");
       expect(usageText).toContain("modify");
       expect(usageText).toContain("build");
+      expect(usageText).toContain("workflow");
     });
 
     it("should include global options", () => {
@@ -123,6 +124,7 @@ describe("cli-utilities", () => {
       expect(usageText).toContain("orcka stat");
       expect(usageText).toContain("orcka compose-overrides");
       expect(usageText).toContain("orcka build");
+      expect(usageText).toContain("orcka workflow");
     });
 
     it("should include help instruction", () => {

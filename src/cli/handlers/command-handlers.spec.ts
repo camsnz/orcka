@@ -11,6 +11,7 @@ import {
   MODIFY_HELP_TEXT,
   BUILD_HELP_TEXT,
   COMPOSE_OVERRIDES_HELP_TEXT,
+  WORKFLOW_HELP_TEXT,
 } from "./command-handlers.js";
 
 // Mock dependencies
@@ -162,12 +163,20 @@ describe("command-handlers", () => {
       expect(COMPOSE_OVERRIDES_HELP_TEXT).toContain("Examples:");
     });
 
+    it("should contain workflow help text", () => {
+      expect(WORKFLOW_HELP_TEXT).toContain("Usage: orcka workflow");
+      expect(WORKFLOW_HELP_TEXT).toContain("--ancestry");
+      expect(WORKFLOW_HELP_TEXT).toContain("--skip-bake");
+      expect(WORKFLOW_HELP_TEXT).toContain("Examples:");
+    });
+
     it("should have consistent help text format", () => {
       const helpTexts = [
         STAT_HELP_TEXT,
         MODIFY_HELP_TEXT,
         BUILD_HELP_TEXT,
         COMPOSE_OVERRIDES_HELP_TEXT,
+        WORKFLOW_HELP_TEXT,
       ];
 
       helpTexts.forEach((helpText) => {
@@ -222,6 +231,7 @@ describe("command-handlers", () => {
       expect(typeof MODIFY_HELP_TEXT).toBe("string");
       expect(typeof BUILD_HELP_TEXT).toBe("string");
       expect(typeof COMPOSE_OVERRIDES_HELP_TEXT).toBe("string");
+      expect(typeof WORKFLOW_HELP_TEXT).toBe("string");
     });
   });
 });
