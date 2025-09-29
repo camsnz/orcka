@@ -40,43 +40,22 @@ export function showMainUsage(): void {
 Usage: orcka [command] [options]
 
 Commands:
-  calculate    Calculate docker-sha tags and generate HCL file
-  validate     Validate docker-sha.yml configuration
-  modify       Modify docker-compose.yml with calculated tags
-  build        Build docker images using calculated tags
+  stat               Validate configuration, compute tags, and emit HCL
+  compose-overrides  Generate docker-compose override with pull_policy values
+  modify             Modify docker-compose.yml with calculated tags
+  build              Build docker images using calculated tags
 
 Global Options:
   --help, -h   Show this help message
   --version, -v Show version information
 
 Examples:
-  orcka calculate                    # Calculate tags from auto-discovered config
-  orcka calculate --file orcka.yml   # Calculate from specific config file
-  orcka validate                     # Validate auto-discovered config
-  orcka build --target web           # Build specific target with calculated tags
+  orcka stat                     # Run validation and tag generation
+  orcka stat --file orcka.yml    # Stat a specific config file
+  orcka compose-overrides        # Write docker-compose override file
+  orcka build --target web       # Build specific target with calculated tags
 
 For command-specific help, use: orcka [command] --help
-`);
-}
-
-/**
- * Display validate subcommand usage information
- */
-export function showValidateUsage(): void {
-  console.log(`
-Usage: orcka validate [options]
-
-Validate docker-sha.yml configuration files for syntax and consistency.
-
-Options:
-  --file <path>     Path to docker-sha.yml file (auto-discovered if not specified)
-  --verbose         Show detailed configuration information
-  --help            Show this help message
-
-Examples:
-  orcka validate                    # Validate auto-discovered config
-  orcka validate --file orcka.yml   # Validate specific file
-  orcka validate --verbose          # Show detailed output
 `);
 }
 

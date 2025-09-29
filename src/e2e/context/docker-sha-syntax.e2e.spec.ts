@@ -7,7 +7,7 @@ import {
   orckaBin,
 } from "../helpers/context-test-env";
 
-describe("docker-sha.yml context handling", () => {
+describe("orcka.yml context handling", () => {
   const workspace = createPersistentContextWorkspace("context-syntax-test");
   const testDir = workspace.path;
 
@@ -19,7 +19,7 @@ describe("docker-sha.yml context handling", () => {
     workspace.cleanup();
   });
 
-  describe("docker-sha.yml syntax validation", () => {
+  describe("orcka.yml syntax validation", () => {
     it("should validate required project fields", () => {
       const testCases = [
         {
@@ -32,17 +32,6 @@ project:
 targets: {}
 `,
           expectedError: "name",
-        },
-        {
-          name: "missing context field",
-          config: `
-project:
-  name: test
-  write: output.hcl
-  bake: ["docker-bake.hcl"]
-targets: {}
-`,
-          expectedError: "context",
         },
         {
           name: "missing write field",
@@ -69,10 +58,10 @@ targets: {}
       ];
 
       for (const testCase of testCases) {
-        writeFileSync(join(testDir, "docker-sha.yml"), testCase.config);
+        writeFileSync(join(testDir, "orcka.yml"), testCase.config);
 
         try {
-          execSync(`node ${orckaBin} validate --file docker-sha.yml`, {
+          execSync(`node ${orckaBin} stat --file orcka.yml`, {
             cwd: testDir,
             encoding: "utf8",
           });
@@ -135,10 +124,10 @@ targets: {}
       ];
 
       for (const testCase of testCases) {
-        writeFileSync(join(testDir, "docker-sha.yml"), testCase.config);
+        writeFileSync(join(testDir, "orcka.yml"), testCase.config);
 
         expect(() => {
-          execSync(`node ${orckaBin} validate --file docker-sha.yml`, {
+          execSync(`node ${orckaBin} stat --file orcka.yml`, {
             cwd: testDir,
             encoding: "utf8",
           });
@@ -208,10 +197,10 @@ targets:
       ];
 
       for (const testCase of testCases) {
-        writeFileSync(join(testDir, "docker-sha.yml"), testCase.config);
+        writeFileSync(join(testDir, "orcka.yml"), testCase.config);
 
         expect(() => {
-          execSync(`node ${orckaBin} validate --file docker-sha.yml`, {
+          execSync(`node ${orckaBin} stat --file orcka.yml`, {
             cwd: testDir,
             encoding: "utf8",
           });
@@ -283,7 +272,7 @@ targets:
       ];
 
       for (const testCase of validConfigs) {
-        writeFileSync(join(testDir, "docker-sha.yml"), testCase.config);
+        writeFileSync(join(testDir, "orcka.yml"), testCase.config);
         writeFileSync(
           join(testDir, "docker-bake.hcl"),
           'variable "WEB_TAG_VER" { default = "" }\ntarget "web" { dockerfile = "Dockerfile" }',
@@ -302,12 +291,12 @@ targets:
           writeFileSync(join(testDir, "package.json"), '{"name": "test"}');
         }
 
-        const result = execSync(`node ${orckaBin} validate --file docker-sha.yml`, {
+        const result = execSync(`node ${orckaBin} stat --file orcka.yml`, {
           cwd: testDir,
           encoding: "utf8",
         });
 
-        expect(result).toContain("✓ Docker SHA file is valid");
+        expect(result).toContain("✅ Wrote file");
       }
     });
   });

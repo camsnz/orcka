@@ -80,7 +80,7 @@ export class ContextResolver {
   private resolveBakeTargetContext(targetName: string): string {
     const bakeTarget = this.findBakeTarget(targetName);
     if (bakeTarget?.context) {
-      return resolve(this.getOrckaContext(), bakeTarget.context);
+      return resolve(this.orckaDirPath, bakeTarget.context);
     }
     // Fallback to orcka context if target context not specified
     return this.getOrckaContext();

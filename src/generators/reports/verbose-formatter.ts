@@ -2,141 +2,10 @@
  * Verbose output formatter for displaying interpreted docker-sha.yml configuration
  */
 
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
-import { ContextResolver } from "../../core/config/context-resolver.js";
-import { parseBakeConfigs } from "../../core/validation/docker-sha-validator.js";
-import type { DockerShaConfig } from "../../types.js";
-
-interface VerboseConfigInfo {
-  dockerShaFile: string;
-  projectContext: string;
-  bakeFiles: string[];
-  outputFile: string;
-  targets: VerboseTargetInfo[];
-}
-
-interface VerboseTargetInfo {
-  name: string;
-  contextOf: string;
-  resolvedContext: string;
-  dockerfile?: string;
-  bakeFile?: string;
-  bakeTarget?: string;
-  files: string[];
-  jqFiles: Array<{ file: string; selector: string }>;
-}
+import type { VerboseConfigInfo } from "@/core/reports/verbose-report-builder.js";
 
 export class VerboseFormatter {
-  constructor(private dockerShaFilePath: string) {}
-
-  /**
-   * Generate verbose configuration information
-   */
-  async generateConfigInfo(config: DockerShaConfig): Promise<VerboseConfigInfo> {
-    const contextResolver = new ContextResolver(this.dockerShaFilePath, config);
-    const dockerShaFile = resolve(this.dockerShaFilePath);
-    const orckaContext = contextResolver.getOrckaContext();
-    const projectContext = config.project?.context
-      ? resolve(orckaContext, config.project.context)
-      : orckaContext;
-
-    // Parse bake configurations
-    const bakeConfigs = config.project?.bake
-      ? await parseBakeConfigs(config, this.dockerShaFilePath)
-      : new Map();
-    contextResolver.setBakeConfigs(bakeConfigs);
-
-    // Resolve bake file paths
-    const bakeFiles =
-      config.project?.bake?.map((bakeFile) =>
-        resolve(projectContext, bakeFile),
-      ) || [];
-
-    // Resolve output file path
-    const outputFile = config.project?.write
-      ? resolve(projectContext, config.project.write)
-      : "";
-
-    // Process each target
-    const targets: VerboseTargetInfo[] = [];
-    for (const [targetName, target] of Object.entries(config.targets || {})) {
-      const contextOf = target.context_of || "orcka";
-      const resolvedContext = contextResolver.resolveTargetContext(
-        targetName,
-        target,
-      );
-
-      // Find which bake file contains this target
-      let bakeFile: string | undefined;
-      let bakeTarget: string | undefined;
-
-      for (const [bakeFilePath, bakeConfig] of bakeConfigs.entries()) {
-        if (bakeConfig.target?.[targetName]) {
-          bakeFile = bakeFilePath;
-          bakeTarget = targetName;
-          break;
-        }
-      }
-
-      // Resolve dockerfile path
-      let dockerfile: string | undefined;
-      if (bakeFile) {
-        const bakeConfig = bakeConfigs.get(bakeFile);
-        if (bakeConfig?.target?.[targetName]?.dockerfile) {
-          const bakeDockerfile = bakeConfig.target[targetName].dockerfile;
-          dockerfile = resolve(resolvedContext, bakeDockerfile);
-        }
-      }
-
-      // Resolve file paths for calculate_on.files
-      const files: string[] = [];
-      if (target.calculate_on?.files) {
-        for (const file of target.calculate_on.files) {
-          const resolvedFile = contextResolver.resolveFilePath(
-            targetName,
-            target,
-            file,
-          );
-          files.push(resolvedFile);
-        }
-      }
-
-      // Resolve jq file paths
-      const jqFiles: Array<{ file: string; selector: string }> = [];
-      if (target.calculate_on?.jq) {
-        const jqConfig = target.calculate_on.jq;
-        const resolvedJqFile = contextResolver.resolveFilePath(
-          targetName,
-          target,
-          jqConfig.filename,
-        );
-        jqFiles.push({
-          file: resolvedJqFile,
-          selector: jqConfig.selector,
-        });
-      }
-
-      targets.push({
-        name: targetName,
-        contextOf,
-        resolvedContext,
-        dockerfile,
-        bakeFile,
-        bakeTarget,
-        files,
-        jqFiles,
-      });
-    }
-
-    return {
-      dockerShaFile,
-      projectContext,
-      bakeFiles,
-      outputFile,
-      targets,
-    };
-  }
+  constructor(private readonly _dockerShaFilePath: string) {}
 
   /**
    * Format verbose output for CLI display
@@ -150,20 +19,20 @@ export class VerboseFormatter {
 
     // Configuration overview
     lines.push("📁 Configuration Overview:");
-    lines.push(`   Docker SHA file: ${configInfo.dockerShaFile}`);
+    lines.push(`   Docker SHA file: ${this._dockerShaFilePath}`);
     lines.push(`   Project context: ${configInfo.projectContext}`);
 
     if (configInfo.bakeFiles.length > 0) {
       lines.push("   Bake files:");
       for (const bakeFile of configInfo.bakeFiles) {
-        const exists = existsSync(bakeFile);
-        const status = exists ? "✓" : "✗";
-        lines.push(`     ${status} ${bakeFile}`);
+        const status = bakeFile.exists ? "✓" : "✗";
+        lines.push(`     ${status} ${bakeFile.path}`);
       }
     }
 
     if (configInfo.outputFile) {
-      lines.push(`   Output file: ${configInfo.outputFile}`);
+      const status = configInfo.outputFile.exists ? "✓" : "✗";
+      lines.push(`   Output file: ${status} ${configInfo.outputFile.path}`);
     }
 
     lines.push("");
@@ -180,34 +49,32 @@ export class VerboseFormatter {
         lines.push(`   Resolved context: ${target.resolvedContext}`);
 
         if (target.bakeFile) {
-          lines.push(`   Bake file: ${target.bakeFile}`);
+          const status = target.bakeFile.exists ? "✓" : "✗";
+          lines.push(`   Bake file: ${status} ${target.bakeFile.path}`);
           if (target.bakeTarget) {
             lines.push(`   Bake target: ${target.bakeTarget}`);
           }
         }
 
         if (target.dockerfile) {
-          const exists = existsSync(target.dockerfile);
-          const status = exists ? "✓" : "✗";
-          lines.push(`   Dockerfile: ${status} ${target.dockerfile}`);
+          const status = target.dockerfile.exists ? "✓" : "✗";
+          lines.push(`   Dockerfile: ${status} ${target.dockerfile.path}`);
         }
 
         if (target.files.length > 0) {
           lines.push("   Calculate files:");
           for (const file of target.files) {
-            const exists = existsSync(file);
-            const status = exists ? "✓" : "✗";
-            lines.push(`     ${status} ${file}`);
+            const status = file.exists ? "✓" : "✗";
+            lines.push(`     ${status} ${file.path}`);
           }
         }
 
         if (target.jqFiles.length > 0) {
           lines.push("   JQ processing:");
           for (const jqFile of target.jqFiles) {
-            const exists = existsSync(jqFile.file);
-            const status = exists ? "✓" : "✗";
+            const status = jqFile.file.exists ? "✓" : "✗";
             lines.push(
-              `     ${status} ${jqFile.file} (selector: ${jqFile.selector})`,
+              `     ${status} ${jqFile.file.path} (selector: ${jqFile.selector})`,
             );
           }
         }

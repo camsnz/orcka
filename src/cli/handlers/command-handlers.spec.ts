@@ -7,10 +7,10 @@ import {
   parseCommandArguments,
   handleCommandHelp,
   parseAndValidateCommonOptions,
-  VALIDATE_HELP_TEXT,
-  CALCULATE_HELP_TEXT,
+  STAT_HELP_TEXT,
   MODIFY_HELP_TEXT,
   BUILD_HELP_TEXT,
+  COMPOSE_OVERRIDES_HELP_TEXT,
 } from "./command-handlers.js";
 
 // Mock dependencies
@@ -123,22 +123,14 @@ describe("command-handlers", () => {
   });
 
   describe("help text constants", () => {
-    it("should contain validate help text", () => {
-      expect(VALIDATE_HELP_TEXT).toContain("Usage: orcka validate");
-      expect(VALIDATE_HELP_TEXT).toContain("--file <path>");
-      expect(VALIDATE_HELP_TEXT).toContain("--verbose");
-      expect(VALIDATE_HELP_TEXT).toContain("--help");
-      expect(VALIDATE_HELP_TEXT).toContain("Examples:");
-    });
-
-    it("should contain calculate help text", () => {
-      expect(CALCULATE_HELP_TEXT).toContain("Usage: orcka calculate");
-      expect(CALCULATE_HELP_TEXT).toContain("--file <path>");
-      expect(CALCULATE_HELP_TEXT).toContain("--dotfile <path>");
-      expect(CALCULATE_HELP_TEXT).toContain("--ascii");
-      expect(CALCULATE_HELP_TEXT).toContain("--verbose, -v");
-      expect(CALCULATE_HELP_TEXT).toContain("--quiet, -q");
-      expect(CALCULATE_HELP_TEXT).toContain("Examples:");
+    it("should contain stat help text", () => {
+      expect(STAT_HELP_TEXT).toContain("Usage: orcka stat");
+      expect(STAT_HELP_TEXT).toContain("--file <path>");
+      expect(STAT_HELP_TEXT).toContain("--dotfile <path>");
+      expect(STAT_HELP_TEXT).toContain("--ascii");
+      expect(STAT_HELP_TEXT).toContain("--verbose, -v");
+      expect(STAT_HELP_TEXT).toContain("--quiet, -q");
+      expect(STAT_HELP_TEXT).toContain("Examples:");
     });
 
     it("should contain modify help text", () => {
@@ -160,12 +152,22 @@ describe("command-handlers", () => {
       expect(BUILD_HELP_TEXT).toContain("Examples:");
     });
 
+    it("should contain compose-overrides help text", () => {
+      expect(COMPOSE_OVERRIDES_HELP_TEXT).toContain(
+        "Usage: orcka compose-overrides",
+      );
+      expect(COMPOSE_OVERRIDES_HELP_TEXT).toContain("--file <path>");
+      expect(COMPOSE_OVERRIDES_HELP_TEXT).toContain("--output, -o <path>");
+      expect(COMPOSE_OVERRIDES_HELP_TEXT).toContain("--pull-policy <value>");
+      expect(COMPOSE_OVERRIDES_HELP_TEXT).toContain("Examples:");
+    });
+
     it("should have consistent help text format", () => {
       const helpTexts = [
-        VALIDATE_HELP_TEXT,
-        CALCULATE_HELP_TEXT,
+        STAT_HELP_TEXT,
         MODIFY_HELP_TEXT,
         BUILD_HELP_TEXT,
+        COMPOSE_OVERRIDES_HELP_TEXT,
       ];
 
       helpTexts.forEach((helpText) => {
@@ -180,10 +182,10 @@ describe("command-handlers", () => {
   describe("integration scenarios", () => {
     it("should handle complete help flow", () => {
       expect(() => {
-        handleCommandHelp(VALIDATE_HELP_TEXT);
+        handleCommandHelp(STAT_HELP_TEXT);
       }).toThrow("process.exit called");
 
-      expect(consoleSpy).toHaveBeenCalledWith(VALIDATE_HELP_TEXT);
+      expect(consoleSpy).toHaveBeenCalledWith(STAT_HELP_TEXT);
       expect(processExitSpy).toHaveBeenCalledWith(0);
     });
 
@@ -216,10 +218,10 @@ describe("command-handlers", () => {
   describe("type definitions", () => {
     it("should export proper type definitions", () => {
       // These are compile-time checks - if the file compiles, the types are correct
-      expect(typeof VALIDATE_HELP_TEXT).toBe("string");
-      expect(typeof CALCULATE_HELP_TEXT).toBe("string");
+      expect(typeof STAT_HELP_TEXT).toBe("string");
       expect(typeof MODIFY_HELP_TEXT).toBe("string");
       expect(typeof BUILD_HELP_TEXT).toBe("string");
+      expect(typeof COMPOSE_OVERRIDES_HELP_TEXT).toBe("string");
     });
   });
 });

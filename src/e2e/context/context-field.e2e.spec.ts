@@ -12,7 +12,7 @@ import {
   orckaBin,
 } from "../helpers/context-test-env";
 
-describe("docker-sha.yml context handling", () => {
+describe("orcka.yml context handling", () => {
   const workspace = createPersistentContextWorkspace("context-field-test");
   const testDir = workspace.path;
 
@@ -54,7 +54,7 @@ target "web" {
 }
 `;
 
-      writeFileSync(join(testDir, "config", "docker-sha.yml"), dockerShaYml);
+      writeFileSync(join(testDir, "config", "orcka.yml"), dockerShaYml);
       writeFileSync(join(testDir, "config", "build", "docker-bake.hcl"), dockerBakeHcl);
       writeFileSync(join(testDir, "config", "build", "web", "Dockerfile"), "FROM node:18");
       writeFileSync(
@@ -62,7 +62,7 @@ target "web" {
         "console.log('web');",
       );
 
-      const result = execSync(`node ${orckaBin} calculate --file docker-sha.yml`, {
+      const result = execSync(`node ${orckaBin} stat --file orcka.yml`, {
         cwd: join(testDir, "config"),
         encoding: "utf8",
       });
@@ -96,7 +96,7 @@ targets:
         - web/app.js
 `;
 
-      writeFileSync(join(testDir, "config", "docker-sha.yml"), dockerShaYml);
+      writeFileSync(join(testDir, "config", "orcka.yml"), dockerShaYml);
       writeFileSync(join(testDir, "config", "docker-bake.hcl"), `
 variable "WEB_TAG_VER" {
   default = ""
@@ -109,7 +109,7 @@ target "web" {
 `);
 
       expect(() => {
-        execSync(`node ${orckaBin} calculate --file docker-sha.yml`, {
+        execSync(`node ${orckaBin} stat --file orcka.yml`, {
           cwd: join(testDir, "config"),
           encoding: "utf8",
         });
@@ -145,7 +145,7 @@ target "web" {
 }
 `;
 
-      writeFileSync(join(testDir, "config", "docker-sha.yml"), dockerShaYml);
+      writeFileSync(join(testDir, "config", "orcka.yml"), dockerShaYml);
       writeFileSync(join(testDir, "config", "build", "docker-bake.hcl"), dockerBakeHcl);
       writeFileSync(join(testDir, "config", "build", "web", "Dockerfile"), "FROM node:18");
       writeFileSync(
@@ -153,7 +153,7 @@ target "web" {
         "console.log('web');",
       );
 
-      const result = execSync(`node ${orckaBin} calculate --file docker-sha.yml`, {
+      const result = execSync(`node ${orckaBin} stat --file orcka.yml`, {
         cwd: join(testDir, "config"),
         encoding: "utf8",
       });

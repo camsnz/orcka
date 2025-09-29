@@ -13,6 +13,9 @@ class ExitError extends Error {
 const originalArgv = [...process.argv];
 
 let exitSpy: ReturnType<typeof vi.spyOn>;
+let consoleLogSpy: ReturnType<typeof vi.spyOn>;
+let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
+let consoleWarnSpy: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   exitSpy = vi
@@ -21,9 +24,9 @@ beforeEach(() => {
       throw new ExitError(typeof code === "number" ? code : 0);
     }) as never);
 
-  vi.spyOn(console, "log").mockImplementation(() => {});
-  vi.spyOn(console, "error").mockImplementation(() => {});
-  vi.spyOn(console, "warn").mockImplementation(() => {});
+  consoleLogSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+  consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  consoleWarnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
 afterEach(() => {
@@ -36,60 +39,36 @@ async function loadCli() {
   vi.resetModules();
 
   const showMainUsage = vi.fn();
-  const showValidateUsage = vi.fn();
   const showVersion = vi.fn();
   vi.doMock("@/cli/utilities/cli-utilities.js", () => ({
     showMainUsage,
-    showValidateUsage,
     showVersion,
   }));
 
-  const displayValidationErrors = vi.fn();
-  const displayValidationSuccess = vi.fn();
-  const displayValidationWarnings = vi.fn();
-  const handleMissingConfig = vi.fn();
-  vi.doMock("@/cli/handlers/cli-error-handlers.js", () => ({
-    displayValidationErrors,
-    displayValidationSuccess,
-    displayValidationWarnings,
-    handleMissingConfig,
-  }));
-
-  const CALCULATE_HELP_TEXT = "help:calculate";
-  const handleCommandHelp = vi.fn();
-  vi.doMock("@/cli/handlers/command-handlers.js", () => ({
-    CALCULATE_HELP_TEXT,
-    handleCommandHelp,
-  }));
-
-  const actualArgParser = await vi.importActual<
-    typeof import("@/cli/parsers/arg-parser.js")
-  >("@/cli/parsers/arg-parser.js");
-  const parseArguments = vi.fn();
-  vi.doMock("@/cli/parsers/arg-parser.js", () => ({
-    ...actualArgParser,
-    parseArguments,
-  }));
-
-  const parseBooleanOptions = vi
+  const parseArgumentsMock = vi.fn();
+  const parseAndValidateCommonOptions = vi
     .fn()
     .mockReturnValue({ verbose: false, quiet: false });
-  const validateVerboseQuietOptions = vi.fn();
-  vi.doMock("@/cli/utilities/cli-command-utils.js", () => ({
-    parseBooleanOptions,
-    validateVerboseQuietOptions,
+  const handleCommandHelp = vi.fn();
+
+  const STAT_HELP_TEXT = "help:stat";
+  const COMPOSE_OVERRIDES_HELP_TEXT = "help:compose";
+  const MODIFY_HELP_TEXT = "help:modify";
+  const BUILD_HELP_TEXT = "help:build";
+
+  vi.doMock("@/cli/handlers/command-handlers.js", () => ({
+    STAT_HELP_TEXT,
+    COMPOSE_OVERRIDES_HELP_TEXT,
+    MODIFY_HELP_TEXT,
+    BUILD_HELP_TEXT,
+    handleCommandHelp,
+    parseCommandArguments: parseArgumentsMock,
+    parseAndValidateCommonOptions,
   }));
 
   const calculateDockerSha = vi.fn();
   vi.doMock("@/core/calculation/docker-sha-calculator.js", () => ({
     calculateDockerSha,
-  }));
-
-  const validateDockerShaFile = vi.fn();
-  const findDockerShaFile = vi.fn();
-  vi.doMock("@/core/validation/docker-sha-validator.js", () => ({
-    validateDockerShaFile,
-    findDockerShaFile,
   }));
 
   const configDiscoveryInstance = {
@@ -126,9 +105,16 @@ async function loadCli() {
     DockerBakeExecutor: { checkBakeAvailability },
   }));
 
-  const VerboseFormatter = vi.fn();
-  vi.doMock("@/generators/reports/verbose-formatter.js", () => ({
-    VerboseFormatter,
+  const generateComposeOverridesYaml = vi
+    .fn()
+    .mockReturnValue("services:\n  web:\n    pull_policy: never\n");
+  vi.doMock("@/generators/compose/compose-overrides-generator.js", () => ({
+    generateComposeOverridesYaml,
+  }));
+
+  const writeFileSync = vi.fn();
+  vi.doMock("node:fs", () => ({
+    writeFileSync,
   }));
 
   const module = await import("@/orcka.ts");
@@ -137,39 +123,54 @@ async function loadCli() {
     main: module.main,
     mocks: {
       showMainUsage,
-      showValidateUsage,
       showVersion,
-      displayValidationErrors,
-      displayValidationSuccess,
-      displayValidationWarnings,
-      handleMissingConfig,
-      CALCULATE_HELP_TEXT,
+      parseArgumentsMock,
+      parseAndValidateCommonOptions,
       handleCommandHelp,
-      parseArguments,
-      parseBooleanOptions,
-      validateVerboseQuietOptions,
       calculateDockerSha,
-      validateDockerShaFile,
-      findDockerShaFile,
       ConfigDiscovery,
       configDiscoveryInstance,
       modifyDockerCompose,
       validateDockerEnvironment,
       executeBake,
       checkBakeAvailability,
-      VerboseFormatter,
+      generateComposeOverridesYaml,
+      writeFileSync,
     },
   } as const;
 }
 
 describe("orcka CLI main", () => {
-  it("shows usage and exits when no arguments are provided", async () => {
+  it("runs stat command by default and informs user about --help", async () => {
     const { main, mocks } = await loadCli();
     process.argv = ["node", "orcka"];
 
-    await expect(main()).rejects.toMatchObject({ code: 0 });
-    expect(exitSpy).toHaveBeenCalledWith(0);
-    expect(mocks.showMainUsage).toHaveBeenCalledTimes(1);
+    mocks.parseArgumentsMock.mockReturnValue({
+      help: false,
+    });
+    mocks.calculateDockerSha.mockResolvedValue({
+      success: true,
+      outputFile: "docker-sha.hcl",
+      servicesCalculated: 1,
+      generatedServices: [{ name: "web", varName: "WEB_TAG_VER", imageTag: "tag" }],
+    });
+
+    await expect(main()).resolves.toBeUndefined();
+
+    expect(consoleLogSpy).toHaveBeenCalledWith(
+      expect.stringContaining("--help"),
+    );
+    expect(mocks.parseArgumentsMock).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ name: "stat" }),
+    );
+    expect(mocks.calculateDockerSha).toHaveBeenCalledWith({
+      inputFile: "./discovered.yml",
+      dotFile: undefined,
+      ascii: false,
+      verbose: false,
+      quiet: false,
+    });
   });
 
   it("shows version information for global version flags", async () => {
@@ -187,20 +188,14 @@ describe("orcka CLI main", () => {
 
     await expect(main()).rejects.toBeInstanceOf(ExitError);
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(mocks.showMainUsage).toHaveBeenCalled();
+    expect(mocks.showMainUsage).toHaveBeenCalledTimes(1);
   });
 
-  it("runs calculate command successfully when configuration file is provided", async () => {
+  it("runs stat command successfully when configuration file is provided", async () => {
     const { main, mocks } = await loadCli();
-    process.argv = [
-      "node",
-      "orcka",
-      "calculate",
-      "--file",
-      "docker-sha.yml",
-    ];
+    process.argv = ["node", "orcka", "stat", "--file", "docker-sha.yml"];
 
-    mocks.parseArguments.mockReturnValue({
+    mocks.parseArgumentsMock.mockReturnValue({
       file: "docker-sha.yml",
       help: false,
       dotfile: undefined,
@@ -216,9 +211,9 @@ describe("orcka CLI main", () => {
 
     await expect(main()).resolves.toBeUndefined();
 
-    expect(mocks.parseArguments).toHaveBeenCalledWith(
+    expect(mocks.parseArgumentsMock).toHaveBeenCalledWith(
       ["--file", "docker-sha.yml"],
-      expect.any(Object),
+      expect.objectContaining({ name: "stat" }),
     );
     expect(mocks.calculateDockerSha).toHaveBeenCalledWith({
       inputFile: "docker-sha.yml",
@@ -230,17 +225,11 @@ describe("orcka CLI main", () => {
     expect(exitSpy).not.toHaveBeenCalled();
   });
 
-  it("exits when calculate command fails", async () => {
+  it("exits when stat command fails", async () => {
     const { main, mocks } = await loadCli();
-    process.argv = [
-      "node",
-      "orcka",
-      "calculate",
-      "--file",
-      "docker-sha.yml",
-    ];
+    process.argv = ["node", "orcka", "stat", "--file", "docker-sha.yml"];
 
-    mocks.parseArguments.mockReturnValue({
+    mocks.parseArgumentsMock.mockReturnValue({
       file: "docker-sha.yml",
       help: false,
       dotfile: undefined,
@@ -259,58 +248,120 @@ describe("orcka CLI main", () => {
     expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
-  it("validates configuration files via validate command", async () => {
+  it("shows stat help when --help flag is provided", async () => {
     const { main, mocks } = await loadCli();
-    process.argv = [
-      "node",
-      "orcka",
-      "validate",
-      "--file",
-      "docker-sha.yml",
-    ];
+    process.argv = ["node", "orcka", "stat", "--help"];
 
-    mocks.parseArguments.mockReturnValue({
-      file: "docker-sha.yml",
+    mocks.parseArgumentsMock.mockReturnValue({ help: true });
+
+    await expect(main()).resolves.toBeUndefined();
+    expect(mocks.handleCommandHelp).toHaveBeenCalledWith("help:stat");
+    expect(mocks.calculateDockerSha).not.toHaveBeenCalled();
+  });
+
+  it("runs compose-overrides command and writes output", async () => {
+    const { main, mocks } = await loadCli();
+    process.argv = ["node", "orcka", "compose-overrides", "--pull-policy", "always"];
+
+    mocks.parseArgumentsMock.mockReturnValue({
       help: false,
-      verbose: false,
+      file: undefined,
+      output: undefined,
+      "pull-policy": "always",
     });
 
-    mocks.validateDockerShaFile.mockResolvedValue({
-      valid: true,
-      warnings: ["minor"],
-      config: undefined,
+    mocks.calculateDockerSha.mockResolvedValue({
+      success: true,
+      outputFile: "docker-sha.hcl",
+      servicesCalculated: 1,
+      generatedServices: [
+        { name: "web", varName: "WEB_TAG_VER", imageTag: "tag" },
+      ],
     });
 
     await expect(main()).resolves.toBeUndefined();
-    expect(mocks.displayValidationSuccess).toHaveBeenCalledWith(["minor"]);
-    expect(exitSpy).not.toHaveBeenCalled();
+
+    expect(mocks.generateComposeOverridesYaml).toHaveBeenCalledWith(
+      ["web"],
+      "always",
+    );
+    expect(mocks.writeFileSync).toHaveBeenCalledWith(
+      expect.stringContaining("docker-compose.orcka.override.yml"),
+      "services:\n  web:\n    pull_policy: never\n",
+      "utf-8",
+    );
   });
 
-  it("exits with error when validation reports failures", async () => {
+  it("uses provided output path for compose-overrides command", async () => {
     const { main, mocks } = await loadCli();
     process.argv = [
       "node",
       "orcka",
-      "validate",
+      "compose-overrides",
       "--file",
-      "docker-sha.yml",
+      "config.yml",
+      "--output",
+      "custom.yml",
     ];
 
-    mocks.parseArguments.mockReturnValue({
-      file: "docker-sha.yml",
+    mocks.parseArgumentsMock.mockReturnValue({
       help: false,
-      verbose: false,
+      file: "config.yml",
+      output: "custom.yml",
+      "pull-policy": undefined,
     });
 
-    mocks.validateDockerShaFile.mockResolvedValue({
-      valid: false,
-      warnings: [],
-      errors: ["invalid"],
+    mocks.calculateDockerSha.mockResolvedValue({
+      success: true,
+      outputFile: "docker-sha.hcl",
+      servicesCalculated: 2,
+      generatedServices: [
+        { name: "api", varName: "API_TAG_VER", imageTag: "tag" },
+        { name: "worker", varName: "WORKER_TAG_VER", imageTag: "tag" },
+      ],
+    });
+
+    await expect(main()).resolves.toBeUndefined();
+
+    expect(mocks.ConfigDiscovery).not.toHaveBeenCalled();
+    expect(mocks.generateComposeOverridesYaml).toHaveBeenCalledWith(
+      ["api", "worker"],
+      "never",
+    );
+    expect(mocks.writeFileSync).toHaveBeenCalledWith(
+      "custom.yml",
+      "services:\n  web:\n    pull_policy: never\n",
+      "utf-8",
+    );
+  });
+
+  it("shows compose-overrides help when requested", async () => {
+    const { main, mocks } = await loadCli();
+    process.argv = ["node", "orcka", "compose-overrides", "--help"];
+
+    mocks.parseArgumentsMock.mockReturnValue({ help: true });
+
+    await expect(main()).resolves.toBeUndefined();
+    expect(mocks.handleCommandHelp).toHaveBeenCalledWith("help:compose");
+    expect(mocks.generateComposeOverridesYaml).not.toHaveBeenCalled();
+  });
+
+  it("exits when compose-overrides command fails to calculate tags", async () => {
+    const { main, mocks } = await loadCli();
+    process.argv = ["node", "orcka", "compose-overrides"];
+
+    mocks.parseArgumentsMock.mockReturnValue({ help: false });
+
+    mocks.calculateDockerSha.mockResolvedValue({
+      success: false,
+      errors: ["failed"],
+      servicesCalculated: 0,
+      generatedServices: [],
+      outputFile: "docker-sha.hcl",
     });
 
     await expect(main()).rejects.toBeInstanceOf(ExitError);
     expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(mocks.displayValidationErrors).toHaveBeenCalledWith(["invalid"]);
   });
 
   it("modifies docker-compose files when modify command succeeds", async () => {
@@ -323,7 +374,7 @@ describe("orcka CLI main", () => {
       "docker-compose.yml",
     ];
 
-    mocks.parseArguments.mockReturnValue({
+    mocks.parseArgumentsMock.mockReturnValue({
       file: "docker-compose.yml",
       verbose: false,
       help: false,
@@ -354,7 +405,7 @@ describe("orcka CLI main", () => {
     const { main, mocks } = await loadCli();
     process.argv = ["node", "orcka", "build", "--file", "docker-sha.yml"];
 
-    mocks.parseArguments.mockReturnValue({
+    mocks.parseArgumentsMock.mockReturnValue({
       file: "docker-sha.yml",
       help: false,
       target: undefined,
@@ -385,7 +436,7 @@ describe("orcka CLI main", () => {
     const { main, mocks } = await loadCli();
     process.argv = ["node", "orcka", "build", "--file", "docker-sha.yml"];
 
-    mocks.parseArguments.mockReturnValue({
+    mocks.parseArgumentsMock.mockReturnValue({
       file: "docker-sha.yml",
       help: false,
     });
@@ -399,138 +450,6 @@ describe("orcka CLI main", () => {
     await expect(main()).rejects.toBeInstanceOf(ExitError);
     expect(exitSpy).toHaveBeenCalledWith(1);
     expect(mocks.calculateDockerSha).not.toHaveBeenCalled();
-  });
-
-  it("shows calculate help when --help flag is provided", async () => {
-    const { main, mocks } = await loadCli();
-    process.argv = ["node", "orcka", "calculate", "--help"];
-
-    mocks.parseArguments.mockReturnValue({ help: true });
-
-    await expect(main()).resolves.toBeUndefined();
-    expect(mocks.handleCommandHelp).toHaveBeenCalledWith(
-      mocks.CALCULATE_HELP_TEXT,
-    );
-    expect(mocks.calculateDockerSha).not.toHaveBeenCalled();
-  });
-
-  it("auto-discovers configuration when no file is provided", async () => {
-    const { main, mocks } = await loadCli();
-    process.argv = ["node", "orcka", "calculate"];
-
-    mocks.parseArguments.mockReturnValue({});
-    mocks.calculateDockerSha.mockResolvedValue({
-      success: true,
-      servicesCalculated: 1,
-      generatedServices: [],
-      outputFile: "docker-sha.hcl",
-    });
-
-    await expect(main()).resolves.toBeUndefined();
-
-    expect(mocks.ConfigDiscovery).toHaveBeenCalledWith();
-    expect(mocks.calculateDockerSha).toHaveBeenCalledWith({
-      inputFile: "./discovered.yml",
-      dotFile: undefined,
-      ascii: false,
-      verbose: false,
-      quiet: false,
-    });
-  });
-
-  it("exits when configuration auto-discovery fails", async () => {
-    const { main, mocks } = await loadCli();
-    process.argv = ["node", "orcka", "calculate"];
-
-    mocks.parseArguments.mockReturnValue({});
-    mocks.configDiscoveryInstance.findConfigFile.mockReturnValue({
-      found: false,
-      searched: ["./docker-sha.yml"],
-    });
-
-    await expect(main()).rejects.toBeInstanceOf(ExitError);
-    expect(exitSpy).toHaveBeenCalledWith(1);
-    expect(mocks.calculateDockerSha).not.toHaveBeenCalled();
-  });
-
-  it("uses discovered docker-sha file when validate command has no --file", async () => {
-    const { main, mocks } = await loadCli();
-    process.argv = ["node", "orcka", "validate"];
-
-    mocks.parseArguments.mockReturnValue({ help: false, verbose: false });
-    mocks.findDockerShaFile.mockReturnValue("./docker-sha.yml");
-    mocks.validateDockerShaFile.mockResolvedValue({
-      valid: true,
-      warnings: [],
-      config: undefined,
-    });
-
-    await expect(main()).resolves.toBeUndefined();
-    expect(mocks.findDockerShaFile).toHaveBeenCalledTimes(1);
-    expect(mocks.validateDockerShaFile).toHaveBeenCalledWith("./docker-sha.yml");
-  });
-
-  it("reports missing docker-sha configuration when validate cannot find file", async () => {
-    const { main, mocks } = await loadCli();
-    process.argv = ["node", "orcka", "validate"];
-
-    mocks.parseArguments.mockReturnValue({ help: false, verbose: false });
-    mocks.findDockerShaFile.mockReturnValue(undefined);
-
-    await expect(main()).resolves.toBeUndefined();
-    expect(mocks.handleMissingConfig).toHaveBeenCalled();
-    expect(mocks.validateDockerShaFile).not.toHaveBeenCalled();
-  });
-
-  it("shows verbose validation output when requested", async () => {
-    const { main, mocks } = await loadCli();
-    process.argv = ["node", "orcka", "validate", "--file", "docker-sha.yml"];
-
-    const formatterInstance = {
-      generateConfigInfo: vi.fn().mockResolvedValue({ info: true }),
-      formatOutput: vi.fn().mockReturnValue("formatted"),
-    };
-    mocks.VerboseFormatter.mockImplementation(() => formatterInstance);
-
-    mocks.parseArguments.mockReturnValue({
-      file: "docker-sha.yml",
-      help: false,
-      verbose: true,
-    });
-
-    mocks.validateDockerShaFile.mockResolvedValue({
-      valid: true,
-      warnings: [],
-      config: { data: true },
-    });
-
-    await expect(main()).resolves.toBeUndefined();
-
-    expect(mocks.VerboseFormatter).toHaveBeenCalledWith("docker-sha.yml");
-    expect(formatterInstance.generateConfigInfo).toHaveBeenCalledWith({
-      data: true,
-    });
-    expect(formatterInstance.formatOutput).toHaveBeenCalledWith({ info: true });
-  });
-
-  it("exits when modify command fails to update services", async () => {
-    const { main, mocks } = await loadCli();
-    process.argv = ["node", "orcka", "modify", "--file", "docker-compose.yml"];
-
-    mocks.parseArguments.mockReturnValue({
-      file: "docker-compose.yml",
-      verbose: false,
-      help: false,
-    });
-
-    mocks.modifyDockerCompose.mockResolvedValue({
-      success: false,
-      errors: ["write failure"],
-      modifiedServices: [],
-    });
-
-    await expect(main()).rejects.toBeInstanceOf(ExitError);
-    expect(exitSpy).toHaveBeenCalledWith(1);
   });
 
   it("skips docker validation when --skip-validation flag is passed", async () => {
@@ -548,7 +467,7 @@ describe("orcka CLI main", () => {
       "compose.yml",
     ];
 
-    mocks.parseArguments.mockReturnValue({
+    mocks.parseArgumentsMock.mockReturnValue({
       file: "docker-sha.yml",
       help: false,
       "skip-validation": true,

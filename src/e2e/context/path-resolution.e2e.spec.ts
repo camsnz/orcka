@@ -7,7 +7,7 @@ import {
   orckaBin,
 } from "../helpers/context-test-env";
 
-describe("docker-sha.yml context handling", () => {
+describe("orcka.yml context handling", () => {
   const workspace = createPersistentContextWorkspace("context-path-test");
   const testDir = workspace.path;
 
@@ -38,7 +38,7 @@ targets:
         - web/app.js
 `;
 
-      writeFileSync(join(testDir, "project", "docker-sha.yml"), dockerShaYml);
+      writeFileSync(join(testDir, "project", "orcka.yml"), dockerShaYml);
       writeFileSync(join(testDir, "project", "build", "docker-bake.hcl"), `
 variable "WEB_TAG_VER" {
   default = ""
@@ -55,7 +55,7 @@ target "web" {
         "console.log('web');",
       );
 
-      const result = execSync(`node ${orckaBin} calculate --file docker-sha.yml`, {
+      const result = execSync(`node ${orckaBin} stat --file orcka.yml`, {
         cwd: join(testDir, "project"),
         encoding: "utf8",
       });

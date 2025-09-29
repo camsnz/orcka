@@ -17,7 +17,6 @@ const orckaBin = join(__dirname, "../../bin/orcka.cjs");
 
 describe("orcka e2e tests", () => {
   beforeEach(() => {
-    // Clean up and create test directory
     if (existsSync(testDir)) {
       rmSync(testDir, { recursive: true, force: true });
     }
@@ -27,15 +26,13 @@ describe("orcka e2e tests", () => {
   });
 
   afterEach(() => {
-    // Clean up test directory
     if (existsSync(testDir)) {
       rmSync(testDir, { recursive: true, force: true });
     }
   });
 
-  describe("orcka calculate command", () => {
-    it("should successfully calculate tags for valid configuration (positive case)", () => {
-      // Create test files
+  describe("orcka stat command", () => {
+    it("should calculate tags and write HCL output for valid configuration", () => {
       const dockerShaYml = `
 project:
   name: test-project
@@ -80,8 +77,7 @@ target "api" {
 }
 `;
 
-      // Write configuration files
-      writeFileSync(join(testDir, "docker-sha.yml"), dockerShaYml);
+      writeFileSync(join(testDir, "orcka.yml"), dockerShaYml);
       writeFileSync(join(testDir, "docker-bake.hcl"), dockerBakeHcl);
       writeFileSync(
         join(testDir, "web/Dockerfile"),
@@ -93,41 +89,25 @@ target "api" {
       );
       writeFileSync(join(testDir, "web/app.js"), "console.log('web app');");
 
-      // Execute orcka calculate command
-      const result = execSync(
-        `node ${orckaBin} calculate --file docker-sha.yml`,
-        {
-          cwd: testDir,
-          encoding: "utf8",
-        },
-      );
+      const result = execSync(`node ${orckaBin} stat --file orcka.yml`, {
+        cwd: testDir,
+        encoding: "utf8",
+      });
 
-      // Verify output shows successful target summary and file write
       expect(result).toContain("✅ orcka:> targets:");
       expect(result).toContain("✅ Wrote file: docker-sha.hcl");
 
-      // Verify output file exists
       const outputFile = join(testDir, "docker-sha.hcl");
       expect(existsSync(outputFile)).toBe(true);
 
-      // Verify output file contains expected TAG variables
       const hclContent = readFileSync(outputFile, "utf-8");
-      expect(hclContent).toMatch(/WEB_TAG_VER\s*=\s*"/);
-      expect(hclContent).toMatch(/API_TAG_VER\s*=\s*"/);
-      // Updated regex for new 40-character format (timestamp + hash = 40 chars total)
-      expect(hclContent).toMatch(
-        /WEB_TAG_VER\s*=\s*"[a-f0-9_]{40}"/,
-      );
-      expect(hclContent).toMatch(
-        /API_TAG_VER\s*=\s*"[a-f0-9_]{40}"/,
-      );
-      // Verify PULL_POLICY variables are also generated
+      expect(hclContent).toMatch(/WEB_TAG_VER\s*=\s*"[a-f0-9_]{40}"/);
+      expect(hclContent).toMatch(/API_TAG_VER\s*=\s*"[a-f0-9_]{40}"/);
       expect(hclContent).toMatch(/WEB_PULL_POLICY\s*=\s*"never"/);
       expect(hclContent).toMatch(/API_PULL_POLICY\s*=\s*"never"/);
     });
 
-    it("should fail with invalid configuration (negative case)", () => {
-      // Create invalid configuration - missing project section
+    it("should fail with invalid configuration", () => {
       const invalidDockerShaYml = `
 targets:
   web:
@@ -136,19 +116,17 @@ targets:
         - web/app.js
 `;
 
-      writeFileSync(join(testDir, "docker-sha.yml"), invalidDockerShaYml);
+      writeFileSync(join(testDir, "orcka.yml"), invalidDockerShaYml);
 
-      // Execute orcka calculate command and expect it to fail
       expect(() => {
-        execSync(`node ${orckaBin} calculate --file docker-sha.yml`, {
+        execSync(`node ${orckaBin} stat --file orcka.yml`, {
           cwd: testDir,
           encoding: "utf8",
         });
       }).toThrow();
     });
 
-    it("should generate tags for all services, including those without calculate_on criteria", () => {
-      // Create configuration where only one service has calculate_on
+    it("should calculate tags for services regardless of calculate_on criteria", () => {
       const dockerShaYml = `
 project:
   name: test-project
@@ -166,7 +144,6 @@ targets:
         unit: days
         number: 7
   api: {}
-    # No calculate_on - should be skipped
 `;
 
       const dockerBakeHcl = `
@@ -188,155 +165,49 @@ target "api" {
 }
 `;
 
-      // Write configuration files
-      writeFileSync(join(testDir, "docker-sha.yml"), dockerShaYml);
+      writeFileSync(join(testDir, "orcka.yml"), dockerShaYml);
       writeFileSync(join(testDir, "docker-bake.hcl"), dockerBakeHcl);
       writeFileSync(join(testDir, "web/Dockerfile"), "FROM node:18");
       writeFileSync(join(testDir, "api/Dockerfile"), "FROM node:18");
       writeFileSync(join(testDir, "web/app.js"), "console.log('web');");
 
-      // Execute orcka calculate command
-      const result = execSync(
-        `node ${orckaBin} calculate --file docker-sha.yml`,
-        {
-          cwd: testDir,
-          encoding: "utf8",
-        },
-      );
+      const result = execSync(`node ${orckaBin} stat --file orcka.yml`, {
+        cwd: testDir,
+        encoding: "utf8",
+      });
 
-      // Verify output shows successful target summary and file write
       expect(result).toContain("✅ orcka:> targets:");
       expect(result).toContain("✅ Wrote file: docker-sha.hcl");
 
-      // Verify output file exists and contains only WEB_TAG
-      const outputFile = join(testDir, "docker-sha.hcl");
-      expect(existsSync(outputFile)).toBe(true);
-
-      const hclContent = readFileSync(outputFile, "utf-8");
+      const hclContent = readFileSync(join(testDir, "docker-sha.hcl"), "utf-8");
       expect(hclContent).toMatch(/WEB_TAG_VER\s*=\s*"/);
-      expect(hclContent).toMatch(/API_TAG_VER\s*=\s*"/); // API should now be included with default behavior
+      expect(hclContent).toMatch(/API_TAG_VER\s*=\s*"/);
     });
   });
 
-  describe("orcka validate command", () => {
-    it("should successfully validate valid configuration (positive case)", () => {
-      // Create valid configuration
-      const validDockerShaYml = `
-project:
-  name: test-project
-  context: .
-  write: docker-sha.hcl
-  bake:
-    - docker-bake.hcl
-
-targets:
-  web:
-    calculate_on:
-      files:
-        - web/app.js
-      period:
-        unit: days
-        number: 7
-  api:
-    calculate_on:
-      period:
-        unit: days
-        number: 1
-      jq:
-        filename: package.json
-        selector: '.dependencies'
-`;
-
-      const dockerBakeHcl = `
-target "web" {
-  dockerfile = "web/Dockerfile"
-  tags = ["web:latest"]
-  depends_on = ["api"]
-}
-
-target "api" {
-  dockerfile = "api/Dockerfile"
-  tags = ["api:latest"]
-}
-`;
-
-      // Write configuration files
-      writeFileSync(join(testDir, "docker-sha.yml"), validDockerShaYml);
-      writeFileSync(join(testDir, "docker-bake.hcl"), dockerBakeHcl);
-      writeFileSync(join(testDir, "web/Dockerfile"), "FROM node:18");
-      writeFileSync(join(testDir, "api/Dockerfile"), "FROM node:18");
-      writeFileSync(join(testDir, "web/app.js"), "console.log('web');");
-      writeFileSync(
-        join(testDir, "package.json"),
-        '{"dependencies": {"express": "^4.18.0"}}',
-      );
-
-      // Execute orcka validate command
-      const result = execSync(
-        `node ${orckaBin} validate --file docker-sha.yml`,
-        {
-          cwd: testDir,
-          encoding: "utf8",
-        },
-      );
-
-      // Verify successful validation
-      expect(result).toContain("✓ Docker SHA file is valid");
-    });
-
-    it("should fail validation for invalid configuration (negative case)", () => {
-      // Create invalid configuration - missing required project fields
-      const invalidDockerShaYml = `
-project:
-  name: test-project
-  # Missing required fields: context, write, bake
-
-targets:
-  web:
-    calculate_on:
-      files:
-        - web/app.js
-      period:
-        unit: invalid-unit  # Invalid period unit
-        number: -1          # Invalid negative number
-`;
-
-      writeFileSync(join(testDir, "docker-sha.yml"), invalidDockerShaYml);
-
-      // Execute orcka validate command and expect it to fail
-      expect(() => {
-        execSync(`node ${orckaBin} validate --file docker-sha.yml`, {
-          cwd: testDir,
-          encoding: "utf8",
-        });
-      }).toThrow();
-    });
-
-    it("should validate configuration with optional calculate_on", () => {
-      // Create configuration where some services don't have calculate_on
+  describe("orcka compose-overrides command", () => {
+    it("should generate override file with pull_policy overrides", () => {
       const dockerShaYml = `
 project:
-  name: test-project
+  name: override-test
   context: .
   write: docker-sha.hcl
   bake:
     - docker-bake.hcl
 
 targets:
-  web:
-    calculate_on:
-      files:
-        - web/app.js
+  web: {}
   api: {}
-    # No calculate_on - should be valid
-  database:
-    calculate_on:
-      period:
-        unit: days
-        number: 14
 `;
 
       const dockerBakeHcl = `
+variable "WEB_TAG_VER" {
+  default = ""
+}
+variable "API_TAG_VER" {
+  default = ""
+}
+
 target "web" {
   dockerfile = "web/Dockerfile"
   tags = ["web:latest"]
@@ -346,137 +217,112 @@ target "api" {
   dockerfile = "api/Dockerfile"
   tags = ["api:latest"]
 }
-
-target "database" {
-  dockerfile = "database/Dockerfile"
-  tags = ["database:latest"]
-}
 `;
 
-      // Write configuration files
-      writeFileSync(join(testDir, "docker-sha.yml"), dockerShaYml);
+      writeFileSync(join(testDir, "orcka.yml"), dockerShaYml);
       writeFileSync(join(testDir, "docker-bake.hcl"), dockerBakeHcl);
-      mkdirSync(join(testDir, "database"), { recursive: true });
       writeFileSync(join(testDir, "web/Dockerfile"), "FROM node:18");
       writeFileSync(join(testDir, "api/Dockerfile"), "FROM node:18");
-      writeFileSync(join(testDir, "database/Dockerfile"), "FROM postgres:14");
-      writeFileSync(join(testDir, "web/app.js"), "console.log('web');");
 
-      // Execute orcka validate command
-      const result = execSync(
-        `node ${orckaBin} validate --file docker-sha.yml`,
-        {
-          cwd: testDir,
-          encoding: "utf8",
-        },
+      execSync(`node ${orckaBin} compose-overrides`, {
+        cwd: testDir,
+        encoding: "utf8",
+      });
+
+      const overridePath = join(
+        testDir,
+        "docker-compose.orcka.override.yml",
       );
+      expect(existsSync(overridePath)).toBe(true);
 
-      // Verify successful validation
-      expect(result).toContain("✓ Docker SHA file is valid");
+      const overrideContent = readFileSync(overridePath, "utf-8");
+      expect(overrideContent).toContain("web:");
+      expect(overrideContent).toContain("pull_policy: never");
+      expect(overrideContent).toContain("api:");
     });
-  });
 
-  describe("orcka integration tests", () => {
-    it("should validate then calculate successfully", () => {
-      // Create valid configuration
+    it("should respect custom output path and pull_policy value", () => {
       const dockerShaYml = `
 project:
-  name: integration-test
+  name: override-test
   context: .
   write: docker-sha.hcl
   bake:
     - docker-bake.hcl
 
 targets:
-  frontend:
-    calculate_on:
-      files:
-        - frontend/src/index.js
-        - frontend/package.json
-  backend:
-    calculate_on:
-      period:
-        unit: days
-        number: 1
-      files:
-        - backend/server.js
+  worker: {}
 `;
 
       const dockerBakeHcl = `
-variable "FRONTEND_TAG_VER" {
-  default = ""
-}
-variable "BACKEND_TAG_VER" {
+variable "WORKER_TAG_VER" {
   default = ""
 }
 
-target "frontend" {
-  dockerfile = "frontend/Dockerfile"
-  tags = ["frontend:latest"]
-  depends_on = ["backend"]
-}
-
-target "backend" {
-  dockerfile = "backend/Dockerfile"
-  tags = ["backend:latest"]
+target "worker" {
+  dockerfile = "web/Dockerfile"
+  tags = ["worker:latest"]
 }
 `;
 
-      // Create directory structure and files
-      mkdirSync(join(testDir, "frontend/src"), { recursive: true });
-      mkdirSync(join(testDir, "backend"), { recursive: true });
-
-      writeFileSync(join(testDir, "docker-sha.yml"), dockerShaYml);
+      writeFileSync(join(testDir, "orcka.yml"), dockerShaYml);
       writeFileSync(join(testDir, "docker-bake.hcl"), dockerBakeHcl);
-      writeFileSync(
-        join(testDir, "frontend/Dockerfile"),
-        "FROM node:18\nWORKDIR /app\nCOPY . .",
-      );
-      writeFileSync(
-        join(testDir, "backend/Dockerfile"),
-        "FROM node:18\nWORKDIR /app\nCOPY . .",
-      );
-      writeFileSync(
-        join(testDir, "frontend/src/index.js"),
-        "console.log('frontend');",
-      );
-      writeFileSync(
-        join(testDir, "frontend/package.json"),
-        '{"name": "frontend"}',
-      );
-      writeFileSync(
-        join(testDir, "backend/server.js"),
-        "console.log('backend');",
-      );
+      writeFileSync(join(testDir, "web/Dockerfile"), "FROM node:18");
 
-      // First validate
-      const validateResult = execSync(
-        `node ${orckaBin} validate --file docker-sha.yml`,
+      execSync(
+        `node ${orckaBin} compose-overrides --output custom.yml --pull-policy always`,
         {
           cwd: testDir,
           encoding: "utf8",
         },
       );
-      expect(validateResult).toContain("✓ Docker SHA file is valid");
 
-      // Then calculate
-      const calculateResult = execSync(
-        `node ${orckaBin} calculate --file docker-sha.yml`,
-        {
-          cwd: testDir,
-          encoding: "utf8",
-        },
-      );
-      expect(calculateResult).toContain("✅ orcka:> targets:");
-      expect(calculateResult).toContain("✅ Wrote file: docker-sha.hcl");
+      const overridePath = join(testDir, "custom.yml");
+      expect(existsSync(overridePath)).toBe(true);
 
-      // Verify output file
-      const outputFile = join(testDir, "docker-sha.hcl");
-      expect(existsSync(outputFile)).toBe(true);
+      const overrideContent = readFileSync(overridePath, "utf-8");
+      expect(overrideContent).toContain("pull_policy: always");
+      expect(overrideContent).toContain("worker:");
+    });
+  });
 
-      const hclContent = readFileSync(outputFile, "utf-8");
-      expect(hclContent).toMatch(/FRONTEND_TAG_VER\s*=\s*"/);
-      expect(hclContent).toMatch(/BACKEND_TAG_VER\s*=\s*"/);
+  describe("orcka integration flow", () => {
+    it("should run stat by default and emit guidance", () => {
+      const dockerShaYml = `
+project:
+  name: default-test
+  context: .
+  write: docker-sha.hcl
+  bake:
+    - docker-bake.hcl
+
+targets:
+  web: {}
+`;
+
+      const dockerBakeHcl = `
+variable "WEB_TAG_VER" {
+  default = ""
+}
+
+target "web" {
+  dockerfile = "web/Dockerfile"
+  tags = ["web:latest"]
+}
+`;
+
+      writeFileSync(join(testDir, "orcka.yml"), dockerShaYml);
+      writeFileSync(join(testDir, "docker-bake.hcl"), dockerBakeHcl);
+      writeFileSync(join(testDir, "web/Dockerfile"), "FROM node:18");
+
+      const result = execSync(`node ${orckaBin}`, {
+        cwd: testDir,
+        encoding: "utf8",
+      });
+
+      expect(result).toContain("Running default stat command");
+      expect(result).toContain("--help");
+      expect(existsSync(join(testDir, "docker-sha.hcl"))).toBe(true);
     });
   });
 });

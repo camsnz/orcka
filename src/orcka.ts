@@ -1,120 +1,179 @@
 #!/usr/bin/env node
 
 import { writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import {
+  BUILD_HELP_TEXT,
+  COMPOSE_OVERRIDES_HELP_TEXT,
+  MODIFY_HELP_TEXT,
   STAT_HELP_TEXT,
   handleCommandHelp,
+  parseAndValidateCommonOptions,
+  parseCommandArguments,
 } from "@/cli/handlers/command-handlers.js";
-import { parseArguments } from "@/cli/parsers/arg-parser.js";
 import {
   BuildCommandConfig,
   ComposeOverridesCommandConfig,
-  StatCommandConfig,
   ModifyCommandConfig,
+  StatCommandConfig,
 } from "@/cli/parsers/command-configs.js";
-import {
-  parseBooleanOptions,
-  validateVerboseQuietOptions,
-} from "@/cli/utilities/cli-command-utils.js";
 import { showMainUsage, showVersion } from "@/cli/utilities/cli-utilities.js";
 import { calculateDockerSha } from "@/core/calculation/docker-sha-calculator.js";
 import { ConfigDiscovery } from "@/core/config/config-discovery.js";
-import {
-  validateDockerShaFile,
-} from "@/core/validation/docker-sha-validator.js";
 import {
   DockerBakeExecutor,
   executeBake,
 } from "@/docker/bake/docker-bake-executor.js";
 import { modifyDockerCompose } from "@/docker/compose/docker-compose-modifier.js";
 import { validateDockerEnvironment } from "@/docker/environment/docker-env-validator.js";
-import { VerboseFormatter } from "@/generators/reports/verbose-formatter.js";
-import { Logger } from "@/utils/logging/logger.js";
 import { generateComposeOverridesYaml } from "@/generators/compose/compose-overrides-generator.js";
+import { Logger } from "@/utils/logging/logger.js";
 
-/**
- * Handles the calculate subcommand
- */
-async function handleStatCommand(argv: string[]): Promise<void> {
+interface ResolvedConfigFile {
+  path: string;
+  name?: string;
+}
+
+async function runStatCalculation({
+  inputFile,
+  dotFile,
+  ascii,
+  verbose,
+  quiet,
+}: {
+  inputFile: string;
+  dotFile?: string;
+  ascii?: boolean;
+  verbose: boolean;
+  quiet: boolean;
+}) {
+  const result = await calculateDockerSha({
+    inputFile,
+    dotFile,
+    ascii,
+    verbose,
+    quiet,
+  });
+
+  if (!result.success) {
+    console.error("❌ Stat failed:");
+    if (result.errors) {
+      for (const error of result.errors) {
+        console.error(`  - ${error}`);
+      }
+    }
+    process.exit(1);
+  }
+
+  return result;
+}
+
+function resolveConfigFile(
+  fileArg: string | undefined,
+  quiet: boolean,
+): ResolvedConfigFile {
+  if (fileArg) {
+    return { path: fileArg };
+  }
+
+  const discovery = new ConfigDiscovery();
+  const discoveryResult = discovery.findConfigFile(".");
+
+  if (!discoveryResult.found || !discoveryResult.filePath) {
+    console.error(discovery.getNotFoundMessage("."));
+    process.exit(1);
+  }
+
+  if (!quiet) {
+    console.log(`🔍 Found configuration: ${discoveryResult.fileName}`);
+  }
+
+  return {
+    path: discoveryResult.filePath,
+    name: discoveryResult.fileName,
+  };
+}
+
+async function handleStatCommand(
+  argv: string[],
+  options: { invokedByDefault?: boolean } = {},
+): Promise<void> {
   try {
-    const result = parseArguments(argv, StatCommandConfig);
+    const parsed = parseCommandArguments(argv, StatCommandConfig);
 
-    if (result.help) {
+    if (parsed.help) {
       handleCommandHelp(STAT_HELP_TEXT);
       return;
     }
 
-    // Parse options
-    const { verbose, quiet } = parseBooleanOptions(result);
+    const { verbose, quiet } = parseAndValidateCommonOptions(parsed);
+    const dotFile = typeof parsed.dotfile === "string" ? parsed.dotfile : undefined;
+    const ascii = Boolean(parsed.ascii);
+    const fileArg = typeof parsed.file === "string" ? parsed.file : undefined;
 
-    // Validate conflicting options
-    validateVerboseQuietOptions(verbose, quiet);
+    if (!quiet && options.invokedByDefault) {
+      console.log(
+        "ℹ️  Running default stat command. Use `orcka stat --help` for options.",
+      );
+    }
 
-    // Find orcka configuration file
-    const fileArg = typeof result.file === "string" ? result.file : undefined;
-    if (fileArg) {
-      // User specified a file, use it directly
-      const inputFile = fileArg;
-      if (!quiet) {
-        console.log(`Calculating docker-sha configuration from: ${inputFile}`);
-      }
+    const resolved = resolveConfigFile(fileArg, quiet);
 
-      const calculateResult = await calculateDockerSha({
-        inputFile,
-        dotFile:
-          typeof result.dotfile === "string" ? result.dotfile : undefined,
-        ascii: Boolean(result.ascii),
-        verbose,
-        quiet,
-      });
+    if (!quiet) {
+      console.log(`Calculating docker-sha configuration from: ${resolved.path}`);
+    }
 
-      if (calculateResult.success) {
-        // Success output is handled by the logger in calculateDockerSha
-      } else {
-        console.error("❌ Calculate failed:");
-        if (calculateResult.errors) {
-          for (const error of calculateResult.errors) {
-            console.error(`  - ${error}`);
-          }
-        }
-        process.exit(1);
-      }
-    } else {
-      // Auto-discover configuration file
-      const discovery = new ConfigDiscovery();
-      const discoveryResult = discovery.findConfigFile(".");
+    await runStatCalculation({
+      inputFile: resolved.path,
+      dotFile,
+      ascii,
+      verbose,
+      quiet,
+    });
+  } catch (error) {
+    console.error(`Error: ${error}`);
+    process.exit(1);
+  }
+}
 
-      if (!discoveryResult.found) {
-        console.error(discovery.getNotFoundMessage("."));
-        process.exit(1);
-      }
+async function handleComposeOverridesCommand(argv: string[]): Promise<void> {
+  try {
+    const parsed = parseCommandArguments(argv, ComposeOverridesCommandConfig);
 
-      const inputFile = discoveryResult.filePath!;
-      if (!quiet) {
-        console.log(`🔍 Found configuration: ${discoveryResult.fileName}`);
-        console.log(`Calculating docker-sha configuration from: ${inputFile}`);
-      }
+    if (parsed.help) {
+      handleCommandHelp(COMPOSE_OVERRIDES_HELP_TEXT);
+      return;
+    }
 
-      const calculateResult = await calculateDockerSha({
-        inputFile,
-        dotFile:
-          typeof result.dotfile === "string" ? result.dotfile : undefined,
-        ascii: Boolean(result.ascii),
-        verbose,
-        quiet,
-      });
+    const { verbose, quiet } = parseAndValidateCommonOptions(parsed);
+    const fileArg = typeof parsed.file === "string" ? parsed.file : undefined;
+    const pullPolicy =
+      typeof parsed["pull-policy"] === "string" ? parsed["pull-policy"] : "never";
 
-      if (calculateResult.success) {
-        // Success output is handled by the logger in calculateDockerSha
-      } else {
-        console.error("❌ Calculate failed:");
-        if (calculateResult.errors) {
-          for (const error of calculateResult.errors) {
-            console.error(`  - ${error}`);
-          }
-        }
-        process.exit(1);
-      }
+    const resolved = resolveConfigFile(fileArg, quiet);
+
+    if (!quiet) {
+      console.log(`Generating compose overrides from: ${resolved.path}`);
+    }
+
+    const statResult = await runStatCalculation({
+      inputFile: resolved.path,
+      verbose,
+      quiet,
+    });
+
+    const serviceNames = statResult.generatedServices.map((service) => service.name);
+    const overrideYaml = generateComposeOverridesYaml(serviceNames, pullPolicy);
+
+    const outputPath =
+      typeof parsed.output === "string"
+        ? parsed.output
+        : resolve(dirname(resolved.path), "docker-compose.orcka.override.yml");
+
+    writeFileSync(outputPath, overrideYaml, "utf-8");
+
+    if (!quiet) {
+      console.log(`✅ Wrote compose override file: ${outputPath}`);
     }
   } catch (error) {
     console.error(`Error: ${error}`);
@@ -122,46 +181,27 @@ async function handleStatCommand(argv: string[]): Promise<void> {
   }
 }
 
-/**
- * Handles the modify subcommand
- */
 async function handleModifyCommand(argv: string[]): Promise<void> {
   try {
-    const result = parseArguments(argv, ModifyCommandConfig);
+    const parsed = parseCommandArguments(argv, ModifyCommandConfig);
 
-    if (result.help) {
-      console.log(`
-Usage: orcka modify [options]
-
-Modify docker-compose.yml files to use TAG_VER variables and add pull_policy fields.
-
-Options:
-  --file, -f <file>  Docker Compose file to modify (required)
-  --verbose, -v      Output detailed information about modifications
-  --help, -h         Show this help message
-
-Examples:
-  orcka modify --file docker-compose.yml
-  orcka modify -f docker-compose.prod.yml --verbose
-`);
+    if (parsed.help) {
+      handleCommandHelp(MODIFY_HELP_TEXT);
       return;
     }
 
-    if (!result.file || typeof result.file !== "string") {
+    if (!parsed.file || typeof parsed.file !== "string") {
       console.error(
         "Error: --file is required for modify command and must be a string",
       );
       process.exit(1);
     }
 
-    // Create logger
-    const logger = new Logger({
-      verbose: !!result.verbose,
-      quiet: false,
-    });
+    const { verbose } = parseAndValidateCommonOptions(parsed);
+    const logger = new Logger({ verbose, quiet: false });
 
-    console.log(`Modifying docker-compose file: ${result.file}`);
-    const modifyResult = await modifyDockerCompose(result.file, logger);
+    console.log(`Modifying docker-compose file: ${parsed.file}`);
+    const modifyResult = await modifyDockerCompose(parsed.file, logger);
 
     if (!modifyResult.success) {
       console.error("❌ Modify failed:");
@@ -187,55 +227,20 @@ Examples:
   }
 }
 
-/**
- * Command handler function type
- */
-type CommandHandler = (args: string[]) => void | Promise<void>;
-
-/**
- * Handles the build subcommand
- */
 async function handleBuildCommand(argv: string[]): Promise<void> {
   try {
-    const result = parseArguments(argv, BuildCommandConfig);
+    const parsed = parseCommandArguments(argv, BuildCommandConfig);
 
-    if (result.help) {
-      console.log(`
-Usage: orcka build [options]
-
-Build Docker images using docker buildx bake with orcka integration.
-Automatically discovers configuration files and validates Docker environment.
-
-Options:
-  --file <path>                        Path to orcka configuration file (optional, auto-detected if not provided).
-  --target <name>                      Specific target to build (optional, builds all targets if not specified).
-  --extra-bake <path>                  Additional bake files to include in the build.
-  --extra-compose <path>               Additional compose files to include in the build.
-  --skip-validation                    Skip Docker environment validation.
-  --verbose, -v                        Output detailed information about the build process.
-  --quiet, -q                          Suppress all output except errors.
-  --help                              Show this help message.
-
-Examples:
-  orcka build
-  orcka build --file orcka.yaml
-  orcka build --target web-app
-  orcka build --extra-bake additional.hcl
-  orcka build --verbose
-`);
+    if (parsed.help) {
+      handleCommandHelp(BUILD_HELP_TEXT);
       return;
     }
 
-    // Parse options
-    const { verbose, quiet } = parseBooleanOptions(result);
-    const skipValidation = Boolean(result["skip-validation"]);
-
-    // Validate conflicting options
-    validateVerboseQuietOptions(verbose, quiet);
+    const { verbose, quiet } = parseAndValidateCommonOptions(parsed);
+    const skipValidation = Boolean(parsed["skip-validation"]);
 
     const logger = new Logger({ verbose, quiet });
 
-    // 1. Validate Docker environment (unless skipped)
     if (!skipValidation) {
       logger.verbose("🔍 Validating Docker environment...");
       const dockerValidation = await validateDockerEnvironment(logger);
@@ -248,17 +253,14 @@ Examples:
         process.exit(1);
       }
 
-      if (dockerValidation.warnings.length > 0) {
-        for (const warning of dockerValidation.warnings) {
-          logger.warn(`⚠️  ${warning}`);
-        }
+      for (const warning of dockerValidation.warnings) {
+        logger.warn(`⚠️  ${warning}`);
       }
 
       logger.verbose("✅ Docker environment validation passed");
     }
 
-    // 2. Find orcka configuration file
-    const fileArg = typeof result.file === "string" ? result.file : undefined;
+    const fileArg = typeof parsed.file === "string" ? parsed.file : undefined;
     let inputFile: string;
 
     if (fileArg) {
@@ -270,37 +272,25 @@ Examples:
       const discovery = new ConfigDiscovery(logger);
       const discoveryResult = discovery.findConfigFile(".");
 
-      if (!discoveryResult.found) {
+      if (!discoveryResult.found || !discoveryResult.filePath) {
         console.error(discovery.getNotFoundMessage("."));
         process.exit(1);
       }
 
-      inputFile = discoveryResult.filePath!;
+      inputFile = discoveryResult.filePath;
       if (!quiet) {
         console.log(`🔍 Found configuration: ${discoveryResult.fileName}`);
         console.log(`Building with configuration: ${inputFile}`);
       }
     }
 
-    // 3. Calculate docker-sha tags first
     logger.verbose("📊 Calculating docker-sha tags...");
-    const calculateResult = await calculateDockerSha({
+    await runStatCalculation({
       inputFile,
       verbose,
       quiet,
     });
 
-    if (!calculateResult.success) {
-      console.error("❌ Failed to calculate docker-sha tags:");
-      if (calculateResult.errors) {
-        for (const error of calculateResult.errors) {
-          console.error(`  - ${error}`);
-        }
-      }
-      process.exit(1);
-    }
-
-    // 4. Check if docker buildx bake is available
     logger.verbose("🔍 Checking docker buildx bake availability...");
     const bakeAvailability = await DockerBakeExecutor.checkBakeAvailability();
 
@@ -309,19 +299,18 @@ Examples:
       process.exit(1);
     }
 
-    // 5. Execute docker buildx bake command
     logger.info("🚀 Executing docker buildx bake...");
     const bakeResult = await executeBake(
       {
         configFile: inputFile,
-        target: typeof result.target === "string" ? result.target : undefined,
+        target: typeof parsed.target === "string" ? parsed.target : undefined,
         extraBakeFiles:
-          typeof result["extra-bake"] === "string"
-            ? [result["extra-bake"]]
+          typeof parsed["extra-bake"] === "string"
+            ? [parsed["extra-bake"]]
             : undefined,
         extraComposeFiles:
-          typeof result["extra-compose"] === "string"
-            ? [result["extra-compose"]]
+          typeof parsed["extra-compose"] === "string"
+            ? [parsed["extra-compose"]]
             : undefined,
         verbose,
         quiet,
@@ -334,7 +323,7 @@ Examples:
       if (bakeResult.error) {
         console.error(`  ${bakeResult.error}`);
       }
-      process.exit(bakeResult.exitCode);
+      process.exit(bakeResult.exitCode ?? 1);
     }
 
     logger.success("✅ Build completed successfully!");
@@ -344,19 +333,15 @@ Examples:
   }
 }
 
-/**
- * Command registry for CLI routing
- */
+type CommandHandler = (args: string[]) => Promise<void> | void;
+
 const COMMAND_REGISTRY: Record<string, CommandHandler> = {
-  calculate: handleCalculateCommand,
-  validate: handleValidateCommand,
+  stat: (args) => handleStatCommand(args),
+  "compose-overrides": handleComposeOverridesCommand,
   modify: handleModifyCommand,
   build: handleBuildCommand,
 };
 
-/**
- * Global flag handlers that don't require command arguments
- */
 const GLOBAL_FLAGS: Record<string, () => void> = {
   "--help": () => {
     showMainUsage();
@@ -376,39 +361,31 @@ const GLOBAL_FLAGS: Record<string, () => void> = {
   },
 };
 
-/**
- * Main entry point for the CLI application
- */
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
 
-  // Handle no arguments
   if (args.length === 0) {
-    showMainUsage();
-    process.exit(0);
+    await handleStatCommand([], { invokedByDefault: true });
+    return;
   }
 
   const command = args[0];
 
-  // Handle global flags
   if (command in GLOBAL_FLAGS) {
-    GLOBAL_FLAGS[command]();
+    GLOBAL_FLAGS[command]!();
     return;
   }
 
-  // Handle registered commands
   if (command in COMMAND_REGISTRY) {
-    await COMMAND_REGISTRY[command](args.slice(1));
+    await COMMAND_REGISTRY[command]!(args.slice(1));
     return;
   }
 
-  // Unknown command
   console.error(`Unknown command: ${command}`);
   showMainUsage();
   process.exit(1);
 }
 
-// Run the main function if this file is executed directly
 if (require.main === module) {
   main();
 }

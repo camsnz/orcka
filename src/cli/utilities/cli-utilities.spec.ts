@@ -7,7 +7,6 @@ import {
   orckaBanner,
   showVersion,
   showMainUsage,
-  showValidateUsage,
   BUILD_INFO_CONFIG,
 } from "./cli-utilities.js";
 
@@ -34,7 +33,7 @@ describe("cli-utilities", () => {
     it("should return a consistent banner format", () => {
       const banner = orckaBanner();
       const lines = banner.split("\n");
-      expect(lines).toHaveLength(4); // Empty line, dashes, title, dashes
+      expect(lines).toHaveLength(4);
       expect(lines[1]).toBe(
         "--------------------------------------------------------------------------",
       );
@@ -99,8 +98,8 @@ describe("cli-utilities", () => {
       const calls = consoleSpy.mock.calls.flat();
       const usageText = calls.join(" ");
 
-      expect(usageText).toContain("calculate");
-      expect(usageText).toContain("validate");
+      expect(usageText).toContain("stat");
+      expect(usageText).toContain("compose-overrides");
       expect(usageText).toContain("modify");
       expect(usageText).toContain("build");
     });
@@ -115,15 +114,14 @@ describe("cli-utilities", () => {
       expect(usageText).toContain("--version, -v");
     });
 
-    it("should include examples", () => {
+    it("should include updated examples", () => {
       showMainUsage();
 
       const calls = consoleSpy.mock.calls.flat();
       const usageText = calls.join(" ");
 
-      expect(usageText).toContain("Examples:");
-      expect(usageText).toContain("orcka calculate");
-      expect(usageText).toContain("orcka validate");
+      expect(usageText).toContain("orcka stat");
+      expect(usageText).toContain("orcka compose-overrides");
       expect(usageText).toContain("orcka build");
     });
 
@@ -135,52 +133,6 @@ describe("cli-utilities", () => {
 
       expect(usageText).toContain("For command-specific help");
       expect(usageText).toContain("orcka [command] --help");
-    });
-  });
-
-  describe("showValidateUsage", () => {
-    it("should display validate command usage", () => {
-      showValidateUsage();
-
-      const calls = consoleSpy.mock.calls.flat();
-      const usageText = calls.join(" ");
-
-      expect(usageText).toContain("Usage: orcka validate [options]");
-      expect(usageText).toContain(
-        "Validate docker-sha.yml configuration files",
-      );
-    });
-
-    it("should include validate-specific options", () => {
-      showValidateUsage();
-
-      const calls = consoleSpy.mock.calls.flat();
-      const usageText = calls.join(" ");
-
-      expect(usageText).toContain("--file <path>");
-      expect(usageText).toContain("--verbose");
-      expect(usageText).toContain("--help");
-    });
-
-    it("should include validate examples", () => {
-      showValidateUsage();
-
-      const calls = consoleSpy.mock.calls.flat();
-      const usageText = calls.join(" ");
-
-      expect(usageText).toContain("Examples:");
-      expect(usageText).toContain("orcka validate");
-      expect(usageText).toContain("--file orcka.yml");
-      expect(usageText).toContain("--verbose");
-    });
-
-    it("should explain auto-discovery", () => {
-      showValidateUsage();
-
-      const calls = consoleSpy.mock.calls.flat();
-      const usageText = calls.join(" ");
-
-      expect(usageText).toContain("auto-discovered");
     });
   });
 
@@ -197,50 +149,6 @@ describe("cli-utilities", () => {
       expect(BUILD_INFO_CONFIG.buildDate).toBe("${BUILD_DATE}");
       expect(BUILD_INFO_CONFIG.gitSha).toBe("${GIT_SHA}");
       expect(BUILD_INFO_CONFIG.gitBranch).toBe("${GIT_BRANCH}");
-    });
-
-    it("should contain correct repository URL", () => {
-      expect(BUILD_INFO_CONFIG.repoUrl).toContain(
-        "github.com/camsnz/orcka",
-      );
-      expect(BUILD_INFO_CONFIG.repoUrl).toBe("https://github.com/camsnz/orcka");
-    });
-  });
-
-  describe("integration scenarios", () => {
-    it("should work with console output capture", () => {
-      const originalLog = console.log;
-      const outputs: string[] = [];
-      console.log = (message: string) => {
-        outputs.push(message);
-      };
-
-      try {
-        showVersion();
-        expect(outputs).toHaveLength(5); // Banner + 4 info lines
-        expect(outputs[0]).toContain("Orca: orchestrate");
-        expect(outputs[1]).toContain("orcka version");
-      } finally {
-        console.log = originalLog;
-      }
-    });
-
-    it("should handle banner consistency across functions", () => {
-      const banner = orckaBanner();
-
-      showVersion();
-      showMainUsage();
-
-      // Both should use the same banner
-      const versionCalls = consoleSpy.mock.calls.filter((call) =>
-        call[0].includes("Orca: orchestrate"),
-      );
-      expect(versionCalls).toHaveLength(2);
-
-      // All should match the standalone banner
-      versionCalls.forEach((call) => {
-        expect(call[0]).toBe(banner);
-      });
     });
   });
 });

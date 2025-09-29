@@ -7,7 +7,7 @@ import {
   orckaBin,
 } from "../helpers/context-test-env";
 
-describe("docker-sha.yml context handling", () => {
+describe("orcka.yml context handling", () => {
   describe("context_of field behavior", () => {
     it("should validate context_of field values", () => {
       const workspace = createEphemeralContextWorkspace("orcka-context-of");
@@ -25,7 +25,7 @@ targets:
     context_of: "invalid"
 `;
 
-        writeFileSync(join(workspace.path, "docker-sha.yml"), invalidConfig);
+        writeFileSync(join(workspace.path, "orcka.yml"), invalidConfig);
         writeFileSync(join(workspace.path, "docker-bake.hcl"), `
 variable "WEB_TAG_VER" {
   default = ""
@@ -38,7 +38,7 @@ target "web" {
 `);
 
         expect(() => {
-          execSync(`node ${orckaBin} validate --file docker-sha.yml`, {
+          execSync(`node ${orckaBin} stat --file orcka.yml`, {
             cwd: workspace.path,
             encoding: "utf8",
           });
@@ -76,7 +76,7 @@ targets:
     context_of: "${context_of}"
 `;
 
-          writeFileSync(join(workspace.path, "docker-sha.yml"), config);
+          writeFileSync(join(workspace.path, "orcka.yml"), config);
           writeFileSync(join(workspace.path, "docker-bake.hcl"), `
 variable "WEB_TAG_VER" {
   default = ""
@@ -88,12 +88,12 @@ target "web" {
 }
 `);
 
-          const result = execSync(`node ${orckaBin} validate --file docker-sha.yml`, {
+          const result = execSync(`node ${orckaBin} stat --file orcka.yml`, {
             cwd: workspace.path,
             encoding: "utf8",
           });
 
-          expect(result).toContain("✓ Docker SHA file is valid");
+          expect(result).toContain("✅ Wrote file");
         }
       } finally {
         workspace.cleanup();
@@ -123,7 +123,7 @@ targets:
     context_of: "target"
 `;
 
-        writeFileSync(join(workspace.path, "docker-sha.yml"), config);
+        writeFileSync(join(workspace.path, "orcka.yml"), config);
         writeFileSync(join(workspace.path, "docker-bake.hcl"), `
 variable "WEB_TAG_VER" {
   default = ""
@@ -135,12 +135,12 @@ target "web" {
 }
 `);
 
-        const result = execSync(`node ${orckaBin} validate --file docker-sha.yml`, {
+        const result = execSync(`node ${orckaBin} stat --file orcka.yml`, {
           cwd: workspace.path,
           encoding: "utf8",
         });
 
-        expect(result).toContain("✓ Docker SHA file is valid");
+        expect(result).toContain("✅ Wrote file");
       } finally {
         workspace.cleanup();
       }
