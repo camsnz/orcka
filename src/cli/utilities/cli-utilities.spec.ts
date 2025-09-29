@@ -99,9 +99,10 @@ describe("cli-utilities", () => {
       const usageText = calls.join(" ");
 
       expect(usageText).toContain("stat");
-      expect(usageText).toContain("compose-overrides");
+      expect(usageText).toContain("write");
       expect(usageText).toContain("modify");
       expect(usageText).toContain("build");
+      expect(usageText).toContain("write");
       expect(usageText).toContain("workflow");
     });
 
@@ -122,8 +123,9 @@ describe("cli-utilities", () => {
       const usageText = calls.join(" ");
 
       expect(usageText).toContain("orcka stat");
-      expect(usageText).toContain("orcka compose-overrides");
+      expect(usageText).toContain("orcka write");
       expect(usageText).toContain("orcka build");
+      expect(usageText).toContain("orcka write");
       expect(usageText).toContain("orcka workflow");
     });
 

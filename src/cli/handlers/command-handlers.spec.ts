@@ -10,7 +10,7 @@ import {
   STAT_HELP_TEXT,
   MODIFY_HELP_TEXT,
   BUILD_HELP_TEXT,
-  COMPOSE_OVERRIDES_HELP_TEXT,
+  WRITE_HELP_TEXT,
   WORKFLOW_HELP_TEXT,
 } from "./command-handlers.js";
 
@@ -153,14 +153,12 @@ describe("command-handlers", () => {
       expect(BUILD_HELP_TEXT).toContain("Examples:");
     });
 
-    it("should contain compose-overrides help text", () => {
-      expect(COMPOSE_OVERRIDES_HELP_TEXT).toContain(
-        "Usage: orcka compose-overrides",
-      );
-      expect(COMPOSE_OVERRIDES_HELP_TEXT).toContain("--file <path>");
-      expect(COMPOSE_OVERRIDES_HELP_TEXT).toContain("--output, -o <path>");
-      expect(COMPOSE_OVERRIDES_HELP_TEXT).toContain("--pull-policy <value>");
-      expect(COMPOSE_OVERRIDES_HELP_TEXT).toContain("Examples:");
+    it("should contain write help text", () => {
+      expect(WRITE_HELP_TEXT).toContain("Usage: orcka write");
+      expect(WRITE_HELP_TEXT).toContain("--file <path>");
+      expect(WRITE_HELP_TEXT).toContain("--output, -o <path>");
+      expect(WRITE_HELP_TEXT).toContain("--pull-policy <value>");
+      expect(WRITE_HELP_TEXT).toContain("Examples:");
     });
 
     it("should contain workflow help text", () => {
@@ -230,7 +228,7 @@ describe("command-handlers", () => {
       expect(typeof STAT_HELP_TEXT).toBe("string");
       expect(typeof MODIFY_HELP_TEXT).toBe("string");
       expect(typeof BUILD_HELP_TEXT).toBe("string");
-      expect(typeof COMPOSE_OVERRIDES_HELP_TEXT).toBe("string");
+      expect(typeof WRITE_HELP_TEXT).toBe("string");
       expect(typeof WORKFLOW_HELP_TEXT).toBe("string");
     });
   });

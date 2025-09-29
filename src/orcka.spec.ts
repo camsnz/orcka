@@ -53,12 +53,13 @@ async function loadCli() {
 
   const STAT_HELP_TEXT = "help:stat";
   const COMPOSE_OVERRIDES_HELP_TEXT = "help:compose";
+  const WRITE_HELP_TEXT = "help:write";
   const MODIFY_HELP_TEXT = "help:modify";
   const BUILD_HELP_TEXT = "help:build";
 
   vi.doMock("@/cli/handlers/command-handlers.js", () => ({
     STAT_HELP_TEXT,
-    COMPOSE_OVERRIDES_HELP_TEXT,
+    WRITE_HELP_TEXT,
     MODIFY_HELP_TEXT,
     BUILD_HELP_TEXT,
     handleCommandHelp,
@@ -163,36 +164,15 @@ async function loadCli() {
 }
 
 describe("orcka CLI main", () => {
-  it("runs stat command by default and informs user about --help", async () => {
+  it("shows usage when no command is provided", async () => {
     const { main, mocks } = await loadCli();
     process.argv = ["node", "orcka"];
 
-    mocks.parseArgumentsMock.mockReturnValue({
-      help: false,
-    });
-    mocks.calculateDockerSha.mockResolvedValue({
-      success: true,
-      outputFile: "docker-sha.hcl",
-      servicesCalculated: 1,
-      generatedServices: [{ name: "web", varName: "WEB_TAG_VER", imageTag: "tag" }],
-    });
-
-    await expect(main()).resolves.toBeUndefined();
-
-    expect(consoleLogSpy).toHaveBeenCalledWith(
-      expect.stringContaining("--help"),
-    );
-    expect(mocks.parseArgumentsMock).toHaveBeenCalledWith(
-      [],
-      expect.objectContaining({ name: "stat" }),
-    );
-    expect(mocks.calculateDockerSha).toHaveBeenCalledWith({
-      inputFile: "./discovered.yml",
-      dotFile: undefined,
-      ascii: false,
-      verbose: false,
-      quiet: false,
-    });
+    await expect(main()).rejects.toMatchObject({ code: 0 });
+    expect(exitSpy).toHaveBeenCalledWith(0);
+    expect(mocks.showMainUsage).toHaveBeenCalledTimes(1);
+    expect(mocks.parseArgumentsMock).not.toHaveBeenCalled();
+    expect(mocks.calculateDockerSha).not.toHaveBeenCalled();
   });
 
   it("shows version information for global version flags", async () => {
@@ -243,7 +223,9 @@ describe("orcka CLI main", () => {
       ascii: false,
       verbose: false,
       quiet: false,
+      writeOutput: false,
     });
+    expect(mocks.writeFileSync).not.toHaveBeenCalled();
     expect(exitSpy).not.toHaveBeenCalled();
   });
 
@@ -268,6 +250,14 @@ describe("orcka CLI main", () => {
 
     await expect(main()).rejects.toBeInstanceOf(ExitError);
     expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mocks.calculateDockerSha).toHaveBeenCalledWith({
+      inputFile: "docker-sha.yml",
+      dotFile: undefined,
+      ascii: false,
+      verbose: false,
+      quiet: false,
+      writeOutput: false,
+    });
   });
 
   it("shows stat help when --help flag is provided", async () => {
@@ -281,9 +271,9 @@ describe("orcka CLI main", () => {
     expect(mocks.calculateDockerSha).not.toHaveBeenCalled();
   });
 
-  it("runs compose-overrides command and writes output", async () => {
+  it("runs write command and writes outputs", async () => {
     const { main, mocks } = await loadCli();
-    process.argv = ["node", "orcka", "compose-overrides", "--pull-policy", "always"];
+    process.argv = ["node", "orcka", "write", "--pull-policy", "always"];
 
     mocks.parseArgumentsMock.mockReturnValue({
       help: false,
@@ -303,6 +293,18 @@ describe("orcka CLI main", () => {
 
     await expect(main()).resolves.toBeUndefined();
 
+    expect(mocks.parseArgumentsMock).toHaveBeenCalledWith(
+      ["--pull-policy", "always"],
+      expect.objectContaining({ name: "write" }),
+    );
+    expect(mocks.calculateDockerSha).toHaveBeenCalledWith({
+      inputFile: "./discovered.yml",
+      dotFile: undefined,
+      ascii: false,
+      verbose: false,
+      quiet: false,
+      writeOutput: true,
+    });
     expect(mocks.generateComposeOverridesYaml).toHaveBeenCalledWith(
       ["web"],
       "always",
@@ -314,12 +316,12 @@ describe("orcka CLI main", () => {
     );
   });
 
-  it("uses provided output path for compose-overrides command", async () => {
+  it("uses provided output path for write command", async () => {
     const { main, mocks } = await loadCli();
     process.argv = [
       "node",
       "orcka",
-      "compose-overrides",
+      "write",
       "--file",
       "config.yml",
       "--output",
@@ -346,6 +348,18 @@ describe("orcka CLI main", () => {
     await expect(main()).resolves.toBeUndefined();
 
     expect(mocks.ConfigDiscovery).not.toHaveBeenCalled();
+    expect(mocks.parseArgumentsMock).toHaveBeenCalledWith(
+      ["--file", "config.yml", "--output", "custom.yml"],
+      expect.objectContaining({ name: "write" }),
+    );
+    expect(mocks.calculateDockerSha).toHaveBeenCalledWith({
+      inputFile: "config.yml",
+      dotFile: undefined,
+      ascii: false,
+      verbose: false,
+      quiet: false,
+      writeOutput: true,
+    });
     expect(mocks.generateComposeOverridesYaml).toHaveBeenCalledWith(
       ["api", "worker"],
       "never",
@@ -389,6 +403,7 @@ describe("orcka CLI main", () => {
       ascii: false,
       verbose: false,
       quiet: false,
+      writeOutput: true,
     });
     expect(mocks.gatherRegistryInfo).toHaveBeenCalledTimes(1);
     expect(mocks.checkImageAvailability).toHaveBeenCalledWith([
@@ -431,7 +446,7 @@ describe("orcka CLI main", () => {
     await expect(main()).resolves.toBeUndefined();
 
     expect(mocks.calculateDockerSha).toHaveBeenCalledWith(
-      expect.objectContaining({ ascii: true }),
+      expect.objectContaining({ ascii: true, writeOutput: true }),
     );
   });
 
@@ -463,22 +478,25 @@ describe("orcka CLI main", () => {
     expect(mocks.checkBakeAvailability).not.toHaveBeenCalled();
     expect(mocks.executeBake).not.toHaveBeenCalled();
     expect(mocks.runComposeUp).not.toHaveBeenCalled();
+    expect(mocks.calculateDockerSha).toHaveBeenCalledWith(
+      expect.objectContaining({ writeOutput: true }),
+    );
   });
 
-  it("shows compose-overrides help when requested", async () => {
+  it("shows write help when requested", async () => {
     const { main, mocks } = await loadCli();
-    process.argv = ["node", "orcka", "compose-overrides", "--help"];
+    process.argv = ["node", "orcka", "write", "--help"];
 
     mocks.parseArgumentsMock.mockReturnValue({ help: true });
 
     await expect(main()).resolves.toBeUndefined();
-    expect(mocks.handleCommandHelp).toHaveBeenCalledWith("help:compose");
+    expect(mocks.handleCommandHelp).toHaveBeenCalledWith("help:write");
     expect(mocks.generateComposeOverridesYaml).not.toHaveBeenCalled();
   });
 
-  it("exits when compose-overrides command fails to calculate tags", async () => {
+  it("exits when write command fails to calculate tags", async () => {
     const { main, mocks } = await loadCli();
-    process.argv = ["node", "orcka", "compose-overrides"];
+    process.argv = ["node", "orcka", "write"];
 
     mocks.parseArgumentsMock.mockReturnValue({ help: false });
 
@@ -557,6 +575,7 @@ describe("orcka CLI main", () => {
       inputFile: "docker-sha.yml",
       verbose: false,
       quiet: false,
+      writeOutput: true,
     });
     expect(mocks.checkBakeAvailability).toHaveBeenCalledTimes(1);
     expect(mocks.executeBake).toHaveBeenCalledTimes(1);
@@ -623,6 +642,7 @@ describe("orcka CLI main", () => {
         extraComposeFiles: ["compose.yml"],
         verbose: false,
         quiet: false,
+        writeOutput: true,
       },
       expect.any(Object),
     );

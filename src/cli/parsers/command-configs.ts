@@ -122,8 +122,8 @@ export const BuildCommandConfig: CommandConfig = {
   ],
 };
 
-export const ComposeOverridesCommandConfig: CommandConfig = {
-  name: "compose-overrides",
+export const WriteCommandConfig: CommandConfig = {
+  name: "write",
   args: {
     file: CommonArgs.file,
     help: CommonArgs.help,
@@ -141,9 +141,9 @@ export const ComposeOverridesCommandConfig: CommandConfig = {
     },
   },
   examples: [
-    "orcka compose-overrides",
-    "orcka compose-overrides --output compose.override.yml",
-    "orcka compose-overrides --pull-policy always",
+    "orcka write",
+    "orcka write --output compose.override.yml",
+    "orcka write --pull-policy always",
   ],
 };
 

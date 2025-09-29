@@ -109,23 +109,23 @@ Examples:
 `;
 
 /**
- * Standard help text for compose-overrides command
+ * Standard help text for write command
  */
-export const COMPOSE_OVERRIDES_HELP_TEXT = `
-Usage: orcka compose-overrides [options]
+export const WRITE_HELP_TEXT = `
+Usage: orcka write [options]
 
-Generate a docker-compose override file that sets pull_policy for each service.
+Generate docker-sha.hcl and a docker-compose override file with pull_policy values.
 
 Options:
   --file <path>          Path to orcka configuration file (auto-detected if not provided).
-  --output, -o <path>    Path to write the override file (default: docker-compose.orcka.override.yml).
+  --output, -o <path>    Path to write docker-compose override file (default: docker-compose.orcka.override.yml).
   --pull-policy <value>  pull_policy value to apply (default: never).
   --help                 Show this help message.
 
 Examples:
-  orcka compose-overrides
-  orcka compose-overrides --pull-policy always
-  orcka compose-overrides --output compose.override.yml
+  orcka write
+  orcka write --pull-policy always
+  orcka write --output compose.override.yml
 `;
 
 /**

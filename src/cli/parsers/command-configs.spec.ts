@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   StatCommandConfig,
-  ComposeOverridesCommandConfig,
+  WriteCommandConfig,
   ModifyCommandConfig,
   BuildCommandConfig,
   WorkflowCommandConfig,
@@ -52,20 +52,20 @@ describe("command-configs", () => {
     });
   });
 
-  describe("ComposeOverridesCommandConfig", () => {
+  describe("WriteCommandConfig", () => {
     it("should have correct command name", () => {
-      expect(ComposeOverridesCommandConfig.name).toBe("compose-overrides");
+      expect(WriteCommandConfig.name).toBe("write");
     });
 
-    it("should expose compose override arguments", () => {
+    it("should expose write command arguments", () => {
       const expectedArgs = ["file", "help", "output", "pull-policy"];
       for (const arg of expectedArgs) {
-        expect(ComposeOverridesCommandConfig.args).toHaveProperty(arg);
+        expect(WriteCommandConfig.args).toHaveProperty(arg);
       }
     });
 
     it("should configure output argument correctly", () => {
-      const outputArg = ComposeOverridesCommandConfig.args.output;
+      const outputArg = WriteCommandConfig.args.output;
       expect(outputArg.names).toEqual(["--output", "-o"]);
       expect(outputArg.hasValue).toBe(true);
       expect(outputArg.required).toBe(false);
@@ -73,7 +73,7 @@ describe("command-configs", () => {
     });
 
     it("should configure pull-policy argument correctly", () => {
-      const pullPolicyArg = ComposeOverridesCommandConfig.args["pull-policy"];
+      const pullPolicyArg = WriteCommandConfig.args["pull-policy"];
       expect(pullPolicyArg.names).toEqual(["--pull-policy"]);
       expect(pullPolicyArg.hasValue).toBe(true);
       expect(pullPolicyArg.required).toBe(false);
@@ -81,12 +81,10 @@ describe("command-configs", () => {
     });
 
     it("should include helpful examples", () => {
-      expect(ComposeOverridesCommandConfig.examples).toBeInstanceOf(Array);
-      expect(ComposeOverridesCommandConfig.examples).toContain(
-        "orcka compose-overrides",
-      );
-      expect(ComposeOverridesCommandConfig.examples).toContain(
-        "orcka compose-overrides --pull-policy always",
+      expect(WriteCommandConfig.examples).toBeInstanceOf(Array);
+      expect(WriteCommandConfig.examples).toContain("orcka write");
+      expect(WriteCommandConfig.examples).toContain(
+        "orcka write --pull-policy always",
       );
     });
   });
@@ -202,7 +200,7 @@ describe("command-configs", () => {
   describe("configuration consistency", () => {
     const allConfigs = [
       StatCommandConfig,
-      ComposeOverridesCommandConfig,
+      WriteCommandConfig,
       ModifyCommandConfig,
       BuildCommandConfig,
       WorkflowCommandConfig,

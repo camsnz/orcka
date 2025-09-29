@@ -4,20 +4,20 @@ import { writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import {
   BUILD_HELP_TEXT,
-  COMPOSE_OVERRIDES_HELP_TEXT,
   MODIFY_HELP_TEXT,
   STAT_HELP_TEXT,
   WORKFLOW_HELP_TEXT,
+  WRITE_HELP_TEXT,
   handleCommandHelp,
   parseAndValidateCommonOptions,
   parseCommandArguments,
 } from "@/cli/handlers/command-handlers.js";
 import {
   BuildCommandConfig,
-  ComposeOverridesCommandConfig,
   ModifyCommandConfig,
   StatCommandConfig,
   WorkflowCommandConfig,
+  WriteCommandConfig,
 } from "@/cli/parsers/command-configs.js";
 import { showMainUsage, showVersion } from "@/cli/utilities/cli-utilities.js";
 import { calculateDockerSha } from "@/core/calculation/docker-sha-calculator.js";
@@ -45,12 +45,14 @@ async function runStatCalculation({
   ascii,
   verbose,
   quiet,
+  writeOutput = true,
 }: {
   inputFile: string;
   dotFile?: string;
   ascii?: boolean;
   verbose: boolean;
   quiet: boolean;
+  writeOutput?: boolean;
 }) {
   const result = await calculateDockerSha({
     inputFile,
@@ -58,6 +60,7 @@ async function runStatCalculation({
     ascii,
     verbose,
     quiet,
+    writeOutput,
   });
 
   if (!result.success) {
@@ -134,6 +137,7 @@ async function handleStatCommand(
       ascii,
       verbose,
       quiet,
+      writeOutput: false,
     });
   } catch (error) {
     console.error(`Error: ${error}`);
@@ -141,12 +145,12 @@ async function handleStatCommand(
   }
 }
 
-async function handleComposeOverridesCommand(argv: string[]): Promise<void> {
+async function handleWriteCommand(argv: string[]): Promise<void> {
   try {
-    const parsed = parseCommandArguments(argv, ComposeOverridesCommandConfig);
+    const parsed = parseCommandArguments(argv, WriteCommandConfig);
 
     if (parsed.help) {
-      handleCommandHelp(COMPOSE_OVERRIDES_HELP_TEXT);
+      handleCommandHelp(WRITE_HELP_TEXT);
       return;
     }
 
@@ -165,6 +169,7 @@ async function handleComposeOverridesCommand(argv: string[]): Promise<void> {
       inputFile: resolved.path,
       verbose,
       quiet,
+      writeOutput: true,
     });
 
     const serviceNames = statResult.generatedServices.map((service) => service.name);
@@ -262,6 +267,7 @@ async function handleWorkflowCommand(argv: string[]): Promise<void> {
       ascii: showAncestry,
       verbose,
       quiet,
+      writeOutput: true,
     });
 
     const registrySummaries = gatherRegistryInfo();
@@ -418,6 +424,7 @@ async function handleBuildCommand(argv: string[]): Promise<void> {
       inputFile,
       verbose,
       quiet,
+      writeOutput: true,
     });
 
     logger.verbose("🔍 Checking docker buildx bake availability...");
@@ -466,7 +473,7 @@ type CommandHandler = (args: string[]) => Promise<void> | void;
 
 const COMMAND_REGISTRY: Record<string, CommandHandler> = {
   stat: (args) => handleStatCommand(args),
-  "compose-overrides": handleComposeOverridesCommand,
+  write: handleWriteCommand,
   modify: handleModifyCommand,
   build: handleBuildCommand,
   workflow: handleWorkflowCommand,
@@ -495,8 +502,8 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
 
   if (args.length === 0) {
-    await handleStatCommand([], { invokedByDefault: true });
-    return;
+    showMainUsage();
+    process.exit(0);
   }
 
   const command = args[0];

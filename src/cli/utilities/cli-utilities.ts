@@ -41,7 +41,7 @@ Usage: orcka [command] [options]
 
 Commands:
   stat               Validate configuration, compute tags, and emit HCL
-  compose-overrides  Generate docker-compose override with pull_policy values
+  write              Generate docker-sha.hcl and compose overrides
   modify             Modify docker-compose.yml with calculated tags
   build              Build docker images using calculated tags
   workflow           Run stat, checks, bake, and compose up as a single pipeline
@@ -53,7 +53,7 @@ Global Options:
 Examples:
   orcka stat                     # Run validation and tag generation
   orcka stat --file orcka.yml    # Stat a specific config file
-  orcka compose-overrides        # Write docker-compose override file
+  orcka write                    # Write docker-sha.hcl and compose overrides
   orcka build --target web       # Build specific target with calculated tags
   orcka workflow                 # Execute the cached-build workflow
 
