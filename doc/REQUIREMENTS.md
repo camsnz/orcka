@@ -1,144 +1,39 @@
-# orcka - calculate shas for docker tags
-Precalculate tags for docker images. Can be npm installed from giturl:
-`pnpm add -D <giturl>`
-TBD:
-- git@github.com:orcka/orcka.git
-- packages/orcka/package.json
+# Orcka Requirements
 
-## How to use:
-`orcka.js --file docker-sha.yml` which will then produce docker tags
-like MY_APP_TAG and write them to an hcl file, usually `docker-sha.hcl`.
+## Purpose
 
-For a `docker-bake.hcl` project definition that uses tag(s) `MY_APP_TAG`
-in its target definitions (`tags = ["MY_APP_TAG"]`), it will then
-be informed precisely on whether an image already exists.
+Deterministically calculate Docker image tags for a project described by a `docker-sha.yml` manifest, validate the manifest, and surface the results to Docker Buildx Bake and supporting tooling.
 
-Docker bake can then be run with:
-```shell
-docker buildx bake --file docker-bake.hcl --file docker-sha.hcl <target>
-```
- node-prod-base    | quarterly     | 202509dd_HHMMSS_8e117c7a4869
- node-ci-apt       | monthly       | 202510dd_HHMMSS_622ef6f69f1b2
- node-ci-pnpm      | weekly, files | 20251005_HHMMSS_42509e9adbbcc
- node-app-builder  | weekly        | 20251005_HHMMSS_f389cc6e550ca
- web-app           | always        | yyyymmdd_HHMMSS_3b834728d7dde
- api-svc           | always        | yyyymmdd_HHMMSS_681e3d5743d26
+## Functional requirements
 
-## Rebuild criteria
+1. **Manifest parsing** – Load a single YAML file (`docker-sha.yml` by convention) that defines a `project` block and one or more `targets`.
+2. **Context resolution** – Resolve every path referenced in the manifest relative to the declared project context or per-target Dockerfile context.
+3. **Hash calculation** – Produce deterministic SHA-based tag values for each target, combining:
+   - file contents (`calculate_on.files`),
+   - jq-selected JSON fragments (`calculate_on.jq`), and
+   - time periods (`calculate_on.period`).
+4. **Dependency handling** – Respect the `resolves` graph so that dependent targets reuse upstream tags.
+5. **Output generation** – Write variables to the path in `project.write` using Docker Bake compatible HCL (e.g., `SERVICE_NAME_TAG`).
+6. **Validation** – Surface schema violations, missing files, unresolved bake targets, and context errors via `orcka validate`.
+7. **Optional artefacts** – When requested, emit DOT graphs, ASCII trees, and verbose summaries without altering core output.
+8. **Extensibility hooks** – Expose experimental `build`/`modify` commands that orchestrate calculation with bake/compose workflows without breaking the core interface.
 
-Precomputing tags this way is only useful if it can be specialised. orcka
-does this with the following calculate_on controls (was `rebuild`):
-- period: years | months | weeks | days | hours | minutes + number
-- jq: file + selector
-- files: list of files
+## Non-functional requirements
 
-## How it works
-### configuring orcka with docker-sha.yml
-Example `docker-sha.yml` that orcka would contain targets that match for
-given docker-bake.hcl file(s):
-```yaml
-project:
-  name: demo-platform
-  context: ../..
-  shas: "docker-sha.hcl"
-  bake:
-    - "docker-bake.hcl"
+- **Repeatability** – Hashes must be stable for identical inputs regardless of file ordering.
+- **Transparency** – CLI output should be concise, structured, and actionable for humans and LLM agents.
+- **Safety** – Validation must fail fast when files or targets are missing instead of guessing.
+- **Performance** – Full calculation on typical manifests (<20 targets) should complete within a few seconds.
+- **Observability** – `task health` acts as the canonical status check (deps, tests, coverage, lint, file size).
 
-targets:
-## ############################################################################
-## Base Images 
-  node-prod-base:
-    calculate_on:
-      period:
-        unit: "months"
-        number: 1
+## Out of scope / legacy
 
-  node-ci-apt:
-    calculate_on:
-      period: "weekly"
+- Standalone `sha`/`tag` commands were retired in favor of manifest-driven calculation.
+- The manifest no longer uses `project.shas`; `project.write` is the authoritative output path.
+- Ad-hoc scripts under `doc/target-behaviour/` are retained only as historical references.
 
-  node-ci-pnpm:
-    calculate_on:
-      jq:
-        filename: package.json
-        selector: '.dependencies,.devDependencies'
-      files:
-        - pnpm-lock.yml
-```
+## Near-term roadmap
 
-### calculation criteria
-References to files and paths should use the context for the matching target in the `docker-bake.hcl` files.
-
-#### period
-period can be defined in two forms, as an object or single string.
-1. string: "hourly" | "weekly" | "monthly" | "yearly"
-2. object: { unit: "months" | "weeks" | "days" | "hours" | "minutes", number: number }
-
-- The resulting tag value is combined ${DATE_MASK}_${SHA1_HASH}.
-- DATE_MASK starts with the format string YYMMDD_hhmm and is replaced only with the significant numbers for the intended period. IE:
-  - hourly:  250912_13mm # minute is not replaced
-  - daily:   250912_hhmm # hour and minute are not replaced
-  - weekly:  250912_hhmm # day and above are set, hour and minutes are not set
-  - monthly: 2509dd_hhmm # year+month are set. day and lower are not replaced
-  - yearly:  25mmdd_hhmm # year is set. month and lower are not replaced
-This means a tag has the same length, sorts alphabetically, and it is clear how regularly it is expected to update, as well as the time period for which it last updated.
-
-#### jq
-jq can be defined as an object as below. The selected value is sorted (for object|array, to normalise), and shasummed
-- object: { filename: string, selector: string }
-
-#### files
-files can be defined as an array of strings. The file content is shasummed.
-- array: ["file1", "file2", ...]
-
-### How it assists with docker-bake
-How orcka works with docker-bake.
-1. Run `orcka.js calculate --file docker-sha.yml`
-2. orcka reads all target names in bake files listed under `.bake`.
-3. orcka organises tree-structures of the targets based on their `.target.depends_on`
-4. orcka calculates TAG values for each target, starting from the roots of each tree:
-    - using the Dockerfile for that service
-    - using the TAG of all parent targets
-    - using criteria specified for matching service-names in docker-sha.yml
-    - tags are based on service-names, converting kebab-case to UPPER_SNAKE_CASE
-5. orcka writes the calculated TAG values to the file specified in `.shas`.
-
-## Commands and Functions
-orcka.js has the following commands:
-```
-Usage: orcka [command] [options]
-
-Commands:
-  calculate   Read docker-sha.yml, calculate tags, write docker-sha.hcl
-  validate    Validate docker-sha.yml file structure and dependencies
-  sha         Calculate SHA1 hash from various inputs (no dockerfile required)
-  tag         Generate timestamped docker tags with SHA1 hash (requires dockerfile)
-```
-
-## docker-sha.yml file specification
-Specification by example + comments:
-```yaml
-project:
-  name: demo-platform # for cli info only
-  context: ../.. # working dir to use relative to this file
-  bake:
-    - "docker-bake.hcl" # bake files to read target properties
-  write: "docker-bake.sha.hcl" # file to write calculated tag variables to
-
-targets:
-  node-prod-base:
-    calculate_on: # calculation criteria
-      period: # should also support single line "annually | monthly | weekly | daily | hourly"
-        unit: "months"
-        number: 1
-
-  node-ci-app-src: latest # support single line informing to use 'latest' or hardcoded tag
-
-# docker-bake.hcl targets that are not specified in this file
-# will not be calculated and will not have a SERVICE_NAME_TAG var exported.
-  # tax-orchestrator: true
-  # audit-engine-startup: true
-  # audit-engine-test-startup: true
-
-```
-
+1. Graduate `build`/`modify` from preview by finalising flag behaviour and adding covering tests.
+2. Persist health-check results to spot regressions over time.
+3. Enrich compose/bake integration with better diffing and override tooling once the preview commands stabilise.

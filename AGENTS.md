@@ -60,7 +60,7 @@ When addressing code quality issues, follow this precedence order:
 
 ### File Size Management
 - **Token limits awareness**: Keep files within LLM context limits (~300-400 lines)
-- **Automatic monitoring**: Use `task ci` to identify files exceeding size thresholds
+- **Automatic monitoring**: `task health` reports BAD/WARN file sizes; treat anything flagged as a must-fix
 - **Proactive refactoring**: Address oversized files before they become problematic
 - **Extract patterns**: Large files often indicate missing abstractions or reusable components
 

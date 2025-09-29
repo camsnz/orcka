@@ -1,101 +1,37 @@
-# Code Review Plan - Orcka Docker SHA Tool
+# Code Review Plan
 
-## Review Objectives
+## Scope
 
-1. **Code Quality**: Assess readability, maintainability, and adherence to TypeScript best practices
-2. **Pattern Consistency**: Identify repeated patterns and opportunities for declarative abstractions
-3. **Architecture**: Evaluate separation of concerns and module organization
-4. **Error Handling**: Review error handling patterns and consistency
-5. **Testing**: Assess test coverage, patterns, and quality
-6. **Performance**: Identify potential performance issues or inefficiencies
+1. **Manifest handling** – `src/core/config`, `src/core/validation`, `src/core/calculation`
+2. **CLI surface** – `src/orcka.ts`, `src/cli/**`
+3. **Tooling + quality** – `cmd/health-check/**`, Taskfile targets, doc alignment
+4. **Tests** – `src/**/*.spec.ts`, `src/e2e/**/*.spec.ts`, fixtures in `src/test-utils`
 
-## Review Criteria
+## Review focus
 
-### Code Quality Standards
-- **TypeScript Best Practices**: Proper typing, avoiding `any`, interface usage
-- **Function Design**: Single responsibility, pure functions where possible
-- **Naming Conventions**: Clear, descriptive names for variables, functions, and classes
-- **Code Organization**: Logical file structure and module boundaries
-- **Documentation**: Inline comments for complex logic, JSDoc for public APIs
+- **Single responsibility** – Functions/classes should do one thing; reuse helpers where logic repeats.
+- **Path safety** – Confirm every user-supplied path is resolved via the context resolver and guarded for existence.
+- **Determinism** – Hash inputs must be sorted/normalised before digesting; verify regression tests exist for tricky ordering.
+- **Error clarity** – CLI errors should be actionable and reference the manifest path/target involved.
+- **Preview boundaries** – `build`/`modify` changes must remain behind explicit flags and avoid surprising side effects.
 
-### Pattern Analysis
-- **Repeated Code**: Identify duplicate logic that can be abstracted
-- **Declarative Opportunities**: Look for imperative code that could be more declarative
-- **Configuration Patterns**: Consistent handling of options and configurations
-- **Error Patterns**: Standardized error creation and handling
-- **Validation Patterns**: Consistent input validation approaches
+## Quick checklist
 
-### Architecture Review
-- **Separation of Concerns**: Clear boundaries between CLI, business logic, and utilities
-- **Dependency Management**: Appropriate use of imports and module coupling
-- **Data Flow**: Clear data transformation pipelines
-- **Side Effects**: Proper isolation of I/O operations
+- Typescript hygiene: no stray `any`, exhaustive switch statements, narrow `unknown` with guards.
+- Tests mirror requirements: add or update specs before implementation edits.
+- Health stays green: `task health` must pass; new warnings need justification and a follow-up issue.
+- Docs updated: README, FEATURES, REQUIREMENTS, and relevant `doc/` pages reflect the changes being reviewed.
 
-## Review Methodology
+## Suggested workflow
 
-### Phase 1: Core Library Analysis
-1. **Types and Interfaces** (`src/types.ts`)
-2. **Validation Logic** (`src/lib/docker-sha-validator.ts`)
-3. **Calculation Engine** (`src/lib/docker-sha-calculator.ts`)
-4. **Dependency Management** (`src/lib/dependency-calculator.ts`)
-5. **Utility Functions** (`src/lib/*.ts`)
+1. Skim README + doc/FEATURES for intended behaviour.
+2. Walk the implementation path (CLI → config → validation → calculation).
+3. Run `pnpm test`, `pnpm test:e2e`, and `task health`.
+4. Review docs + changelog entries before merge.
 
-### Phase 2: CLI and Command Handling
-1. **Main Entry Point** (`src/orcka.ts`)
-2. **Argument Parsing** (`src/lib/arg-parser.ts`)
-3. **Command Configurations** (`src/lib/command-configs.ts`)
+## Success criteria
 
-### Phase 3: Test Quality Review
-1. **Unit Test Patterns** (`src/lib/*.spec.ts`)
-2. **E2E Test Structure** (`src/e2e/*.spec.ts`)
-3. **Test Utilities and Fixtures**
-
-### Phase 4: Refactoring Implementation
-1. **Extract Common Patterns**
-2. **Create Declarative Abstractions**
-3. **Improve Error Handling**
-4. **Enhance Type Safety**
-
-## Specific Areas of Focus
-
-### Error Handling Patterns
-- Consistent error types and messages
-- Proper error propagation
-- User-friendly error reporting
-
-### File I/O Operations
-- Consistent path resolution
-- Error handling for file operations
-- Abstraction of filesystem operations
-
-### Configuration Processing
-- YAML/JSON parsing patterns
-- Validation and transformation
-- Default value handling
-
-### String Processing
-- Tag generation logic
-- Path manipulation
-- Template processing
-
-### Testing Patterns
-- Test setup and teardown
-- Mock and fixture usage
-- Assertion patterns
-
-## Success Metrics
-
-1. **Reduced Code Duplication**: Measurable reduction in repeated code blocks
-2. **Improved Type Safety**: Elimination of `any` types where possible
-3. **Enhanced Readability**: More declarative, self-documenting code
-4. **Consistent Patterns**: Standardized approaches across similar operations
-5. **Better Error Messages**: Clear, actionable error reporting
-6. **Maintainability**: Easier to extend and modify existing functionality
-
-## Deliverables
-
-1. **Code Review Report**: Detailed findings and recommendations
-2. **Refactored Code**: Implementation of identified improvements
-3. **Pattern Library**: Documented common patterns and utilities
-4. **Updated Tests**: Enhanced test coverage and consistency
-5. **Documentation Updates**: Improved inline documentation and comments
+- Smaller, focused diffs anchored by tests.
+- Manifest changes include validation coverage.
+- No net increase in BAD/WARN file size alerts.
+- Documentation and health tooling stay in sync with new behaviour.

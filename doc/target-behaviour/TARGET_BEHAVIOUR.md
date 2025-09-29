@@ -1,56 +1,18 @@
-## Orcka: Target Behaviour
-In this folder are scripts that have worked together in another project to manage
- - defining precalc for services/targets
- - defining combined bake/compose hcl/yml configs
- - precaculating TAGs
- - execute build with calculated TAG values
- - run compose with calculated TAGs to enforce
-   running bake-built images, and force that
-   with pull_policy overrides when compose
-   misbehaves.
+# Target Behaviour (Legacy Scripts)
 
-The scripts combined in sequence.sh represent the behaviour intended for the orcka tool.
+The shell scripts in this folder predate the current TypeScript CLI. They describe how a bespoke CI pipeline used to:
 
-## Future features
- - print-ascii tree: orcka calculate --ascii
-  - stdout ascii tree similar to [print-baked-tree.sh](print-baked-tree.sh)
+1. Validate Docker/Buildx versions.
+2. Precalculate hash-based tags.
+3. Call Buildx Bake with the generated variables.
+4. Print dependency trees for debugging.
 
- - orcka: when sha file expected but not specified, search for one of (in current directory):
-  - orcka.yaml
-  - orcka.yml
-  - orcka.hcl
-  - docker-sha.yaml
-  - docker-sha.yml
-  - docker-sha.hcl
+Today the same workflow is handled by:
 
- - orcka build --file some-random-orcka.yml
- - orcka build
- 
- - orcka up --build
-  - validate for: bake.hcl files, compose files, Dockerfiles
-  - validate for: docker versions, docker buildx features, docker is running
-  - build?
-    - bake for target...
-    --extra-bake 
-    --extra-compose 
-  - up/run
-    --extra-bake 
-    --extra-compose 
-  - down/stop
-    --extra-bake 
-    --extra-compose 
-
-
+```bash
+orcka validate --verbose
+orcka calculate --file docker-sha.yml [--dotfile graph.dot] [--ascii]
+docker buildx bake --file docker-bake.hcl --file docker-sha.hcl <targets>
 ```
-# check for docker buildx/bake, and containerd
-	./ci/cmd/check-docker-versions.sh
-# precalculate base image tags
-	./ci/cmd/orcka.cjs calculate --file ci/docker/docker-sha.yaml
-# build all images
-	./ci/cmd/bake-for-target.sh --env local \
-															--target local-dev-images \
-															--options "${BUILD_OPTIONAL} --file docker-bake.sha.hcl --allow=fs.read=../q"
-# self-describe image inheritance
-	./ci/cmd/print-baked-tree.sh
 
-```
+The scripts remain for historical reference only. When updating Orcka, prefer to extend the CLI rather than change these legacy helpers. If you need additional behaviour (e.g., richer compose orchestration), add it through the `build`/`modify` preview commands and document the change in `doc/FEATURES.md`.
