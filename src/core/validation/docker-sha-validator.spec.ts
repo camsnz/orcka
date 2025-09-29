@@ -70,8 +70,8 @@ describe("docker-sha-validator", () => {
   });
 
   describe("findDockerShaFile", () => {
-    it("should find docker-sha.yml", () => {
-      const filePath = join(testDir, "docker-sha.yml");
+    it("should find docker-orcka.yml", () => {
+      const filePath = join(testDir, "docker-orcka.yml");
       writeYamlFile(filePath, createValidDockerShaConfig());
       const result = findDockerShaFile(testDir);
       expect(result).toBe(filePath);

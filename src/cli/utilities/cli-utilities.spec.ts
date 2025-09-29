@@ -203,7 +203,7 @@ describe("cli-utilities", () => {
       expect(BUILD_INFO_CONFIG.repoUrl).toContain(
         "github.com/camsnz/orcka",
       );
-      expect(BUILD_INFO_CONFIG.repoUrl).toContain("bin/orcka");
+      expect(BUILD_INFO_CONFIG.repoUrl).toBe("https://github.com/camsnz/orcka");
     });
   });
 

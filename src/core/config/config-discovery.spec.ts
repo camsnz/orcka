@@ -54,9 +54,9 @@ describe("ConfigDiscovery", () => {
         "orcka.yaml",
         "orcka.yml",
         "orcka.hcl",
-        "docker-sha.yaml",
-        "docker-sha.yml",
-        "docker-sha.hcl",
+        "docker-orcka.yaml",
+        "docker-orcka.yml",
+        "docker-orcka.hcl",
       ]);
     });
   });
@@ -69,8 +69,8 @@ describe("ConfigDiscovery", () => {
         join(testDir, "orcka.yaml"),
       );
       copyFileSync(
-        join(fixturesDir, "docker-sha.yaml"),
-        join(testDir, "docker-sha.yaml"),
+        join(fixturesDir, "docker-orcka.yaml"),
+        join(testDir, "docker-orcka.yaml"),
       );
 
       const result = discovery.findConfigFile(testDir);
@@ -82,11 +82,11 @@ describe("ConfigDiscovery", () => {
     });
 
     it("should find orcka.yml when orcka.yaml doesn't exist", () => {
-      // Create only orcka.yml and docker-sha.yaml
+      // Create only orcka.yml and docker-orcka.yaml
       copyFileSync(join(fixturesDir, "orcka.yml"), join(testDir, "orcka.yml"));
       copyFileSync(
-        join(fixturesDir, "docker-sha.yaml"),
-        join(testDir, "docker-sha.yaml"),
+        join(fixturesDir, "docker-orcka.yaml"),
+        join(testDir, "docker-orcka.yaml"),
       );
 
       const result = discovery.findConfigFile(testDir);
@@ -96,18 +96,18 @@ describe("ConfigDiscovery", () => {
       expect(result.filePath).toBe(join(testDir, "orcka.yml"));
     });
 
-    it("should find docker-sha.yaml when no orcka files exist", () => {
-      // Create only docker-sha files
+    it("should find docker-orcka.yaml when no orcka files exist", () => {
+      // Create only docker-orcka files
       copyFileSync(
-        join(fixturesDir, "docker-sha.yaml"),
-        join(testDir, "docker-sha.yaml"),
+        join(fixturesDir, "docker-orcka.yaml"),
+        join(testDir, "docker-orcka.yaml"),
       );
 
       const result = discovery.findConfigFile(testDir);
 
       expect(result.found).toBe(true);
-      expect(result.fileName).toBe("docker-sha.yaml");
-      expect(result.filePath).toBe(join(testDir, "docker-sha.yaml"));
+      expect(result.fileName).toBe("docker-orcka.yaml");
+      expect(result.filePath).toBe(join(testDir, "docker-orcka.yaml"));
     });
 
     it("should find orcka.hcl when only HCL files exist", () => {
@@ -154,9 +154,9 @@ describe("ConfigDiscovery", () => {
         join(testDir, "orcka.yaml"),
         join(testDir, "orcka.yml"),
         join(testDir, "orcka.hcl"),
-        join(testDir, "docker-sha.yaml"),
-        join(testDir, "docker-sha.yml"),
-        join(testDir, "docker-sha.hcl"),
+        join(testDir, "docker-orcka.yaml"),
+        join(testDir, "docker-orcka.yml"),
+        join(testDir, "docker-orcka.hcl"),
       ]);
     });
   });
@@ -172,9 +172,9 @@ describe("ConfigDiscovery", () => {
       expect(message).toContain("- orcka.yaml");
       expect(message).toContain("- orcka.yml");
       expect(message).toContain("- orcka.hcl");
-      expect(message).toContain("- docker-sha.yaml");
-      expect(message).toContain("- docker-sha.yml");
-      expect(message).toContain("- docker-sha.hcl");
+      expect(message).toContain("- docker-orcka.yaml");
+      expect(message).toContain("- docker-orcka.yml");
+      expect(message).toContain("- docker-orcka.hcl");
       expect(message).toContain("--file <path>");
       expect(message).toContain("Example minimal configuration:");
     });
@@ -327,14 +327,14 @@ describe("findDockerShaFile legacy function", () => {
   });
 
   it("should maintain backward compatibility", () => {
-    // Test that it finds docker-sha.yaml when no orcka files exist
+    // Test that it finds docker-orcka.yaml when no orcka files exist
     copyFileSync(
-      join(fixturesDir, "docker-sha.yaml"),
-      join(testDir, "docker-sha.yaml"),
+      join(fixturesDir, "docker-orcka.yaml"),
+      join(testDir, "docker-orcka.yaml"),
     );
 
     const result = findDockerShaFile(testDir);
 
-    expect(result).toBe(join(testDir, "docker-sha.yaml"));
+    expect(result).toBe(join(testDir, "docker-orcka.yaml"));
   });
 });

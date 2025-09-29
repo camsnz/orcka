@@ -89,7 +89,7 @@ Validate docker-sha.yml file structure and dependencies.
 
 | Option          | Description                           | Required | Default |
 | --------------- | ------------------------------------- | -------- | ------- |
-| `--file <path>` | Path to docker-sha.yml configuration | Yes      | -       |
+| `--file <path>` | Path to docker-sha.yml configuration  | Yes      | -       |
 | `--help, -h`    | Show help message                     | No       | -       |
 
 ### `orcka sha`

@@ -17,6 +17,12 @@ Docker bake can then be run with:
 ```shell
 docker buildx bake --file docker-bake.hcl --file docker-sha.hcl <target>
 ```
+ node-prod-base    | quarterly     | 202509dd_HHMMSS_8e117c7a4869
+ node-ci-apt       | monthly       | 202510dd_HHMMSS_622ef6f69f1b2
+ node-ci-pnpm      | weekly, files | 20251005_HHMMSS_42509e9adbbcc
+ node-app-builder  | weekly        | 20251005_HHMMSS_f389cc6e550ca
+ web-app           | always        | yyyymmdd_HHMMSS_3b834728d7dde
+ api-svc           | always        | yyyymmdd_HHMMSS_681e3d5743d26
 
 ## Rebuild criteria
 

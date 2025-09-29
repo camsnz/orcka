@@ -3,7 +3,7 @@ project:
   context: .
   bake:
     - docker-bake.hcl
-  write: docker-bake.sha.hcl
+  write: docker-orcka.tags.hcl
 
 targets:
   audit-engine:

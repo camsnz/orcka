@@ -37,6 +37,11 @@ tasks:
     dir: "{{.TASKFILE_DIR}}"
     cmd: "pnpm knip --fix"
 
+  build:
+    desc: "Build the project"
+    dir: "{{.TASKFILE_DIR}}"
+    cmd: "pnpm build"
+
   code-hygiene:
     desc: "Apply code hygiene, fixes, tidy up temp files"
     dir: "{{.TASKFILE_DIR}}"
@@ -61,6 +66,7 @@ tasks:
       - "pnpm run type-check"
       - "pnpm run lint"
       - "pnpm test"
+      - task: build
       - task: code-hygiene
   
   # Health Assessment System (Modular)

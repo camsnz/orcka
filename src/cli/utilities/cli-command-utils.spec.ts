@@ -111,7 +111,7 @@ describe("cli-command-utils", () => {
       resolveInputFile(undefined, false);
 
       expect(handleMissingConfig).toHaveBeenCalledWith("Config not found", [
-        "Create an orcka.yml or docker-sha.yml file",
+        "Create an orcka.yml or docker-orcka.yml file",
         "Use --file option to specify path",
       ]);
     });
@@ -298,7 +298,7 @@ describe("cli-command-utils", () => {
         discovery.findConfigFile(".");
 
         expect(handleMissingConfig).toHaveBeenCalledWith("Not found", [
-          "Create an orcka.yml or docker-sha.yml file",
+          "Create an orcka.yml or docker-orcka.yml file",
           "Use --file option to specify configuration path",
         ]);
       });

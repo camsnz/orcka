@@ -25,6 +25,8 @@ import {
   validateTargetsAndVariables,
   type ParsedBakeConfig
 } from "../validation/target-validator.js";
+import { displayFilesSection, collectCalculationFiles } from "../../utils/formatting/files-display.js";
+import { displayTargetsSection, formatCalculationCriteria, type TargetDisplayData } from "../../utils/formatting/targets-display.js";
 
 /**
  * Main calculate function that processes docker-sha.yml and generates the HCL output file.
@@ -147,6 +149,16 @@ export async function calculateDockerSha(
       }
     }
 
+    // Display files being read (unless quiet mode)
+    if (!options.quiet) {
+      const filesData = collectCalculationFiles(
+        options.inputFile,
+        config.project.bake,
+        [] // No compose files in calculate command
+      );
+      displayFilesSection(filesData);
+    }
+
     // 4. Validate targets and TAG_VER variables
     logger.verbose("Validating targets and TAG_VER variables...");
     const validationErrors = validateTargetsAndVariables(
@@ -182,6 +194,16 @@ export async function calculateDockerSha(
       logger,
       buildHashInput,
     );
+
+    // Display targets section (unless quiet mode)
+    if (!options.quiet) {
+      const targetsData: TargetDisplayData[] = generatedServices.map(service => ({
+        name: service.name,
+        calculationCriteria: formatCalculationCriteria(config.targets[service.name]?.calculate_on),
+        tagVer: service.imageTag,
+      }));
+      displayTargetsSection(targetsData);
+    }
 
     // 7. Write the HCL output file with header
     logger.verbose(`Writing output to: ${outputFile}`);

@@ -13,11 +13,11 @@ import type { Logger } from "../../utils/logging/logger.js";
  */
 export const CONFIG_FILE_NAMES = [
   "orcka.yaml",
-  "orcka.yml",
+  "orcka.yml", 
   "orcka.hcl",
-  "docker-sha.yaml",
-  "docker-sha.yml",
-  "docker-sha.hcl",
+  "docker-orcka.yaml",
+  "docker-orcka.yml",
+  "docker-orcka.hcl",
 ] as const;
 
 type ConfigFileName = (typeof CONFIG_FILE_NAMES)[number];
