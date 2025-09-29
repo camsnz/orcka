@@ -18,7 +18,7 @@
     "test:ci": "vitest run --reporter=github-actions",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:coverage:open": "vitest run --coverage && open etc/reports/index.html",
+    "test:coverage:open": "vitest run --coverage && open etc/reports/coverage/index.html",
     "test:coverage:force": "vitest run --coverage --reporter=verbose --passWithNoTests",
     "type-check": "tsc --noEmit",
     "type-check:ci": "tsc --noEmit --pretty false",

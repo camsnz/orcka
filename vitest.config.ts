@@ -9,7 +9,7 @@ export default defineConfig({
   test: {
     coverage: {
       provider: "istanbul",
-      reporter: ["json", "json-summary"],
+      reporter: ["text", "text-summary", "json", "json-summary", "html"],
       reportOnFailure: true,
       enabled: true,
       clean: true,
