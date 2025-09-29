@@ -124,6 +124,7 @@ async function handleCalculateCommand(argv: string[]): Promise<void> {
 
     if (result.help) {
       handleCommandHelp(CALCULATE_HELP_TEXT);
+      return;
     }
 
     // Parse options
