@@ -5,28 +5,8 @@
 import type { CommandConfig } from "./arg-parser.js";
 import { CommonArgs } from "./arg-parser.js";
 
-export const ValidateCommandConfig: CommandConfig = {
-  name: "validate",
-  args: {
-    file: CommonArgs.file,
-    help: CommonArgs.help,
-    verbose: {
-      names: ["--verbose", "-v"],
-      description:
-        "Output detailed information about the interpreted configuration",
-      hasValue: false,
-      required: false,
-    },
-  },
-  examples: [
-    "orcka validate",
-    "orcka validate --file docker-sha.yml",
-    "orcka validate --verbose",
-  ],
-};
-
-export const CalculateCommandConfig: CommandConfig = {
-  name: "calculate",
+export const StatCommandConfig: CommandConfig = {
+  name: "stat",
   args: {
     file: CommonArgs.file,
     help: CommonArgs.help,
@@ -58,12 +38,12 @@ export const CalculateCommandConfig: CommandConfig = {
     },
   },
   examples: [
-    "orcka calculate",
-    "orcka calculate --file docker-sha.yml",
-    "orcka calculate --dotfile services.dot",
-    "orcka calculate --ascii",
-    "orcka calculate --verbose",
-    "orcka calculate --quiet",
+    "orcka stat",
+    "orcka stat --file docker-sha.yml",
+    "orcka stat --dotfile services.dot",
+    "orcka stat --ascii",
+    "orcka stat --verbose",
+    "orcka stat --quiet",
   ],
 };
 
@@ -139,5 +119,30 @@ export const BuildCommandConfig: CommandConfig = {
     "orcka build --target web-app",
     "orcka build --extra-bake additional.hcl",
     "orcka build --verbose",
+  ],
+};
+
+export const ComposeOverridesCommandConfig: CommandConfig = {
+  name: "compose-overrides",
+  args: {
+    file: CommonArgs.file,
+    help: CommonArgs.help,
+    output: {
+      names: ["--output", "-o"],
+      description: "Path to write docker-compose override file",
+      hasValue: true,
+      required: false,
+    },
+    "pull-policy": {
+      names: ["--pull-policy"],
+      description: "pull_policy value to apply to each service",
+      hasValue: true,
+      required: false,
+    },
+  },
+  examples: [
+    "orcka compose-overrides",
+    "orcka compose-overrides --output compose.override.yml",
+    "orcka compose-overrides --pull-policy always",
   ],
 };

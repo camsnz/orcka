@@ -41,31 +41,12 @@ export function parseAndValidateCommonOptions(
 }
 
 /**
- * Standard help text for validate command
+ * Standard help text for stat command
  */
-export const VALIDATE_HELP_TEXT = `
-Usage: orcka validate [options]
+export const STAT_HELP_TEXT = `
+Usage: orcka stat [options]
 
-Validate docker-sha.yml configuration files for syntax and consistency.
-
-Options:
-  --file <path>     Path to docker-sha.yml file (auto-discovered if not specified)
-  --verbose         Show detailed configuration information
-  --help            Show this help message
-
-Examples:
-  orcka validate                    # Validate auto-discovered config
-  orcka validate --file orcka.yml   # Validate specific file
-  orcka validate --verbose          # Show detailed output
-`;
-
-/**
- * Standard help text for calculate command
- */
-export const CALCULATE_HELP_TEXT = `
-Usage: orcka calculate [options]
-
-Calculate docker-sha tags and generate HCL file with TAG_VER variables.
+Validate the manifest, calculate deterministic tags, and write the HCL output.
 
 Options:
   --file <path>                        Path to orcka configuration file (optional, auto-detected if not provided).
@@ -73,15 +54,15 @@ Options:
   --ascii                              Display ASCII tree visualization of dependencies.
   --verbose, -v                        Output detailed information about the calculation process.
   --quiet, -q                          Suppress all output except errors.
-  --help                              Show this help message.
+  --help                               Show this help message.
 
 Examples:
-  orcka calculate
-  orcka calculate --file docker-sha.yml
-  orcka calculate --dotfile services.dot
-  orcka calculate --ascii
-  orcka calculate --verbose
-  orcka calculate --quiet
+  orcka stat
+  orcka stat --file docker-sha.yml
+  orcka stat --dotfile services.dot
+  orcka stat --ascii
+  orcka stat --verbose
+  orcka stat --quiet
 `;
 
 /**
@@ -127,3 +108,22 @@ Examples:
   orcka build --extra-bake additional.hcl
 `;
 
+/**
+ * Standard help text for compose-overrides command
+ */
+export const COMPOSE_OVERRIDES_HELP_TEXT = `
+Usage: orcka compose-overrides [options]
+
+Generate a docker-compose override file that sets pull_policy for each service.
+
+Options:
+  --file <path>          Path to orcka configuration file (auto-detected if not provided).
+  --output, -o <path>    Path to write the override file (default: docker-compose.orcka.override.yml).
+  --pull-policy <value>  pull_policy value to apply (default: never).
+  --help                 Show this help message.
+
+Examples:
+  orcka compose-overrides
+  orcka compose-overrides --pull-policy always
+  orcka compose-overrides --output compose.override.yml
+`;

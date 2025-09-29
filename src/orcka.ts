@@ -1,35 +1,25 @@
 #!/usr/bin/env node
 
+import { writeFileSync } from "node:fs";
 import {
-  displayValidationErrors,
-  displayValidationSuccess,
-  displayValidationWarnings,
-  handleMissingConfig,
-} from "@/cli/handlers/cli-error-handlers.js";
-import {
-  CALCULATE_HELP_TEXT,
+  STAT_HELP_TEXT,
   handleCommandHelp,
 } from "@/cli/handlers/command-handlers.js";
 import { parseArguments } from "@/cli/parsers/arg-parser.js";
 import {
   BuildCommandConfig,
-  CalculateCommandConfig,
+  ComposeOverridesCommandConfig,
+  StatCommandConfig,
   ModifyCommandConfig,
-  ValidateCommandConfig,
 } from "@/cli/parsers/command-configs.js";
 import {
   parseBooleanOptions,
   validateVerboseQuietOptions,
 } from "@/cli/utilities/cli-command-utils.js";
-import {
-  showMainUsage,
-  showValidateUsage,
-  showVersion,
-} from "@/cli/utilities/cli-utilities.js";
+import { showMainUsage, showVersion } from "@/cli/utilities/cli-utilities.js";
 import { calculateDockerSha } from "@/core/calculation/docker-sha-calculator.js";
 import { ConfigDiscovery } from "@/core/config/config-discovery.js";
 import {
-  findDockerShaFile,
   validateDockerShaFile,
 } from "@/core/validation/docker-sha-validator.js";
 import {
@@ -40,90 +30,17 @@ import { modifyDockerCompose } from "@/docker/compose/docker-compose-modifier.js
 import { validateDockerEnvironment } from "@/docker/environment/docker-env-validator.js";
 import { VerboseFormatter } from "@/generators/reports/verbose-formatter.js";
 import { Logger } from "@/utils/logging/logger.js";
-
-/**
- * Handle validate command to validate docker-sha.yml files
- */
-async function handleValidateCommand(args: string[]): Promise<void> {
-  const parsedArgs = parseValidateArguments(args);
-
-  if (parsedArgs.help) {
-    showValidateUsage();
-    process.exit(0);
-  }
-
-  try {
-    // Find input file
-    let inputFile = parsedArgs.file;
-    if (!inputFile) {
-      const foundFile = findDockerShaFile();
-      if (!foundFile) {
-        handleMissingConfig(
-          "Error: No docker-sha.yml file found in current directory",
-          ["Please specify a file with --file or ensure docker-sha.yml exists"],
-        );
-        return;
-      } else {
-        inputFile = foundFile;
-        console.log(`Found docker-sha file: ${inputFile}`);
-      }
-    }
-
-    // Validate the file
-    console.log(`Validating ${inputFile}...`);
-    const result = await validateDockerShaFile(inputFile);
-
-    // Display results
-    if (result.valid) {
-      displayValidationSuccess(result.warnings);
-
-      // Show verbose output if requested
-      if (parsedArgs.verbose && result.config) {
-        console.log("\n");
-        const formatter = new VerboseFormatter(inputFile);
-        const configInfo = await formatter.generateConfigInfo(result.config);
-        const verboseOutput = formatter.formatOutput(configInfo);
-        console.log(verboseOutput);
-      }
-
-      console.log(`\n✓ Docker SHA file is valid`);
-    } else {
-      displayValidationErrors(result.errors);
-      displayValidationWarnings(result.warnings);
-      process.exit(1);
-    }
-  } catch (error) {
-    console.error(`Error: ${error}`);
-    process.exit(1);
-  }
-}
-
-/**
- * Parse validate command arguments
- */
-function parseValidateArguments(argv: string[]): {
-  file?: string;
-  help: boolean;
-  verbose: boolean;
-} {
-  const result = parseArguments(argv, ValidateCommandConfig);
-
-  return {
-    file: result.file as string | undefined,
-    help: (result.help as boolean) || false,
-    verbose: (result.verbose as boolean) || false,
-  };
-}
+import { generateComposeOverridesYaml } from "@/generators/compose/compose-overrides-generator.js";
 
 /**
  * Handles the calculate subcommand
  */
-async function handleCalculateCommand(argv: string[]): Promise<void> {
+async function handleStatCommand(argv: string[]): Promise<void> {
   try {
-    const result = parseArguments(argv, CalculateCommandConfig);
+    const result = parseArguments(argv, StatCommandConfig);
 
     if (result.help) {
-      handleCommandHelp(CALCULATE_HELP_TEXT);
+      handleCommandHelp(STAT_HELP_TEXT);
       return;
     }
 

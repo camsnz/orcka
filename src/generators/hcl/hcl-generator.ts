@@ -3,23 +3,16 @@
  * Handles HCL variable generation, alignment, and formatting
  */
 
-import { createHash } from "node:crypto";
-import type {
-  DockerBakeTarget,
-  DockerShaCalculateOnConfig,
-  DockerShaConfig,
-} from "../../types.js";
-import { formatTimestamp } from "../../utils/formatting/timestamp-formatter.js";
+import type { DockerBakeTarget, DockerShaConfig } from "../../types.js";
 import type { Logger } from "../../utils/logging/logger.js";
-
-/**
- * Generated service information
- */
-export interface GeneratedService {
-  name: string;
-  varName: string;
-  imageTag: string;
-}
+import {
+  generateServiceTags,
+  type GeneratedService,
+} from "../../core/calculation/tag-builder.js";
+export {
+  generateTagVersion,
+  generateHclVariableName,
+} from "../../core/calculation/tag-builder.js";
 
 /**
  * Result of HCL generation
@@ -61,7 +54,7 @@ export async function generateCalculatedHcl(
   logger: Logger,
   buildHashInputFn: (
     bakeTarget: DockerBakeTarget,
-    calculateOn: DockerShaCalculateOnConfig | undefined,
+    calculateOn: import("../../types.js").DockerShaCalculateOnConfig | undefined,
     resolvedTags: Map<string, string>,
     projectDir: string,
     logger: Logger,
@@ -69,151 +62,18 @@ export async function generateCalculatedHcl(
   ) => Promise<string>,
   hclConfig: HclGenerationConfig = DEFAULT_HCL_CONFIG,
 ): Promise<HclGenerationResult> {
-  const resolvedTags = new Map<string, string>();
-  const generatedServices: GeneratedService[] = [];
+  const { services: generatedServices } = await generateServiceTags({
+    config,
+    bakeTargets,
+    servicesInOrder,
+    projectDir,
+    logger,
+    buildHashInput: buildHashInputFn,
+  });
 
-  // Get current timestamp for all targets
-  const currentTime = new Date();
-
-  for (const serviceName of servicesInOrder) {
-    const serviceResult = await processService(
-      serviceName,
-      config,
-      bakeTargets,
-      resolvedTags,
-      currentTime,
-      projectDir,
-      logger,
-      buildHashInputFn,
-    );
-
-    if (serviceResult) {
-      generatedServices.push(serviceResult);
-    }
-  }
-
-  // Generate HCL output with proper formatting
   const hclOutput = formatHclOutput(generatedServices, hclConfig);
 
   return { hclOutput, generatedServices };
-}
-
-/**
- * Processes a single service and generates its tag information
- */
-async function processService(
-  serviceName: string,
-  config: DockerShaConfig,
-  bakeTargets: Record<string, DockerBakeTarget>,
-  resolvedTags: Map<string, string>,
-  currentTime: Date,
-  projectDir: string,
-  logger: Logger,
-  buildHashInputFn: (
-    bakeTarget: DockerBakeTarget,
-    calculateOn: DockerShaCalculateOnConfig | undefined,
-    resolvedTags: Map<string, string>,
-    projectDir: string,
-    logger: Logger,
-    serviceName: string,
-  ) => Promise<string>,
-): Promise<GeneratedService | null> {
-  const bakeTarget = bakeTargets[serviceName];
-  if (!bakeTarget) return null;
-
-  // Additional safety check: ensure this is actually a target, not a variable
-  if (typeof bakeTarget !== "object" || bakeTarget === null) {
-    logger.verbose(`Skipping non-target entry: ${serviceName}`);
-    return null;
-  }
-
-  const shaTarget = config.targets[serviceName];
-
-  // Skip calculation if skip_calculate is true
-  if (shaTarget?.skip_calculate === true) {
-    logger.verbose(
-      `Skipping calculation for ${serviceName} (skip_calculate: true)`,
-    );
-    return null;
-  }
-
-  logger.logServiceProcessing(serviceName, "Processing service");
-
-  const hashInput = await buildHashInputFn(
-    bakeTarget,
-    shaTarget?.calculate_on,
-    resolvedTags,
-    projectDir,
-    logger,
-    serviceName,
-  );
-
-  const hash = createHash("sha1").update(hashInput).digest("hex");
-
-  // Generate tag version based on period configuration
-  const tagVersion = generateTagVersion(
-    currentTime,
-    shaTarget?.calculate_on?.period,
-    hash,
-  );
-
-  // Store the full image tag for internal use (with image name)
-  const baseTag = bakeTarget.tags?.[0] ?? serviceName;
-  const imageName = baseTag.split(":")[0];
-  const fullImageTag = `${imageName}:${tagVersion}`;
-  resolvedTags.set(serviceName, fullImageTag);
-
-  const varName = generateHclVariableName(serviceName);
-
-  const targetType = shaTarget?.calculate_on ? "configured" : "default";
-  logger.logServiceProcessing(
-    serviceName,
-    `Generated (${targetType})`,
-    `${varName} = "${tagVersion}"`,
-  );
-
-  return {
-    name: serviceName,
-    varName,
-    imageTag: tagVersion,
-  };
-}
-
-/**
- * Generates a tag version based on period configuration and hash
- * Always returns a 40-character tag where timestamp replaces the beginning of the hash
- */
-export function generateTagVersion(
-  currentTime: Date,
-  period: DockerShaCalculateOnConfig["period"],
-  hash: string,
-): string {
-  const timestamp = period 
-    ? formatTimestamp(currentTime, period)
-    : ""; // No period specified - no timestamp
-    
-  // Handle empty timestamp (e.g., "none" period) - just return the hash
-  if (timestamp === "") {
-    return hash;
-  }
-    
-  // Calculate how many characters the final timestamp + underscore will take
-  const finalTimestampLength = timestamp.length + 1; // +1 for underscore
-  
-  // Remove the first N characters from the hash (where N = final timestamp length)
-  // This ensures the final result is exactly 40 characters
-  const hashSuffix = hash.slice(finalTimestampLength);
-  
-  return `${timestamp}_${hashSuffix}`;
-}
-
-/**
- * Generates HCL variable name from service name
- * Converts kebab-case to UPPER_SNAKE_CASE and adds _TAG_VER suffix
- */
-export function generateHclVariableName(serviceName: string): string {
-  const hclVarName = serviceName.replace(/-/g, "_").toUpperCase();
-  return `${hclVarName}_TAG_VER`;
 }
 
 /**
