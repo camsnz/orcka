@@ -102,8 +102,9 @@ target "api" {
         },
       );
 
-      // Verify output
-      expect(result).toContain("✅ Generated");
+      // Verify output shows successful target summary and file write
+      expect(result).toContain("✅ orcka:> targets:");
+      expect(result).toContain("✅ Wrote file: docker-sha.hcl");
 
       // Verify output file exists
       const outputFile = join(testDir, "docker-sha.hcl");
@@ -203,8 +204,9 @@ target "api" {
         },
       );
 
-      // Verify output
-      expect(result).toContain("✅ Generated");
+      // Verify output shows successful target summary and file write
+      expect(result).toContain("✅ orcka:> targets:");
+      expect(result).toContain("✅ Wrote file: docker-sha.hcl");
 
       // Verify output file exists and contains only WEB_TAG
       const outputFile = join(testDir, "docker-sha.hcl");
@@ -465,7 +467,8 @@ target "backend" {
           encoding: "utf8",
         },
       );
-      expect(calculateResult).toContain("✅ Generated");
+      expect(calculateResult).toContain("✅ orcka:> targets:");
+      expect(calculateResult).toContain("✅ Wrote file: docker-sha.hcl");
 
       // Verify output file
       const outputFile = join(testDir, "docker-sha.hcl");

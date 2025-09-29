@@ -94,7 +94,8 @@ target "web" {
         },
       );
 
-      expect(result).toContain("✅ Generated");
+      expect(result).toContain("✅ orcka:> targets:");
+      expect(result).toContain("✅ Wrote file: docker-sha.hcl");
 
       // Verify output file is written to build directory (context)
       const outputFile = join(testDir, "config/build/docker-sha.hcl");
@@ -207,7 +208,8 @@ target "web" {
         },
       );
 
-      expect(result).toContain("✅ Generated");
+      expect(result).toContain("✅ orcka:> targets:");
+      expect(result).toContain("✅ Wrote file: docker-sha.hcl");
 
       // Output file should be written to context directory
       const outputFile = join(testDir, "config/build/docker-sha.hcl");
@@ -724,7 +726,8 @@ target "web" {
         },
       );
 
-      expect(result).toContain("✅ Generated");
+      expect(result).toContain("✅ orcka:> targets:");
+      expect(result).toContain("✅ Wrote file: output.hcl");
 
       // Output file should be in build directory (context)
       expect(existsSync(join(testDir, "project/build/output.hcl"))).toBe(true);
