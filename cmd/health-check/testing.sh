@@ -56,14 +56,14 @@ check_code_coverage() {
                     print_check_result "success" "${coverage_pct}% coverage ($signal)"
                     return 0
                 elif [[ ${coverage_pct%.*} -ge 60 ]]; then
-                    print_check_result "warning" "${coverage_pct}% coverage ($signal)" "pnpm test:coverage"
+                    print_check_result "warning" "${coverage_pct}% coverage ($signal)" "pnpm test:coverage:ci"
                     return 1
                 else
-                    print_check_result "warning" "${coverage_pct}% coverage ($signal)" "pnpm test:coverage"
+                    print_check_result "warning" "${coverage_pct}% coverage ($signal)" "pnpm test:coverage:ci"
                     return 1
                 fi
             else
-                print_check_result "warning" "No coverage data available" "pnpm test:coverage"
+                print_check_result "warning" "No coverage data available" "pnpm test:coverage:ci"
                 return 1  # Warning
             fi
         else
@@ -71,7 +71,7 @@ check_code_coverage() {
             return 1  # Warning
         fi
     else
-        print_check_result "warning" "No coverage data available" "pnpm test:coverage"
+        print_check_result "warning" "No coverage data available" "pnpm test:coverage:ci"
         return 1  # Warning
     fi
 }

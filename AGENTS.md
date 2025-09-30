@@ -7,6 +7,11 @@
 - **Test coverage is documentation**: Tests serve as living documentation of application behavior and requirements
 - **No untested code**: All new functionality must have corresponding test coverage before being considered complete
 
+### Kinds of tests
+- `unit-tests`: the standard test suite to run for `pnpm test`. Very fast, resilient. Sometimes can even pass when typescript compilation fails.
+- `contract-tests`: validate functional requirements of the overall application, with no dependencies beyond a compiled executable binary. May rely on simulated/mocked services that depend only on working dev codebase & tooling. Would be label to context, like `cli-contract-tests`, `web-ui-contract-tests`.
+- `system-tests`: validate functional requirements against real systems, within a target environment. At local dev time, that environment could be the developers machine with local services running. It could be a set of docker contained services. It could be a live test environment, or even production or a clone of it, depending on the tests.
+
 #### Code Coverage Signals
 Code coverage is a useful data tool, but not an absolute quality metric. Coverage should be seen as a signal for investigating whether feature functionality is captured effectively and documented concretely by test expectations.
 
