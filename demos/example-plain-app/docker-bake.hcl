@@ -14,6 +14,7 @@ variable "INVOICE_API_TAG_VER" {
   default = "${DEFAULT_LOCAL_TAG_VER}"
 }
 
+
 target "ledger-portal" {
   context = "./typescript-react-web"
   dockerfile = "Dockerfile"
@@ -33,5 +34,9 @@ target "invoice-api" {
 }
 
 group "demo" {
+  targets = ["ledger-portal", "audit-engine", "invoice-api"]
+}
+
+group "default" {
   targets = ["ledger-portal", "audit-engine", "invoice-api"]
 }

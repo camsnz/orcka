@@ -241,7 +241,6 @@ export class DockerEnvValidator {
         }
         fallbackOutput = output;
       } catch {
-        console.log("buildx command failed", command);
         // Ignore errors and try the next strategy
         continue;
       }

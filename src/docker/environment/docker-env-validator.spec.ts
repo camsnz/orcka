@@ -72,7 +72,7 @@ describe("docker-env-validator", () => {
           if (command.toString().includes("docker version")) {
             throw new Error("Docker version failed");
           }
-          return Buffer.from("success");
+          return "success";
         });
 
         const result = await validator.validateEnvironment();
@@ -102,18 +102,16 @@ describe("docker-env-validator", () => {
         mockExecSync.mockImplementation((command) => {
           const cmd = command.toString();
           if (cmd.includes("docker version --format")) {
-            return Buffer.from('{"Client":{"Version":"28.0.0","ApiVersion":"1.51"}}');
+            return '{"Client":{"Version":"28.0.0","ApiVersion":"1.51"}}';
           }
           if (cmd.includes("docker info")) {
-            return Buffer.from("Docker info success");
+            return "Docker info success";
           }
           if (cmd.includes("docker buildx version --format")) {
-            return Buffer.from('{"Version":"0.17.2","GitCommit":"abcdef123456"}');
+            return '{"Version":"0.17.2","GitCommit":"abcdef123456"}';
           }
           if (cmd.includes("containerd --version")) {
-            return Buffer.from(
-              "containerd github.com/containerd/containerd v1.6.24 61f9fd88f79f081d64d6fa3bb1a0dc71ec870523",
-            );
+            return "containerd github.com/containerd/containerd v1.6.24 61f9fd88f79f081d64d6fa3bb1a0dc71ec870523";
           }
           throw new Error(`Unexpected command: ${cmd}`);
         });
@@ -133,10 +131,10 @@ describe("docker-env-validator", () => {
         mockExecSync.mockImplementation((command) => {
           const cmd = command.toString();
           if (cmd.includes("docker version --format")) {
-            return Buffer.from('{"Client":{"Version":"28.0.0"}}');
+            return '{"Client":{"Version":"28.0.0"}}';
           }
           if (cmd.includes("docker info")) {
-            return Buffer.from("Docker info success");
+            return "Docker info success";
           }
           if (cmd.includes("docker buildx version --format")) {
             const error = new Error("unknown flag: --format");
@@ -147,12 +145,10 @@ describe("docker-env-validator", () => {
             cmd.includes("docker buildx version") &&
             !cmd.includes("--format")
           ) {
-            return Buffer.from("github.com/docker/buildx buildx 0.18.0 cafebabe\n");
+            return "github.com/docker/buildx buildx 0.18.0 cafebabe\n";
           }
           if (cmd.includes("containerd --version")) {
-            return Buffer.from(
-              "containerd github.com/containerd/containerd v1.6.18 deadbeefcafebabe",
-            );
+            return "containerd github.com/containerd/containerd v1.6.18 deadbeefcafebabe";
           }
           throw new Error(`Unexpected command: ${cmd}`);
         });
@@ -172,7 +168,7 @@ describe("docker-env-validator", () => {
       it("should handle malformed JSON from docker version", async () => {
         mockExecSync.mockImplementation((command) => {
           if (command.toString().includes("docker version")) {
-            return Buffer.from('invalid json');
+            return 'invalid json';
           }
           throw new Error("Command failed");
         });
@@ -187,10 +183,10 @@ describe("docker-env-validator", () => {
         mockExecSync.mockImplementation((command) => {
           const cmd = command.toString();
           if (cmd.includes("docker version")) {
-            return Buffer.from('{"Client":{"Version":"24.0.0"}}');
+            return '{"Client":{"Version":"24.0.0"}}';
           }
           if (cmd.includes("docker info")) {
-            return Buffer.from("Docker info success");
+            return "Docker info success";
           }
           // Other commands fail
           throw new Error("Command not found");
