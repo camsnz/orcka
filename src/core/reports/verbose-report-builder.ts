@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import type { DockerShaConfig } from "@/types.js";
 import { ContextResolver } from "@/core/config/context-resolver.js";
 import { parseBakeConfigs } from "@/core/validation/docker-sha-validator.js";
+import { resolveTagsOutputPath } from "@/utils/orcka-output-paths.js";
 
 export interface VerboseFileInfo {
   path: string;
@@ -55,15 +56,12 @@ export async function buildVerboseReport({
       };
     }) ?? [];
 
-  const outputFilePath = config.project?.write
-    ? resolve(projectContext, config.project.write)
-    : undefined;
-  const outputFile = outputFilePath
-    ? {
-        path: outputFilePath,
-        exists: existsSync(outputFilePath),
-      }
-    : undefined;
+  const projectConfig = config.project ?? { name: "orcka", bake: [] };
+  const outputFilePath = resolveTagsOutputPath(projectContext, projectConfig);
+  const outputFile: VerboseFileInfo = {
+    path: outputFilePath,
+    exists: existsSync(outputFilePath),
+  };
 
   const targets: VerboseTargetInfo[] = [];
   for (const [targetName, targetConfig] of Object.entries(config.targets || {})) {

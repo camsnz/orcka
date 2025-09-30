@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, relative } from "node:path";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { parse as yamlParse } from "yaml";
 import {
   buildDependencyMap,
@@ -31,7 +31,15 @@ import {
   collectCalculationFiles,
   displayFilesSection,
 } from "../../utils/formatting/files-display.js";
-import { displayTargetsSection, formatCalculationCriteria, type TargetDisplayData } from "../../utils/formatting/targets-display.js";
+import {
+  displayTargetsSection,
+  formatCalculationCriteria,
+  type TargetDisplayData,
+} from "../../utils/formatting/targets-display.js";
+import {
+  ensureOrckaDirectory,
+  resolveTagsOutputPath,
+} from "@/utils/orcka-output-paths.js";
 
 /**
  * Main calculate function that processes docker-sha.yml and generates the HCL output file.
@@ -74,9 +82,12 @@ export async function calculateDockerSha(
     quiet: options.quiet ?? false,
   });
   const projectDir = dirname(options.inputFile);
-  let config: DockerShaConfig;
+  let config: DockerShaConfig | null = null;
   let outputFile = "";
   let contextDir = projectDir;
+  let composeFiles: string[] = [];
+  const allBakeTargets: Record<string, DockerBakeTarget> = {};
+  let projectConfig: DockerShaProjectConfig | null = null;
   const shouldWriteOutput = options.writeOutput ?? true;
   const serviceFilterSet = (() => {
     const input = options.serviceFilter;
@@ -99,46 +110,33 @@ export async function calculateDockerSha(
     logger.verbose("Parsing docker-sha.yml configuration...");
     const shaFileContent = readFileSync(options.inputFile, "utf-8");
     config = yamlParse(shaFileContent);
-
-    // Calculate context directory - resolve relative to docker-sha.yml location
-    contextDir = join(projectDir, config.project?.context || ".");
-    const composeFiles = Array.isArray(config.project?.compose)
-      ? config.project!.compose
-      : [];
-
-    const outputDir = join(contextDir, ".orcka");
-    if (!existsSync(outputDir)) {
-      mkdirSync(outputDir, { recursive: true });
+    if (!config) {
+      throw new Error("Unable to parse docker-sha configuration");
     }
 
-    const deriveTagsFileName = (): string => {
-      const writeConfig = config.project?.write;
-      if (typeof writeConfig === "string" && writeConfig.trim().length > 0) {
-        return basename(writeConfig);
-      }
-
-      if (
-        writeConfig &&
-        typeof writeConfig === "object" &&
-        typeof writeConfig.tags === "string" &&
-        writeConfig.tags.trim().length > 0
-      ) {
-        return basename(writeConfig.tags);
-      }
-
-      return `${config.project?.name ?? "orcka"}.tags.hcl`;
+    const parsedProject = config.project;
+    projectConfig = parsedProject ?? {
+      name: "orcka",
+      bake: [],
     };
 
-    outputFile = join(outputDir, deriveTagsFileName());
+    // Calculate context directory - resolve relative to docker-sha.yml location
+    contextDir = join(projectDir, projectConfig.context || ".");
+    composeFiles = Array.isArray(projectConfig.compose)
+      ? projectConfig.compose
+      : [];
+
+    const outputDir = ensureOrckaDirectory(contextDir);
+    outputFile = resolveTagsOutputPath(contextDir, projectConfig);
     logger.verbose(`Context directory: ${contextDir}`);
     logger.verbose(`Output directory: ${outputDir}`);
     logger.verbose(`Output file: ${outputFile}`);
 
     // Display files being read (unless quiet mode) - show even if files are missing
-    if (!options.quiet && config.project?.bake && Array.isArray(config.project.bake)) {
+    if (!options.quiet && projectConfig.bake && Array.isArray(projectConfig.bake)) {
       const filesData = collectCalculationFiles(
         options.inputFile,
-        config.project.bake,
+        projectConfig.bake,
         composeFiles,
       );
 
@@ -201,7 +199,7 @@ export async function calculateDockerSha(
         success: false,
         outputFile,
         projectContext: contextDir,
-        project: config.project,
+        project: projectConfig,
         servicesCalculated: 0,
         generatedServices: [],
         resolvedTags: {},
@@ -213,9 +211,8 @@ export async function calculateDockerSha(
     logger.verbose("✓ Configuration validation passed");
 
     // 3. Read and parse all bake files specified in the project config
-    const bakeFiles = config.project?.bake || [];
+    const bakeFiles = projectConfig.bake || [];
     logger.verbose(`Processing ${bakeFiles.length} bake file(s)...`);
-    const allBakeTargets: Record<string, DockerBakeTarget> = {};
     const bakeFileContents = new Map<string, string>();
     const parsedBakeConfigs = new Map<string, ParsedBakeConfig>();
     for (const bakeFile of bakeFiles) {
@@ -335,7 +332,7 @@ export async function calculateDockerSha(
         success: false,
         outputFile,
         projectContext: contextDir,
-        project: config.project,
+      project: projectConfig,
         servicesCalculated: 0,
         generatedServices: [],
         resolvedTags: {},
@@ -461,7 +458,7 @@ export async function calculateDockerSha(
         allBakeTargets,
         dependencyMap,
         options.inputFile,
-        config.project?.bake || [],
+        projectConfig.bake || [],
       );
       console.log(asciiTree);
     }
@@ -474,7 +471,7 @@ export async function calculateDockerSha(
       success: true,
       outputFile,
       projectContext: contextDir,
-      project: config.project,
+      project: projectConfig,
       servicesCalculated: generatedServices.length,
       generatedServices,
       resolvedTags: resolvedTagRecord,
@@ -487,11 +484,12 @@ export async function calculateDockerSha(
         .map((cycle) => cycle.join(" -> "))
         .join(", ")}`;
       logger.error(errorMsg);
+      const project = projectConfig ?? { name: "orcka", bake: [] };
       return {
         success: false,
         outputFile,
         projectContext: contextDir,
-        project: config.project,
+        project,
         servicesCalculated: 0,
         generatedServices: [],
         resolvedTags: {},
@@ -503,11 +501,12 @@ export async function calculateDockerSha(
 
     const errorMsg = error instanceof Error ? error.message : String(error);
     logger.error(errorMsg);
+    const project = projectConfig ?? { name: "orcka", bake: [] };
     return {
       success: false,
       outputFile,
       projectContext: contextDir,
-      project: config.project,
+      project,
       servicesCalculated: 0,
       generatedServices: [],
       resolvedTags: {},

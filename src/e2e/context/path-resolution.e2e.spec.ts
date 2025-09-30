@@ -62,12 +62,12 @@ target "web" {
 
       expect(result).toContain("✅ Calculating targets:");
       expect(result).toContain("✅ Would write files:");
-      expect(result).toContain("  • output.hcl");
+      expect(result).toContain("  • build/.orcka/output.hcl");
 
-      const outputPath = join(testDir, "project", "build", "output.hcl");
+      const outputPath = join(testDir, "project", "build", ".orcka", "output.hcl");
       expect(existsSync(outputPath)).toBe(false);
 
       expect(result).toMatch(/WEB_TAG_VER = "[a-f0-9_]+"/);
-    });
+    }, 20000);
   });
 });

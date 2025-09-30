@@ -38,7 +38,9 @@ target "web" {
 }
 `);
 
-    writeFileSync(join(projectDir, "docker-sha.hcl"), "");
+    const orckaDir = join(projectDir, ".orcka");
+    mkdirSync(orckaDir, { recursive: true });
+    writeFileSync(join(orckaDir, "docker-sha.hcl"), "");
     writeFileSync(join(appDir, "Dockerfile"), "FROM scratch");
     writeFileSync(join(srcDir, "app.js"), "console.log('ok');");
 
@@ -73,7 +75,7 @@ target "web" {
       { path: bakeFilePath, exists: true },
     ]);
     expect(report.outputFile).toEqual({
-      path: join(projectDir, "docker-sha.hcl"),
+      path: join(projectDir, ".orcka", "docker-sha.hcl"),
       exists: true,
     });
 

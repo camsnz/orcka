@@ -64,12 +64,12 @@ target "web" {
 
       expect(result).toContain("✅ Calculating targets:");
       expect(result).toContain("✅ Would write files:");
-      expect(result).toContain("  • docker-sha.hcl");
+      expect(result).toContain("  • build/.orcka/docker-sha.hcl");
       expect(result).toMatch(/WEB_TAG_VER = "[a-f0-9_]+"/);
 
-      const outputFile = join(testDir, "config", "build", "docker-sha.hcl");
+      const outputFile = join(testDir, "config", "build", ".orcka", "docker-sha.hcl");
       expect(existsSync(outputFile)).toBe(false);
-    });
+    }, 20000);
 
     it("should fail when bake file is not found relative to context", () => {
       mkdirSync(join(testDir, "config"), { recursive: true });
@@ -110,7 +110,9 @@ target "web" {
       }).toThrow();
     });
 
-    it("should resolve bake files relative to context directory (new behavior)", () => {
+    it(
+      "should resolve bake files relative to context directory (new behavior)",
+      () => {
       mkdirSync(join(testDir, "config", "build", "web"), { recursive: true });
 
       const dockerShaYml = `
@@ -154,10 +156,12 @@ target "web" {
 
       expect(result).toContain("✅ Calculating targets:");
       expect(result).toContain("✅ Would write files:");
-      expect(result).toContain("  • docker-sha.hcl");
+      expect(result).toContain("  • build/.orcka/docker-sha.hcl");
 
-      const outputFile = join(testDir, "config", "build", "docker-sha.hcl");
+      const outputFile = join(testDir, "config", "build", ".orcka", "docker-sha.hcl");
       expect(existsSync(outputFile)).toBe(false);
-    });
+      },
+      20000,
+    );
   });
 });

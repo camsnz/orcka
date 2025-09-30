@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { execSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { parse as yamlParse } from "yaml";
+import type { DockerShaConfig } from "@/types.js";
 import { DockerBakeExecutor } from "./docker-bake-executor.js";
 
 // Mock node modules
@@ -131,6 +136,40 @@ describe("docker-bake-executor", () => {
       
       expect(result.available).toBe(true);
       expect(mockExecSync).toHaveBeenCalled();
+    });
+
+    it("resolves bake and tags files relative to project context", () => {
+      const executor = new DockerBakeExecutor(mockLogger);
+      const tempDir = mkdtempSync(join(tmpdir(), "orcka-bake-"));
+      const configPath = join(tempDir, "docker-sha.yml");
+      const bakePath = join(tempDir, "docker-bake.hcl");
+      const orckaDir = join(tempDir, ".orcka");
+      const tagsPath = join(orckaDir, "docker-orcka.tags.hcl");
+
+      mkdirSync(orckaDir, { recursive: true });
+      writeFileSync(
+        configPath,
+        `project:\n  name: demo\n  context: .\n  write: docker-orcka.tags.hcl\n  bake:\n    - docker-bake.hcl\ntargets: {}\n`,
+        "utf-8",
+      );
+      writeFileSync(bakePath, "target \"demo\" {}\n", "utf-8");
+      writeFileSync(tagsPath, "variable \"DEMO_TAG_VER\" { default = \"\" }\n", "utf-8");
+
+      try {
+        const config = yamlParse(readFileSync(configPath, "utf-8")) as DockerShaConfig;
+        const command = (executor as unknown as {
+          buildBakeCommand(
+            parsed: DockerShaConfig,
+            options: { configFile: string },
+          ): string[];
+        }).buildBakeCommand(config, { configFile: configPath });
+
+        expect(command).toContain("--file");
+        expect(command).toContain(bakePath);
+        expect(command).toContain(tagsPath);
+      } finally {
+        rmSync(tempDir, { recursive: true, force: true });
+      }
     });
   });
 });

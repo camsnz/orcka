@@ -14,6 +14,13 @@ export default defineConfig({
     environment: "node",
     include: ["src/e2e/**/*.spec.ts"],
     setupFiles: ["src/test-utils/setup.ts"],
+    pool: "threads",
+    poolOptions: {
+      threads: {
+        maxThreads: 1,
+        minThreads: 1,
+      },
+    },
     reporters: [
       "verbose",
       [

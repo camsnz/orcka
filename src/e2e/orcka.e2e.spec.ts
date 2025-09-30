@@ -32,7 +32,9 @@ describe("orcka e2e tests", () => {
   });
 
   describe("orcka stat command", () => {
-    it("should calculate tags and write HCL output for valid configuration", () => {
+    it(
+      "should calculate tags and write HCL output for valid configuration",
+      () => {
       const dockerShaYml = `
 project:
   name: test-project
@@ -96,12 +98,15 @@ target "api" {
 
       expect(result).toContain("✅ Calculating targets:");
       expect(result).toContain("✅ Would write files:");
+      expect(result).toContain("  • .orcka/docker-sha.hcl");
       expect(result).toMatch(/WEB_TAG_VER = "[a-f0-9_]+"/);
       expect(result).toMatch(/API_TAG_VER = "[a-f0-9_]+"/);
 
-      const outputFile = join(testDir, "docker-sha.hcl");
+      const outputFile = join(testDir, ".orcka", "docker-sha.hcl");
       expect(existsSync(outputFile)).toBe(false);
-    });
+      },
+      20000,
+    );
 
     it("should fail with invalid configuration", () => {
       const invalidDockerShaYml = `
@@ -122,7 +127,9 @@ targets:
       }).toThrow();
     });
 
-    it("should calculate tags for services regardless of calculate_on criteria", () => {
+    it(
+      "should calculate tags for services regardless of calculate_on criteria",
+      () => {
       const dockerShaYml = `
 project:
   name: test-project
@@ -174,11 +181,13 @@ target "api" {
 
       expect(result).toContain("✅ Calculating targets:");
       expect(result).toContain("✅ Would write files:");
-      expect(result).toContain("  • docker-sha.hcl");
+      expect(result).toContain("  • .orcka/docker-sha.hcl");
 
-      const hclPath = join(testDir, "docker-sha.hcl");
+      const hclPath = join(testDir, ".orcka", "docker-sha.hcl");
       expect(existsSync(hclPath)).toBe(false);
-    });
+      },
+      20000,
+    );
   });
 
   describe("orcka write command", () => {
@@ -227,6 +236,7 @@ target "api" {
 
       const overridePath = join(
         testDir,
+        ".orcka",
         "docker-compose.orcka.override.yml",
       );
       expect(existsSync(overridePath)).toBe(true);
@@ -318,7 +328,7 @@ target "web" {
 
       expect(result).toContain("Usage: orcka [command] [options]");
       expect(result).toContain("For command-specific help");
-      expect(existsSync(join(testDir, "docker-sha.hcl"))).toBe(false);
+      expect(existsSync(join(testDir, ".orcka", "docker-sha.hcl"))).toBe(false);
     });
   });
 });

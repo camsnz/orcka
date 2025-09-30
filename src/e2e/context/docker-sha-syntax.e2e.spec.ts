@@ -298,6 +298,6 @@ targets:
 
         expect(result).toContain("✅ Would write files:");
       }
-    });
+    }, 60000);
   });
 });

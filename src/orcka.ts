@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { existsSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import {
   BUILD_HELP_TEXT,
   MODIFY_HELP_TEXT,
@@ -37,6 +37,10 @@ import { checkImageAvailability } from "@/docker/images/image-checker.js";
 import { runComposeUp } from "@/docker/compose/docker-compose-runner.js";
 import { buildImageAncestryTree, collectDependencyClosure } from "@/core/dependencies/dependency-calculator.js";
 import type { CommandConfig } from "@/cli/parsers/arg-parser.js";
+import {
+  ensureOrckaDirectory,
+  resolveComposeOverridePath,
+} from "@/utils/orcka-output-paths.js";
 
 interface ResolvedConfigFile {
   path: string;
@@ -122,14 +126,6 @@ function parseWithPositionals<T extends Record<string, unknown>>(
   return { parsed, positionals };
 }
 
-function getOrckaDirectory(projectContext: string): string {
-  const directory = resolve(projectContext, ".orcka");
-  if (!existsSync(directory)) {
-    mkdirSync(directory, { recursive: true });
-  }
-  return directory;
-}
-
 function writeComposeOverrideFile({
   statResult,
   services,
@@ -143,8 +139,11 @@ function writeComposeOverrideFile({
   logger: Logger;
   quiet: boolean;
 }): string {
-  const orckaDir = getOrckaDirectory(statResult.projectContext);
-  const overridePath = join(orckaDir, "docker-compose.orcka.override.yml");
+  ensureOrckaDirectory(statResult.projectContext);
+  const overridePath = resolveComposeOverridePath(
+    statResult.projectContext,
+    statResult.project,
+  );
   const overrideYaml = generateComposeOverridesYaml(services, pullPolicy);
   writeFileSync(overridePath, overrideYaml, "utf-8");
   if (!quiet) {
@@ -371,10 +370,13 @@ async function handleWriteCommand(argv: string[]): Promise<void> {
     const serviceNames = statResult.generatedServices.map((service) => service.name);
     const overrideYaml = generateComposeOverridesYaml(serviceNames, pullPolicy);
 
+    ensureOrckaDirectory(statResult.projectContext);
+    const defaultOutputPath = resolveComposeOverridePath(
+      statResult.projectContext,
+      statResult.project,
+    );
     const outputPath =
-      typeof parsed.output === "string"
-        ? parsed.output
-        : resolve(dirname(resolved.path), "docker-compose.orcka.override.yml");
+      typeof parsed.output === "string" ? parsed.output : defaultOutputPath;
 
     writeFileSync(outputPath, overrideYaml, "utf-8");
 

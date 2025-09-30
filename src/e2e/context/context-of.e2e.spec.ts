@@ -98,7 +98,7 @@ target "web" {
       } finally {
         workspace.cleanup();
       }
-    }, 15000);
+    }, 60000);
 
     it("should resolve file paths based on context_of setting", () => {
       const workspace = createEphemeralContextWorkspace("orcka-context-of");

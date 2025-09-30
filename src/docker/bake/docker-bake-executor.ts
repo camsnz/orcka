@@ -5,9 +5,10 @@
 
 import { execSync, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import type { DockerShaConfig } from "../../types.js";
 import type { Logger } from "../../utils/logging/logger.js";
+import { resolveTagsOutputPath } from "@/utils/orcka-output-paths.js";
 
 interface BakeExecutionOptions {
   configFile: string;
@@ -92,11 +93,17 @@ export class DockerBakeExecutor {
     options: BakeExecutionOptions,
   ): string[] {
     const command = ["docker", "buildx", "bake"];
+    const configDir = dirname(options.configFile);
+    const projectConfig = config.project ?? { name: "orcka", bake: [] };
+    const projectContext = resolve(
+      configDir,
+      projectConfig.context ?? ".",
+    );
 
     // Add bake files from orcka configuration
-    if (config.project?.bake) {
-      for (const bakeFile of config.project.bake) {
-        const resolvedPath = resolve(bakeFile);
+    if (projectConfig.bake) {
+      for (const bakeFile of projectConfig.bake) {
+        const resolvedPath = resolve(projectContext, bakeFile);
         if (existsSync(resolvedPath)) {
           command.push("--file", resolvedPath);
           this.logger.verbose(`📄 Using bake file: ${resolvedPath}`);
@@ -133,13 +140,12 @@ export class DockerBakeExecutor {
     }
 
     // Add generated HCL file with calculated tags
-    const generatedHclFile = config.project?.write;
-    if (generatedHclFile) {
-      const resolvedHclPath = resolve(generatedHclFile);
-      if (existsSync(resolvedHclPath)) {
-        command.push("--file", resolvedHclPath);
-        this.logger.verbose(`📄 Using generated HCL: ${resolvedHclPath}`);
-      }
+    const generatedHclPath = resolveTagsOutputPath(projectContext, projectConfig);
+    if (existsSync(generatedHclPath)) {
+      command.push("--file", generatedHclPath);
+      this.logger.verbose(`📄 Using generated HCL: ${generatedHclPath}`);
+    } else {
+      this.logger.warn(`⚠️  Generated HCL file not found: ${generatedHclPath}`);
     }
 
     const targets = options.targets && options.targets.length > 0

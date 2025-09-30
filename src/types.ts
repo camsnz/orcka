@@ -27,7 +27,7 @@ export interface DockerShaProjectConfig {
 }
 
 export interface DockerShaConfig {
-  project: DockerShaProjectConfig;
+  project?: DockerShaProjectConfig;
   targets: Record<string, DockerShaTarget>;
 }
 
