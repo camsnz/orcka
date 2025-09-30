@@ -81,11 +81,11 @@ target "api" {
       writeFileSync(join(testDir, "docker-bake.hcl"), dockerBakeHcl);
       writeFileSync(
         join(testDir, "web/Dockerfile"),
-        "FROM node:18\nCOPY . .\nRUN npm install",
+        "FROM node:18\nCOPY . .\nRUN corepack enable && pnpm install",
       );
       writeFileSync(
         join(testDir, "api/Dockerfile"),
-        "FROM node:18\nCOPY . .\nRUN npm install",
+        "FROM node:18\nCOPY . .\nRUN corepack enable && pnpm install",
       );
       writeFileSync(join(testDir, "web/app.js"), "console.log('web app');");
 

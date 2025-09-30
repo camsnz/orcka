@@ -1,9 +1,10 @@
 # syntax=docker/dockerfile:1.6
 
-ARG NODE_VERSION=22.11.0
-ARG PNPM_VERSION=9.15.4
+ARG NODE_VERSION=20.19.0
+ARG PNPM_VERSION=9.12.1
 
 FROM node:${NODE_VERSION}-alpine AS builder
+ARG PNPM_VERSION
 WORKDIR /app
 
 # Enable pnpm via corepack and install dependencies early to leverage caching

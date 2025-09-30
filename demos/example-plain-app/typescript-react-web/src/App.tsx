@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import './App.css'
-import type { ServiceDescriptor, ServiceState, ServiceSuccessState } from './types'
+import type { ServiceDescriptor, ServiceInfo, ServiceState } from './types'
 
 const auditEndpoint =
   import.meta.env.VITE_AUDIT_ENGINE_URL ?? 'http://localhost:8080/info'
@@ -33,12 +33,12 @@ const initialState: StateMap = SERVICES.reduce<StateMap>((acc, service) => {
   return acc
 }, {} as StateMap)
 
-async function fetchServiceInfo(url: string): Promise<ServiceSuccessState['payload']> {
+async function fetchServiceInfo(url: string): Promise<ServiceInfo> {
   const response = await fetch(url)
   if (!response.ok) {
     throw new Error(`Received ${response.status} from ${url}`)
   }
-  return (await response.json()) as ServiceState['payload']
+  return (await response.json()) as ServiceInfo
 }
 
 function App() {
