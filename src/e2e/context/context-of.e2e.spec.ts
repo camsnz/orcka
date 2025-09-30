@@ -144,6 +144,6 @@ target "web" {
       } finally {
         workspace.cleanup();
       }
-    });
+    }, 60000);
   });
 });

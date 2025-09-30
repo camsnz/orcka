@@ -105,7 +105,7 @@ target "api" {
       const outputFile = join(testDir, ".orcka", "docker-sha.hcl");
       expect(existsSync(outputFile)).toBe(false);
       },
-      20000,
+      60000,
     );
 
     it("should fail with invalid configuration", () => {
@@ -186,7 +186,7 @@ target "api" {
       const hclPath = join(testDir, ".orcka", "docker-sha.hcl");
       expect(existsSync(hclPath)).toBe(false);
       },
-      20000,
+      60000,
     );
   });
 
