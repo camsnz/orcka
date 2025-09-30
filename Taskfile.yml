@@ -73,13 +73,13 @@ tasks:
   health:
     desc: "Comprehensive codebase health assessment"
     dir: "{{.TASKFILE_DIR}}"
-    cmd: "./cmd/health-check.sh"
+    cmd: "./cmd/health-check.sh --quick"
     ignore_error: true
 
-  health:quick:
+  health:all-checks:
     desc: "Comprehensive codebase health assessment"
     dir: "{{.TASKFILE_DIR}}"
-    cmd: "./cmd/health-check.sh --quick"
+    cmd: "./cmd/health-check.sh"
     ignore_error: true
 
   health:deps:
