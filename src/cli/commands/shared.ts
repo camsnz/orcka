@@ -11,6 +11,7 @@ import {
   checkDockerAvailable,
   checkImageAvailability,
 } from "@/docker/images/image-checker.js";
+import { CLIFormatter } from "@/utils/formatting/cli-formatter.js";
 
 const COMPOSE_FILE_CANDIDATES = [
   "docker-compose.yml",
@@ -186,6 +187,13 @@ export function reportImageAvailability(
   }
 
   const dockerStatus = checkDockerAvailable();
+  const formatter = new CLIFormatter({
+    running: "✱",
+    stopped: " ",
+    checked: "✓",
+    unchecked: " ",
+    unknown: "?",
+  });
 
   console.log("\nℹ️  Images: [R]unning [L]ocal [S]erver");
 
@@ -193,34 +201,46 @@ export function reportImageAvailability(
     console.log("❌ Docker Services unavailable. Cannot fetch image info.");
   }
 
-  // Find longest image name for alignment
-  const maxLength = Math.max(...images.map((img) => img.length));
+  // Prepare table data
+  const headers = ["", "R", "L", "S"];
+  const maxImageLength = Math.max(...images.map((img) => img.length), 40);
 
-  // Print table header
-  const headerPadding = " ".repeat(Math.max(0, maxLength - 0));
-  console.log(`|${headerPadding}| R | L | S |`);
+  let rows: string[][];
 
   if (dockerStatus.available) {
     const availability = checkImageAvailability(images);
-    for (const entry of availability) {
-      const padding = " ".repeat(Math.max(0, maxLength - entry.image.length));
-      const runningStatus = entry.running ? "✱" : " ";
-      const localStatus = entry.local ? "✓" : "✗";
-      const remoteStatus = entry.remote ? "✓" : "✗";
-      console.log(
-        ` ${entry.image}${padding} [${runningStatus}] [${localStatus}] [${remoteStatus}]`,
-      );
-    }
+    rows = availability.map((entry) => [
+      entry.image,
+      formatter.checkbox(entry.running),
+      formatter.checkbox(entry.local),
+      formatter.checkbox(entry.remote),
+    ]);
   } else {
-    // Docker unavailable - show ? for all
-    for (const image of images) {
-      const padding = " ".repeat(Math.max(0, maxLength - image.length));
-      console.log(` ${image}${padding} [?] [?] [?]`);
-    }
+    rows = images.map((image) => [
+      image,
+      `[${formatter.getSymbol("unknown")}]`,
+      `[${formatter.getSymbol("unknown")}]`,
+      `[${formatter.getSymbol("unknown")}]`,
+    ]);
   }
 
-  const dividerLength = maxLength + 15;
-  console.log(`|${"-".repeat(dividerLength)}|`);
+  // Format and display table
+  const table = formatter.table(headers, rows, {
+    columns: [
+      {
+        width: maxImageLength,
+        align: "left",
+        overflow: { strategy: "middle", ellipsis: "..." },
+      },
+      { width: 3, align: "center" },
+      { width: 3, align: "center" },
+      { width: 3, align: "center" },
+    ],
+    borderStyle: "header-only",
+    padding: 1,
+  });
+
+  table.forEach((line) => console.log(line));
   console.log();
 }
 
