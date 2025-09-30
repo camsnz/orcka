@@ -3,8 +3,8 @@ services:
     build:
       context: ./typescript-react-web
       args:
-        VITE_AUDIT_ENGINE_URL: http://audit-engine:8080/info
-        VITE_INVOICE_API_URL: http://invoice-api:8000/info
+        VITE_AUDIT_ENGINE_URL: http://localhost:8080/info
+        VITE_INVOICE_API_URL: http://localhost:8000/info
     image: orcka/ledger-portal:local
     ports:
       - "4173:80"

@@ -71,13 +71,19 @@ tasks:
   
   # Health Assessment System (Modular)
   health:
-    desc: "Comprehensive codebase health assessment"
+    desc: "Comprehensive codebase health assessment (full)"
+    dir: "{{.TASKFILE_DIR}}"
+    cmd: "./cmd/health-check.sh"
+    ignore_error: true
+
+  health:quick:
+    desc: "Fast health check (skips slow contract tests)"
     dir: "{{.TASKFILE_DIR}}"
     cmd: "./cmd/health-check.sh --quick"
     ignore_error: true
 
   health:all-checks:
-    desc: "Comprehensive codebase health assessment"
+    desc: "Comprehensive codebase health assessment (full)"
     dir: "{{.TASKFILE_DIR}}"
     cmd: "./cmd/health-check.sh"
     ignore_error: true

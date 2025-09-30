@@ -311,6 +311,7 @@ export class DockerEnvValidator {
    * Get containerd version information
    */
   private async getContainerdVersion(): Promise<ContainerdVersion | null> {
+    // Try direct containerd command first
     try {
       const output = execSync("containerd --version", {
         encoding: "utf-8",
@@ -328,11 +329,45 @@ export class DockerEnvValidator {
           revision: match[2],
         };
       }
-
-      return null;
     } catch {
-      return null;
+      // Fallback: try to parse from docker version
+      // On Docker Desktop, containerd is bundled and not in PATH
+      try {
+        const dockerVersionOutput = execSync("docker version", {
+          encoding: "utf-8",
+          timeout: 5000,
+          stdio: "pipe",
+        });
+
+        // Look for containerd info in docker version output
+        // Format: "  Version:          1.7.27" under "containerd:" section
+        const lines = dockerVersionOutput.split("\n");
+        let inContainerdSection = false;
+        for (const line of lines) {
+          if (line.trim().startsWith("containerd:")) {
+            inContainerdSection = true;
+            continue;
+          }
+          if (inContainerdSection && line.includes("Version:")) {
+            const versionMatch = line.match(/Version:\s+(\d+\.\d+\.\d+(?:-\w+)?)/);
+            if (versionMatch) {
+              return {
+                version: versionMatch[1],
+                revision: undefined,
+              };
+            }
+          }
+          // Stop if we hit another section
+          if (inContainerdSection && line.match(/^\s*[a-z-]+:$/i)) {
+            break;
+          }
+        }
+      } catch {
+        // Ignore fallback errors
+      }
     }
+
+    return null;
   }
 
   /**
