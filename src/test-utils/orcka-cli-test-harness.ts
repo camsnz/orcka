@@ -138,10 +138,12 @@ export function setupOrckaTestHarness() {
       gatherRegistryInfo,
     }));
 
-    const checkImageAvailability = vi
-      .fn()
-      .mockReturnValue([{ image: "web:web-tag", local: true, remote: true }]);
+    const checkDockerAvailable = vi.fn().mockReturnValue({ available: true });
+    const checkImageAvailability = vi.fn().mockReturnValue([
+      { image: "web:web-tag", running: false, local: true, remote: true },
+    ]);
     vi.doMock("@/docker/images/image-checker.js", () => ({
+      checkDockerAvailable,
       checkImageAvailability,
     }));
 

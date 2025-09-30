@@ -7,7 +7,10 @@ import { calculateDockerSha } from "@/core/calculation/docker-sha-calculator.js"
 import { ensureOrckaDirectory, resolveComposeOverridePath } from "@/utils/orcka-output-paths.js";
 import { Logger } from "@/utils/logging/logger.js";
 import { generateComposeOverridesYaml } from "@/generators/compose/compose-overrides-generator.js";
-import { checkImageAvailability } from "@/docker/images/image-checker.js";
+import {
+  checkDockerAvailable,
+  checkImageAvailability,
+} from "@/docker/images/image-checker.js";
 
 const COMPOSE_FILE_CANDIDATES = [
   "docker-compose.yml",
@@ -182,13 +185,43 @@ export function reportImageAvailability(
     return;
   }
 
-  const availability = checkImageAvailability(images);
-  logger.info("Image availability checks:");
-  for (const entry of availability) {
-    const localStatus = entry.local ? "✅" : "❌";
-    const remoteStatus = entry.remote ? "✅" : "❌";
-    logger.info(`  ${entry.image} -> local ${localStatus} remote ${remoteStatus}`);
+  const dockerStatus = checkDockerAvailable();
+
+  console.log("\nℹ️  Images: [R]unning [L]ocal [S]erver");
+
+  if (!dockerStatus.available) {
+    console.log("❌ Docker Services unavailable. Cannot fetch image info.");
   }
+
+  // Find longest image name for alignment
+  const maxLength = Math.max(...images.map((img) => img.length));
+
+  // Print table header
+  const headerPadding = " ".repeat(Math.max(0, maxLength - 0));
+  console.log(`|${headerPadding}| R | L | S |`);
+
+  if (dockerStatus.available) {
+    const availability = checkImageAvailability(images);
+    for (const entry of availability) {
+      const padding = " ".repeat(Math.max(0, maxLength - entry.image.length));
+      const runningStatus = entry.running ? "✱" : " ";
+      const localStatus = entry.local ? "✓" : "✗";
+      const remoteStatus = entry.remote ? "✓" : "✗";
+      console.log(
+        ` ${entry.image}${padding} [${runningStatus}] [${localStatus}] [${remoteStatus}]`,
+      );
+    }
+  } else {
+    // Docker unavailable - show ? for all
+    for (const image of images) {
+      const padding = " ".repeat(Math.max(0, maxLength - image.length));
+      console.log(` ${image}${padding} [?] [?] [?]`);
+    }
+  }
+
+  const dividerLength = maxLength + 15;
+  console.log(`|${"-".repeat(dividerLength)}|`);
+  console.log();
 }
 
 export async function runStatCalculation({

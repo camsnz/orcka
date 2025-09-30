@@ -44,6 +44,8 @@ Commands:
   write              Generate docker-sha.hcl and compose overrides
   modify             Modify docker-compose.yml with calculated tags
   build              Build docker images using calculated tags
+  up                 Start services using docker compose
+  down               Stop and remove services, networks, and volumes
   workflow           Run stat, checks, bake, and compose up as a single pipeline
 
 Global Options:
@@ -55,6 +57,8 @@ Examples:
   orcka stat --file orcka.yml    # Stat a specific config file
   orcka write                    # Write docker-sha.hcl and compose overrides
   orcka build --target web       # Build specific target with calculated tags
+  orcka up                       # Start all services
+  orcka down --volumes           # Stop services and remove volumes
   orcka workflow                 # Execute the cached-build workflow
 
 For command-specific help, use: orcka [command] --help
