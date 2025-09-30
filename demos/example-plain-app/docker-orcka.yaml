@@ -3,7 +3,17 @@ project:
   context: .
   bake:
     - docker-bake.hcl
+  compose:
+    - docker-compose.yml
   write: docker-orcka.tags.hcl
+    # dir: tmp
+    # tags: docker-orcka.tags.hcl
+    # compose: 
+    # bake: 
+  buildtime:
+    apply_compose_tags: true
+  runtime:
+    background: true # use daemon
 
 targets:
   audit-engine:

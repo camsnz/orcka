@@ -1,22 +1,22 @@
 import { execSync } from "node:child_process";
 
 export interface RunComposeOptions {
-  configFile: string;
-  overrideFile: string;
+  composeFiles: string[];
   quiet: boolean;
 }
 
-export function runComposeUp({
-  configFile,
-  overrideFile,
-  quiet,
-}: RunComposeOptions): void {
+export function runComposeUp({ composeFiles, quiet }: RunComposeOptions): void {
+  if (composeFiles.length === 0) {
+    throw new Error("At least one compose file must be provided");
+  }
+
   const stdio = quiet ? "pipe" : "inherit";
-  execSync(
-    `docker compose --file ${configFile} --file ${overrideFile} up`,
-    {
-      stdio,
-      env: process.env,
-    },
-  );
+  const fileArgs = composeFiles
+    .map((file) => `--file ${file}`)
+    .join(" ");
+
+  execSync(`docker compose ${fileArgs} up`, {
+    stdio,
+    env: process.env,
+  });
 }

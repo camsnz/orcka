@@ -43,11 +43,19 @@ interface CalculateDockerShaOptions {
   writeOutput?: boolean;
 }
 
+interface GeneratedServiceResult {
+  name: string;
+  varName: string;
+  imageTag: string;
+  imageReference: string;
+}
+
 interface CalculateDockerShaResult {
   success: boolean;
   outputFile: string;
+  projectContext: string;
   servicesCalculated: number;
-  generatedServices: Array<{ name: string; varName: string; imageTag: string }>;
+  generatedServices: GeneratedServiceResult[];
   errors?: string[];
 }
 
@@ -61,6 +69,7 @@ export async function calculateDockerSha(
   const projectDir = dirname(options.inputFile);
   let config: DockerShaConfig;
   let outputFile = "";
+  let contextDir = projectDir;
   const shouldWriteOutput = options.writeOutput ?? true;
 
   logger.verbose(`Starting docker-sha calculation for: ${options.inputFile}`);
@@ -72,7 +81,7 @@ export async function calculateDockerSha(
     config = yamlParse(shaFileContent);
 
     // Calculate context directory - resolve relative to docker-sha.yml location
-    const contextDir = join(projectDir, config.project?.context || ".");
+    contextDir = join(projectDir, config.project?.context || ".");
     outputFile = join(contextDir, config.project?.write || "docker-sha.hcl");
     logger.verbose(`Context directory: ${contextDir}`);
     logger.verbose(`Output file: ${outputFile}`);
@@ -143,7 +152,8 @@ export async function calculateDockerSha(
       
       return {
         success: false,
-        outputFile: "",
+        outputFile,
+        projectContext: contextDir,
         servicesCalculated: 0,
         generatedServices: [],
         errors: validationResult.errors.map((e) => e.message),
@@ -257,6 +267,7 @@ export async function calculateDockerSha(
       return {
         success: false,
         outputFile,
+        projectContext: contextDir,
         servicesCalculated: 0,
         generatedServices: [],
         errors: validationErrors,
@@ -364,6 +375,7 @@ export async function calculateDockerSha(
     return {
       success: true,
       outputFile,
+      projectContext: contextDir,
       servicesCalculated: generatedServices.length,
       generatedServices,
     };
@@ -376,6 +388,7 @@ export async function calculateDockerSha(
       return {
         success: false,
         outputFile,
+        projectContext: contextDir,
         servicesCalculated: 0,
         generatedServices: [],
         errors: [errorMsg],
@@ -387,6 +400,7 @@ export async function calculateDockerSha(
     return {
       success: false,
       outputFile,
+      projectContext: contextDir,
       servicesCalculated: 0,
       generatedServices: [],
       errors: [errorMsg],

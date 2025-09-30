@@ -11,6 +11,7 @@ export interface GeneratedService {
   name: string;
   varName: string;
   imageTag: string;
+  imageReference: string;
 }
 
 export interface GenerateServiceTagsOptions {
@@ -149,6 +150,7 @@ async function processService({
     name: serviceName,
     varName,
     imageTag: tagVersion,
+    imageReference: fullImageTag,
   };
 }
 

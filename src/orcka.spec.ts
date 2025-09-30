@@ -113,8 +113,14 @@ async function loadCli() {
   }));
 
   const writeFileSync = vi.fn();
+  const existsSync = vi.fn().mockImplementation((filePath: string) =>
+    filePath.endsWith("docker-compose.yml") ||
+    filePath.endsWith("docker-compose.orcka.override.yml"),
+  );
+
   vi.doMock("node:fs", () => ({
     writeFileSync,
+    existsSync,
   }));
 
   const gatherRegistryInfo = vi
@@ -126,7 +132,7 @@ async function loadCli() {
 
   const checkImageAvailability = vi
     .fn()
-    .mockReturnValue([{ image: "web:tag", local: true, remote: true }]);
+    .mockReturnValue([{ image: "web:web-tag", local: true, remote: true }]);
   vi.doMock("@/docker/images/image-checker.js", () => ({
     checkImageAvailability,
   }));
@@ -155,6 +161,7 @@ async function loadCli() {
       checkBakeAvailability,
       generateComposeOverridesYaml,
       writeFileSync,
+      existsSync,
       gatherRegistryInfo,
       checkImageAvailability,
       runComposeUp,
@@ -206,6 +213,7 @@ describe("orcka CLI main", () => {
     mocks.calculateDockerSha.mockResolvedValue({
       success: true,
       outputFile: "docker-sha.hcl",
+      projectContext: "/project",
       servicesCalculated: 2,
       generatedServices: [],
     });
@@ -245,6 +253,7 @@ describe("orcka CLI main", () => {
       servicesCalculated: 0,
       generatedServices: [],
       outputFile: "docker-sha.hcl",
+      projectContext: "/project",
     });
 
     await expect(main()).rejects.toBeInstanceOf(ExitError);
@@ -284,9 +293,15 @@ describe("orcka CLI main", () => {
     mocks.calculateDockerSha.mockResolvedValue({
       success: true,
       outputFile: "docker-sha.hcl",
+      projectContext: "/project",
       servicesCalculated: 1,
       generatedServices: [
-        { name: "web", varName: "WEB_TAG_VER", imageTag: "tag" },
+        {
+          name: "web",
+          varName: "WEB_TAG_VER",
+          imageTag: "tag",
+          imageReference: "web:tag",
+        },
       ],
     });
 
@@ -337,10 +352,21 @@ describe("orcka CLI main", () => {
     mocks.calculateDockerSha.mockResolvedValue({
       success: true,
       outputFile: "docker-sha.hcl",
+      projectContext: "/project",
       servicesCalculated: 2,
       generatedServices: [
-        { name: "api", varName: "API_TAG_VER", imageTag: "tag" },
-        { name: "worker", varName: "WORKER_TAG_VER", imageTag: "tag" },
+        {
+          name: "api",
+          varName: "API_TAG_VER",
+          imageTag: "tag",
+          imageReference: "api:tag",
+        },
+        {
+          name: "worker",
+          varName: "WORKER_TAG_VER",
+          imageTag: "tag",
+          imageReference: "worker:tag",
+        },
       ],
     });
 
@@ -382,9 +408,15 @@ describe("orcka CLI main", () => {
     mocks.calculateDockerSha.mockResolvedValue({
       success: true,
       outputFile: "docker-sha.hcl",
+      projectContext: "/project",
       servicesCalculated: 1,
       generatedServices: [
-        { name: "web", varName: "WEB_TAG_VER", imageTag: "web:tag" },
+        {
+          name: "web",
+          varName: "WEB_TAG_VER",
+          imageTag: "tagver",
+          imageReference: "web:tagver",
+        },
       ],
     });
 
@@ -406,7 +438,7 @@ describe("orcka CLI main", () => {
     });
     expect(mocks.gatherRegistryInfo).toHaveBeenCalledTimes(1);
     expect(mocks.checkImageAvailability).toHaveBeenCalledWith([
-      "web:tag",
+      "web:tagver",
     ]);
     expect(mocks.checkBakeAvailability).toHaveBeenCalledTimes(1);
     expect(mocks.executeBake).toHaveBeenCalledTimes(1);
@@ -420,12 +452,34 @@ describe("orcka CLI main", () => {
       "utf-8",
     );
     expect(mocks.runComposeUp).toHaveBeenCalledWith({
-      configFile: "./discovered.yml",
-      overrideFile: expect.stringContaining(
-        "docker-compose.orcka.override.yml",
-      ),
+      composeFiles: [
+        expect.stringContaining("docker-compose.yml"),
+        expect.stringContaining("docker-compose.orcka.override.yml"),
+      ],
       quiet: false,
     });
+  });
+
+  it("fails workflow when no compose file is present", async () => {
+    const { main, mocks } = await loadCli();
+    process.argv = ["node", "orcka", "workflow"];
+
+    mocks.parseArgumentsMock.mockReturnValue({ help: false, ancestry: false });
+    mocks.existsSync.mockReturnValue(false);
+    mocks.calculateDockerSha.mockResolvedValue({
+      success: true,
+      outputFile: "docker-sha.hcl",
+      projectContext: "/project",
+      servicesCalculated: 0,
+      generatedServices: [],
+    });
+
+    await expect(main()).rejects.toBeInstanceOf(ExitError);
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      expect.stringContaining("Could not find a docker compose file"),
+    );
+    expect(exitSpy).toHaveBeenCalledWith(1);
+    expect(mocks.runComposeUp).not.toHaveBeenCalled();
   });
 
   it("enables ancestry output when requested in workflow", async () => {
@@ -436,6 +490,7 @@ describe("orcka CLI main", () => {
     mocks.calculateDockerSha.mockResolvedValue({
       success: true,
       outputFile: "docker-sha.hcl",
+      projectContext: "/project",
       servicesCalculated: 1,
       generatedServices: [],
     });
@@ -468,6 +523,7 @@ describe("orcka CLI main", () => {
     mocks.calculateDockerSha.mockResolvedValue({
       success: true,
       outputFile: "docker-sha.hcl",
+      projectContext: "/project",
       servicesCalculated: 1,
       generatedServices: [],
     });
@@ -505,6 +561,7 @@ describe("orcka CLI main", () => {
       servicesCalculated: 0,
       generatedServices: [],
       outputFile: "docker-sha.hcl",
+      projectContext: "/project",
     });
 
     await expect(main()).rejects.toBeInstanceOf(ExitError);
@@ -563,6 +620,7 @@ describe("orcka CLI main", () => {
     mocks.calculateDockerSha.mockResolvedValue({
       success: true,
       outputFile: "docker-sha.hcl",
+      projectContext: "/project",
       servicesCalculated: 2,
       generatedServices: [],
     });
@@ -626,6 +684,7 @@ describe("orcka CLI main", () => {
     mocks.calculateDockerSha.mockResolvedValue({
       success: true,
       outputFile: "docker-sha.hcl",
+      projectContext: "/project",
       servicesCalculated: 1,
       generatedServices: [],
     });

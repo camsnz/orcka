@@ -11,13 +11,15 @@ describe("docker-compose-runner", () => {
     const module = await import("./docker-compose-runner.js");
 
     module.runComposeUp({
-      configFile: "/path/to/docker-sha.yml",
-      overrideFile: "/path/to/docker-compose.orcka.override.yml",
+      composeFiles: [
+        "/path/to/docker-compose.yml",
+        "/path/to/docker-compose.orcka.override.yml",
+      ],
       quiet: false,
     });
 
     expect(execSync).toHaveBeenCalledWith(
-      "docker compose --file /path/to/docker-sha.yml --file /path/to/docker-compose.orcka.override.yml up",
+      "docker compose --file /path/to/docker-compose.yml --file /path/to/docker-compose.orcka.override.yml up",
       {
         stdio: "inherit",
         env: process.env,
@@ -30,8 +32,7 @@ describe("docker-compose-runner", () => {
     const module = await import("./docker-compose-runner.js");
 
     module.runComposeUp({
-      configFile: "config.yml",
-      overrideFile: "override.yml",
+      composeFiles: ["config.yml", "override.yml"],
       quiet: true,
     });
 

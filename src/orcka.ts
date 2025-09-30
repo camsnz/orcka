@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import {
   BUILD_HELP_TEXT,
@@ -37,6 +37,37 @@ import { runComposeUp } from "@/docker/compose/docker-compose-runner.js";
 interface ResolvedConfigFile {
   path: string;
   name?: string;
+}
+
+const COMPOSE_FILE_CANDIDATES = [
+  "docker-compose.yml",
+  "docker-compose.yaml",
+  "compose.yml",
+  "compose.yaml",
+];
+
+function locateComposeFile(
+  configFile: string,
+  projectContext?: string,
+): { composeFile?: string; checked: string[] } {
+  const searchDirs = new Set<string>([dirname(configFile)]);
+  if (projectContext) {
+    searchDirs.add(projectContext);
+  }
+
+  const checked: string[] = [];
+
+  for (const dir of searchDirs) {
+    for (const candidate of COMPOSE_FILE_CANDIDATES) {
+      const candidatePath = resolve(dir, candidate);
+      checked.push(candidatePath);
+      if (existsSync(candidatePath)) {
+        return { composeFile: candidatePath, checked };
+      }
+    }
+  }
+
+  return { checked };
 }
 
 async function runStatCalculation({
@@ -286,7 +317,7 @@ async function handleWorkflowCommand(argv: string[]): Promise<void> {
     const images = Array.from(
       new Set(
         statResult.generatedServices
-          .map((service) => service.imageTag)
+          .map((service) => service.imageReference ?? service.imageTag)
           .filter((tag): tag is string => typeof tag === "string" && tag.length > 0),
       ),
     );
@@ -347,9 +378,24 @@ async function handleWorkflowCommand(argv: string[]): Promise<void> {
       writeFileSync(overridePath, overrideYaml, "utf-8");
       logger.info(`Generated compose override: ${overridePath}`);
 
+      const { composeFile, checked } = locateComposeFile(
+        resolved.path,
+        statResult.projectContext,
+      );
+
+      logger.verbose(`Compose file search paths: ${checked.join(", ")}`);
+
+      if (!composeFile) {
+        console.error(
+          `❌ Could not find a docker compose file. Checked: ${checked.join(", ")}`,
+        );
+        process.exit(1);
+      }
+
+      logger.info(`Using compose file: ${composeFile}`);
+
       runComposeUp({
-        configFile: resolved.path,
-        overrideFile: overridePath,
+        composeFiles: [composeFile, overridePath],
         quiet,
       });
       logger.success("✅ Docker compose up completed");
