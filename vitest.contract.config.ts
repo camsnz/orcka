@@ -6,13 +6,13 @@ export default defineConfig({
     alias,
   },
   test: {
-    // Coverage disabled for E2E tests to avoid overwriting unit test coverage
+    // Coverage disabled for contract tests to avoid overwriting unit test coverage
     coverage: {
       enabled: false,
     },
     globals: true,
     environment: "node",
-    include: ["src/e2e/**/*.spec.ts"],
+    include: ["src/contract/**/*.spec.ts"],
     setupFiles: ["src/test-utils/setup.ts"],
     pool: "threads",
     poolOptions: {
@@ -26,7 +26,7 @@ export default defineConfig({
       [
         "junit",
         {
-          outputFile: "etc/reports/tests/e2e-test-results.xml",
+          outputFile: "etc/reports/tests/contract-test-results.xml",
         },
       ],
     ],

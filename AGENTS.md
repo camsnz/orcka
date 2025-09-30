@@ -7,10 +7,35 @@
 - **Test coverage is documentation**: Tests serve as living documentation of application behavior and requirements
 - **No untested code**: All new functionality must have corresponding test coverage before being considered complete
 
-### Kinds of tests
-- `unit-tests`: the standard test suite to run for `pnpm test`. Very fast, resilient. Sometimes can even pass when typescript compilation fails.
-- `contract-tests`: validate functional requirements of the overall application, with no dependencies beyond a compiled executable binary. May rely on simulated/mocked services that depend only on working dev codebase & tooling. Would be label to context, like `cli-contract-tests`, `web-ui-contract-tests`.
-- `system-tests`: validate functional requirements against real systems, within a target environment. At local dev time, that environment could be the developers machine with local services running. It could be a set of docker contained services. It could be a live test environment, or even production or a clone of it, depending on the tests.
+### Test Classification
+
+Tests are organized in a three-tier hierarchy optimized for speed and reliability:
+
+#### Unit Tests (`pnpm test`)
+- **Scope**: Individual functions, modules, and components in isolation
+- **Dependencies**: Fully mocked/stubbed; no file system, no external processes
+- **Speed**: Very fast (< 20 seconds for full suite)
+- **Resilience**: Can sometimes pass even when TypeScript compilation fails
+- **Purpose**: Validate internal logic, algorithms, and data transformations
+- **When to run**: Continuously during development, in CI, and health checks
+
+#### Contract Tests (`pnpm test:contract`)
+- **Scope**: Compiled application behavior testing the public interface
+- **Dependencies**: Requires built artifacts (`bin/orcka.cjs`); file system allowed; external services mocked/simulated
+- **Speed**: Moderate (1-3 minutes)
+- **Purpose**: Validate functional requirements, CLI behavior, and integration between internal components
+- **Examples**: CLI command execution, file I/O operations, configuration parsing
+- **When to run**: Before commits, in CI, and health checks
+- **Note**: Previously called "e2e tests" but renamed for clarity
+
+#### System Tests (`pnpm test:system`)
+- **Scope**: Full system validation against real external dependencies
+- **Dependencies**: Real Docker daemon, real container registries, real file systems, actual network calls
+- **Speed**: Slow (5+ minutes)
+- **Purpose**: Validate end-to-end workflows in realistic deployment scenarios
+- **Examples**: Building real Docker images, pushing to registries, running containers
+- **When to run**: After successful CI build, before deployment
+- **Note**: Not yet implemented; to be added when needed
 
 #### Code Coverage Signals
 Code coverage is a useful data tool, but not an absolute quality metric. Coverage should be seen as a signal for investigating whether feature functionality is captured effectively and documented concretely by test expectations.

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Testing Health Check Module
-# Checks unit tests, e2e tests, and code coverage
+# Checks unit tests, contract tests, and code coverage
 
 set -euo pipefail
 
@@ -29,18 +29,18 @@ check_unit_tests() {
     fi
 }
 
-check_e2e_tests() {
-    if find src -name "*.e2e.spec.*" -type f | grep -q .; then
-        # Run E2E tests using dedicated config (no coverage)
-        if pnpm test:e2e >/dev/null 2>&1; then
-            print_check_result "success" "All E2E tests passing"
+check_contract_tests() {
+    if find src/contract -name "*.spec.*" -type f 2>/dev/null | grep -q .; then
+        # Run contract tests using dedicated config (no coverage)
+        if pnpm test:contract >/dev/null 2>&1; then
+            print_check_result "success" "All contract tests passing"
             return 0
         else
-            print_check_result "error" "E2E tests failing" "pnpm test:e2e"
+            print_check_result "error" "Contract tests failing" "pnpm test:contract"
             return 2  # Error
         fi
     else
-        print_check_result "info" "No E2E tests found"
+        print_check_result "info" "No contract tests found"
         return 0  # No tests is not an error
     fi
 }
@@ -87,8 +87,8 @@ check_testing() {
     check_unit_tests
     local unit_exit=$?
     
-    check_e2e_tests
-    local e2e_exit=$?
+    check_contract_tests
+    local contract_exit=$?
     
     check_code_coverage
     local coverage_exit=$?
@@ -105,15 +105,15 @@ check_testing() {
         guidance="Fix failing tests immediately - they indicate broken functionality. "
     fi
     
-    if [[ $e2e_exit -eq 0 ]]; then
-        summary_parts+=("✅ E2E tests passing")
-    elif [[ $e2e_exit -eq 1 ]]; then
-        summary_parts+=("⚠️ E2E test warnings")
+    if [[ $contract_exit -eq 0 ]]; then
+        summary_parts+=("✅ Contract tests passing")
+    elif [[ $contract_exit -eq 1 ]]; then
+        summary_parts+=("⚠️ Contract test warnings")
         [[ "$test_status" == "success" ]] && test_status="warning"
     else
-        summary_parts+=("❌ E2E tests failing")
+        summary_parts+=("❌ Contract tests failing")
         test_status="error"
-        guidance+="Fix E2E test failures - they indicate integration issues. "
+        guidance+="Fix contract test failures - they indicate broken CLI behavior. "
     fi
     
     # Handle coverage with specific guidance
@@ -145,9 +145,9 @@ check_testing() {
         emoji_summary+="❌"
     fi
     
-    if [[ $e2e_exit -eq 0 ]]; then
+    if [[ $contract_exit -eq 0 ]]; then
         emoji_summary+=" ✅"
-    elif [[ $e2e_exit -eq 1 ]]; then
+    elif [[ $contract_exit -eq 1 ]]; then
         emoji_summary+=" ⚠️"
     else
         emoji_summary+=" ❌"

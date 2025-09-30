@@ -24,7 +24,7 @@ export default defineConfig({
         "src/**/*.spec.ts",
         "src/**/*.test.ts",
         "src/test-utils/**",
-        "src/e2e/**",
+        "src/contract/**",
         "src/generators/reports/**",
         "src/types.ts",
         "node_modules/**",
@@ -43,7 +43,7 @@ export default defineConfig({
     globals: true,
     environment: "node",
     include: ["src/**/*.spec.ts"],
-    exclude: ["src/e2e/**/*.spec.ts"],
+    exclude: ["src/contract/**/*.spec.ts"],
     setupFiles: ["src/test-utils/setup.ts"],
     reporters: [
       "verbose",

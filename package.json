@@ -9,12 +9,13 @@
     "orcka": "bin/orcka.cjs"
   },
   "scripts": {
-    "ci": "pnpm install && pnpm test && pnpm run type-check && pnpm run build && pnpm run lint:ci",
+    "ci": "pnpm install && pnpm run type-check:ci && pnpm run lint:ci && pnpm run build && pnpm test:ci && pnpm test:contract",
     "build": "vite build && node scripts/post-build.js",
     "dev": "vite build --watch",
     "start": "node bin/orcka.cjs",
     "test": "vitest run",
-    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "test:contract": "vitest run --config vitest.contract.config.ts",
+    "test:e2e": "vitest run --config vitest.contract.config.ts",
     "test:ci": "vitest run --reporter=github-actions",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",

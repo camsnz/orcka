@@ -110,7 +110,7 @@ tasks:
       - "pnpm run lint:ci"
       - "pnpm run build"
       - "pnpm run test:ci"
-      - "pnpm run test:e2e"
+      - "pnpm run test:contract"
 
   release:
     desc: "Run full distributable binary and apply tag"
