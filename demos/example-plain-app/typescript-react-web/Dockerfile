@@ -15,6 +15,7 @@ COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY tsconfig.json tsconfig.app.json tsconfig.node.json vite.config.ts ./
+COPY index.html ./
 COPY public ./public
 COPY src ./src
 
