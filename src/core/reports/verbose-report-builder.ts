@@ -5,28 +5,24 @@ import { ContextResolver } from "@/core/config/context-resolver.js";
 import { parseBakeConfigs } from "@/core/validation/docker-sha-validator.js";
 import { resolveTagsOutputPath } from "@/utils/orcka-output-paths.js";
 
-export interface VerboseFileInfo {
-  path: string;
-  exists: boolean;
-}
-
-export interface VerboseTargetInfo {
-  name: string;
-  contextOf: string;
-  resolvedContext: string;
-  dockerfile?: VerboseFileInfo;
-  bakeFile?: VerboseFileInfo;
-  bakeTarget?: string;
-  files: VerboseFileInfo[];
-  jqFiles: Array<{ file: VerboseFileInfo; selector: string }>;
-}
-
 export interface VerboseConfigInfo {
   dockerShaFile: string;
   projectContext: string;
-  bakeFiles: VerboseFileInfo[];
-  outputFile?: VerboseFileInfo;
-  targets: VerboseTargetInfo[];
+  bakeFiles: Array<{ path: string; exists: boolean }>;
+  outputFile?: { path: string; exists: boolean };
+  targets: Array<{
+    name: string;
+    contextOf: string;
+    resolvedContext: string;
+    dockerfile?: { path: string; exists: boolean };
+    bakeFile?: { path: string; exists: boolean };
+    bakeTarget?: string;
+    files: Array<{ path: string; exists: boolean }>;
+    jqFiles: Array<{
+      file: { path: string; exists: boolean };
+      selector: string;
+    }>;
+  }>;
 }
 
 interface BuildVerboseReportOptions {
@@ -47,7 +43,7 @@ export async function buildVerboseReport({
     : new Map<string, { target?: Record<string, { dockerfile?: string }> }>();
   contextResolver.setBakeConfigs(bakeConfigs);
 
-  const bakeFiles: VerboseFileInfo[] =
+  const bakeFiles: VerboseConfigInfo["bakeFiles"] =
     config.project?.bake?.map((bakeFile) => {
       const resolvedBakeFile = resolve(projectContext, bakeFile);
       return {
@@ -58,12 +54,12 @@ export async function buildVerboseReport({
 
   const projectConfig = config.project ?? { name: "orcka", bake: [] };
   const outputFilePath = resolveTagsOutputPath(projectContext, projectConfig);
-  const outputFile: VerboseFileInfo = {
+  const outputFile: VerboseConfigInfo["outputFile"] = {
     path: outputFilePath,
     exists: existsSync(outputFilePath),
   };
 
-  const targets: VerboseTargetInfo[] = [];
+  const targets: VerboseConfigInfo["targets"] = [];
   for (const [targetName, targetConfig] of Object.entries(config.targets || {})) {
     const contextOf = targetConfig.context_of ?? "orcka";
     const resolvedContext = contextResolver.resolveTargetContext(
@@ -71,7 +67,7 @@ export async function buildVerboseReport({
       targetConfig,
     );
 
-    let bakeFileInfo: VerboseFileInfo | undefined;
+    let bakeFileInfo: { path: string; exists: boolean } | undefined;
     let bakeTarget: string | undefined;
     let originalBakeFilePath: string | undefined;
 
@@ -88,7 +84,7 @@ export async function buildVerboseReport({
       }
     }
 
-    let dockerfileInfo: VerboseFileInfo | undefined;
+    let dockerfileInfo: { path: string; exists: boolean } | undefined;
     if (bakeFileInfo && originalBakeFilePath) {
       const bakeConfig = bakeConfigs.get(originalBakeFilePath);
       const dockerfilePath = bakeConfig?.target?.[targetName]?.dockerfile;
@@ -101,7 +97,7 @@ export async function buildVerboseReport({
       }
     }
 
-    const files: VerboseFileInfo[] = [];
+    const files: Array<{ path: string; exists: boolean }> = [];
     if (targetConfig.calculate_on?.files) {
       for (const file of targetConfig.calculate_on.files) {
         const resolvedFile = contextResolver.resolveFilePath(
@@ -113,7 +109,10 @@ export async function buildVerboseReport({
       }
     }
 
-    const jqFiles: Array<{ file: VerboseFileInfo; selector: string }> = [];
+    const jqFiles: Array<{
+      file: { path: string; exists: boolean };
+      selector: string;
+    }> = [];
     if (targetConfig.calculate_on?.jq) {
       const jqConfig = targetConfig.calculate_on.jq;
       const resolvedJqFile = contextResolver.resolveFilePath(

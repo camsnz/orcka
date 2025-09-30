@@ -11,20 +11,13 @@ const tmpRoot = join(projectRoot, "tmp");
 
 export const orckaBin = join(projectRoot, "bin/orcka.cjs");
 
-export type PersistentWorkspace = {
+export const createPersistentContextWorkspace = (
+  name: string,
+): {
   path: string;
   prepare: () => void;
   cleanup: () => void;
-};
-
-export type EphemeralWorkspace = {
-  path: string;
-  cleanup: () => void;
-};
-
-export const createPersistentContextWorkspace = (
-  name: string,
-): PersistentWorkspace => {
+} => {
   const path = join(tmpRoot, name);
 
   const cleanup = () => {
@@ -43,7 +36,7 @@ export const createPersistentContextWorkspace = (
 
 export const createEphemeralContextWorkspace = (
   prefix: string,
-): EphemeralWorkspace => {
+): { path: string; cleanup: () => void } => {
   const path = mkdtempSync(join(tmpdir(), `${prefix}-`));
 
   const cleanup = () => {

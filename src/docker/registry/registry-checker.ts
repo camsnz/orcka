@@ -2,11 +2,6 @@ import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-export interface RegistryInfo {
-  name: string;
-  authenticated: boolean;
-}
-
 function resolveDockerConfigPath(): string {
   const customConfig = process.env.DOCKER_CONFIG;
   if (customConfig && customConfig.length > 0) {
@@ -46,7 +41,7 @@ function registryHasAuth(
   return candidates.some((candidate) => candidate in auths);
 }
 
-export function gatherRegistryInfo(): RegistryInfo[] {
+export function gatherRegistryInfo(): Array<{ name: string; authenticated: boolean }> {
   try {
     const raw = execSync(
       "docker info --format {{json .RegistryConfig.IndexConfigs}}",

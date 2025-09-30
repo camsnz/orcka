@@ -6,3 +6,5 @@ tmp/
 etc/reports/
 
 docker-orcka.tags.hcl
+
+.orcka

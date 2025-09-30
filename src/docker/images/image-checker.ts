@@ -1,11 +1,5 @@
 import { execSync } from "node:child_process";
 
-export interface ImageAvailability {
-  image: string;
-  local: boolean;
-  remote: boolean;
-}
-
 function runDockerCommand(command: string): boolean {
   try {
     execSync(command, { stdio: "pipe", encoding: "utf-8" });
@@ -15,7 +9,11 @@ function runDockerCommand(command: string): boolean {
   }
 }
 
-export function checkImageAvailability(images: string[]): ImageAvailability[] {
+export function checkImageAvailability(images: string[]): Array<{
+  image: string;
+  local: boolean;
+  remote: boolean;
+}> {
   return images.map((image) => {
     const local = runDockerCommand(`docker image inspect ${image}`);
     const remote = runDockerCommand(`docker manifest inspect ${image}`);

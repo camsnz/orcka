@@ -13,7 +13,7 @@ function normaliseBasename(value: string | undefined): string | undefined {
   return basename(trimmed);
 }
 
-export function getOrckaDirectory(projectContext: string): string {
+function getOrckaDirectory(projectContext: string): string {
   return resolve(projectContext, ".orcka");
 }
 
@@ -25,7 +25,7 @@ export function ensureOrckaDirectory(projectContext: string): string {
   return directory;
 }
 
-export function deriveTagsFileName(project: DockerShaProjectConfig): string {
+function deriveTagsFileName(project: DockerShaProjectConfig): string {
   if (typeof project.write === "string") {
     const fromString = normaliseBasename(project.write);
     if (fromString) {
@@ -44,7 +44,7 @@ export function deriveTagsFileName(project: DockerShaProjectConfig): string {
   return `${baseName}.tags.hcl`;
 }
 
-export function deriveComposeOverrideFileName(
+function deriveComposeOverrideFileName(
   project?: DockerShaProjectConfig,
 ): string {
   if (project?.write && typeof project.write === "object") {

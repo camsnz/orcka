@@ -1,29 +1,25 @@
 /**
  * Docker SHA configuration schema interfaces
  */
-export interface DockerShaProjectBuildtimeConfig {
-  apply_compose_tags?: boolean;
-}
-
-export interface DockerShaProjectRuntimeConfig {
-  background?: boolean;
-}
-
-export interface DockerShaProjectWriteConfig {
-  tags?: string;
-  compose?: string;
-  bake?: string;
-  dir?: string;
-}
-
 export interface DockerShaProjectConfig {
   name: string;
   context?: string; // Optional, defaults to docker-sha.yml location
-  write?: string | DockerShaProjectWriteConfig;
+  write?:
+    | string
+    | {
+        tags?: string;
+        compose?: string;
+        bake?: string;
+        dir?: string;
+      };
   bake: string[];
   compose?: string[];
-  buildtime?: DockerShaProjectBuildtimeConfig;
-  runtime?: DockerShaProjectRuntimeConfig;
+  buildtime?: {
+    apply_compose_tags?: boolean;
+  };
+  runtime?: {
+    background?: boolean;
+  };
 }
 
 export interface DockerShaConfig {
@@ -61,7 +57,7 @@ export interface DockerShaTarget {
  */
 export interface DockerBakeConfig {
   target?: Record<string, DockerBakeTarget>;
-  group?: Record<string, DockerBakeGroup>;
+  group?: Record<string, { targets: string[] }>;
   variable?: Record<string, Record<string, unknown>>;
 }
 
@@ -81,10 +77,6 @@ export interface DockerBakeTarget {
   output?: string[];
   ssh?: string;
   secret?: string[];
-}
-
-export interface DockerBakeGroup {
-  targets: string[];
 }
 
 /**

@@ -14,7 +14,7 @@ export interface GeneratedService {
   imageReference: string;
 }
 
-export interface GenerateServiceTagsOptions {
+interface GenerateServiceTagsOptions {
   config: DockerShaConfig;
   bakeTargets: Record<string, DockerBakeTarget>;
   servicesInOrder: string[];
@@ -31,7 +31,7 @@ export interface GenerateServiceTagsOptions {
   currentTime?: Date;
 }
 
-export interface GenerateServiceTagsResult {
+interface GenerateServiceTagsResult {
   services: GeneratedService[];
   resolvedTags: Map<string, string>;
 }
