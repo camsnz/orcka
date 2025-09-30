@@ -12,6 +12,7 @@ import type { Logger } from "../../utils/logging/logger.js";
 interface BakeExecutionOptions {
   configFile: string;
   target?: string;
+  targets?: string[];
   extraBakeFiles?: string[];
   extraComposeFiles?: string[];
   verbose?: boolean;
@@ -141,10 +142,17 @@ export class DockerBakeExecutor {
       }
     }
 
-    // Add target if specified
-    if (options.target) {
-      command.push(options.target);
-      this.logger.verbose(`🎯 Building target: ${options.target}`);
+    const targets = options.targets && options.targets.length > 0
+      ? options.targets
+      : options.target
+        ? [options.target]
+        : [];
+
+    if (targets.length > 0) {
+      for (const target of targets) {
+        command.push(target);
+      }
+      this.logger.verbose(`🎯 Building targets: ${targets.join(", ")}`);
     } else {
       // Build all targets by default
       this.logger.verbose(`🎯 Building all targets`);

@@ -1,11 +1,29 @@
 /**
  * Docker SHA configuration schema interfaces
  */
+export interface DockerShaProjectBuildtimeConfig {
+  apply_compose_tags?: boolean;
+}
+
+export interface DockerShaProjectRuntimeConfig {
+  background?: boolean;
+}
+
+export interface DockerShaProjectWriteConfig {
+  tags?: string;
+  compose?: string;
+  bake?: string;
+  dir?: string;
+}
+
 export interface DockerShaProjectConfig {
   name: string;
   context?: string; // Optional, defaults to docker-sha.yml location
-  write: string;
+  write?: string | DockerShaProjectWriteConfig;
   bake: string[];
+  compose?: string[];
+  buildtime?: DockerShaProjectBuildtimeConfig;
+  runtime?: DockerShaProjectRuntimeConfig;
 }
 
 export interface DockerShaConfig {

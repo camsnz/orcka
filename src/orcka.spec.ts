@@ -55,12 +55,14 @@ async function loadCli() {
   const WRITE_HELP_TEXT = "help:write";
   const MODIFY_HELP_TEXT = "help:modify";
   const BUILD_HELP_TEXT = "help:build";
+  const UP_HELP_TEXT = "help:up";
 
   vi.doMock("@/cli/handlers/command-handlers.js", () => ({
     STAT_HELP_TEXT,
     WRITE_HELP_TEXT,
     MODIFY_HELP_TEXT,
     BUILD_HELP_TEXT,
+    UP_HELP_TEXT,
     handleCommandHelp,
     parseCommandArguments: parseArgumentsMock,
     parseAndValidateCommonOptions,
@@ -117,10 +119,12 @@ async function loadCli() {
     filePath.endsWith("docker-compose.yml") ||
     filePath.endsWith("docker-compose.orcka.override.yml"),
   );
+  const mkdirSync = vi.fn();
 
   vi.doMock("node:fs", () => ({
     writeFileSync,
     existsSync,
+    mkdirSync,
   }));
 
   const gatherRegistryInfo = vi
@@ -142,6 +146,36 @@ async function loadCli() {
     runComposeUp,
   }));
 
+  const createStatResult = (overrides: Record<string, unknown> = {}) => ({
+    success: true,
+    outputFile: "/project/.orcka/docker-sha.hcl",
+    projectContext: "/project",
+    project: {
+      name: "demo",
+      context: ".",
+      bake: ["docker-bake.hcl"],
+      compose: ["docker-compose.yml"],
+      write: "docker-sha.hcl",
+      buildtime: {},
+      runtime: {},
+    },
+    servicesCalculated: 1,
+    generatedServices: [
+      {
+        name: "web",
+        varName: "WEB_TAG_VER",
+        imageTag: "tag",
+        imageReference: "web:tag",
+      },
+    ],
+    resolvedTags: { web: "web:tag" },
+    composeFiles: ["docker-compose.yml"],
+    bakeTargets: {
+      web: { dockerfile: "web/Dockerfile", tags: ["web:tag"] },
+    },
+    ...overrides,
+  });
+
   const module = await import("@/orcka.ts");
 
   return {
@@ -153,6 +187,7 @@ async function loadCli() {
       parseAndValidateCommonOptions,
       handleCommandHelp,
       calculateDockerSha,
+      createStatResult,
       ConfigDiscovery,
       configDiscoveryInstance,
       modifyDockerCompose,
@@ -162,6 +197,7 @@ async function loadCli() {
       generateComposeOverridesYaml,
       writeFileSync,
       existsSync,
+      mkdirSync,
       gatherRegistryInfo,
       checkImageAvailability,
       runComposeUp,
@@ -210,13 +246,12 @@ describe("orcka CLI main", () => {
       ascii: false,
     });
 
-    mocks.calculateDockerSha.mockResolvedValue({
-      success: true,
-      outputFile: "docker-sha.hcl",
-      projectContext: "/project",
-      servicesCalculated: 2,
-      generatedServices: [],
-    });
+    mocks.calculateDockerSha.mockResolvedValue(
+      mocks.createStatResult({
+        servicesCalculated: 2,
+        generatedServices: [],
+      }),
+    );
 
     await expect(main()).resolves.toBeUndefined();
 
@@ -247,14 +282,14 @@ describe("orcka CLI main", () => {
       ascii: false,
     });
 
-    mocks.calculateDockerSha.mockResolvedValue({
-      success: false,
-      errors: ["calculation failed"],
-      servicesCalculated: 0,
-      generatedServices: [],
-      outputFile: "docker-sha.hcl",
-      projectContext: "/project",
-    });
+    mocks.calculateDockerSha.mockResolvedValue(
+      mocks.createStatResult({
+        success: false,
+        errors: ["calculation failed"],
+        servicesCalculated: 0,
+        generatedServices: [],
+      }),
+    );
 
     await expect(main()).rejects.toBeInstanceOf(ExitError);
     expect(exitSpy).toHaveBeenCalledWith(1);
@@ -349,26 +384,25 @@ describe("orcka CLI main", () => {
       "pull-policy": undefined,
     });
 
-    mocks.calculateDockerSha.mockResolvedValue({
-      success: true,
-      outputFile: "docker-sha.hcl",
-      projectContext: "/project",
-      servicesCalculated: 2,
-      generatedServices: [
-        {
-          name: "api",
-          varName: "API_TAG_VER",
-          imageTag: "tag",
-          imageReference: "api:tag",
-        },
-        {
-          name: "worker",
-          varName: "WORKER_TAG_VER",
-          imageTag: "tag",
-          imageReference: "worker:tag",
-        },
-      ],
-    });
+    mocks.calculateDockerSha.mockResolvedValue(
+      mocks.createStatResult({
+        servicesCalculated: 2,
+        generatedServices: [
+          {
+            name: "api",
+            varName: "API_TAG_VER",
+            imageTag: "tag",
+            imageReference: "api:tag",
+          },
+          {
+            name: "worker",
+            varName: "WORKER_TAG_VER",
+            imageTag: "tag",
+            imageReference: "worker:tag",
+          },
+        ],
+      }),
+    );
 
     await expect(main()).resolves.toBeUndefined();
 
@@ -405,20 +439,19 @@ describe("orcka CLI main", () => {
       ancestry: false,
     });
 
-    mocks.calculateDockerSha.mockResolvedValue({
-      success: true,
-      outputFile: "docker-sha.hcl",
-      projectContext: "/project",
-      servicesCalculated: 1,
-      generatedServices: [
-        {
-          name: "web",
-          varName: "WEB_TAG_VER",
-          imageTag: "tagver",
-          imageReference: "web:tagver",
-        },
-      ],
-    });
+    mocks.calculateDockerSha.mockResolvedValue(
+      mocks.createStatResult({
+        servicesCalculated: 1,
+        generatedServices: [
+          {
+            name: "web",
+            varName: "WEB_TAG_VER",
+            imageTag: "tagver",
+            imageReference: "web:tagver",
+          },
+        ],
+      }),
+    );
 
     mocks.executeBake.mockResolvedValue({ success: true });
 
@@ -447,16 +480,18 @@ describe("orcka CLI main", () => {
       "never",
     );
     expect(mocks.writeFileSync).toHaveBeenCalledWith(
-      expect.stringContaining("docker-compose.orcka.override.yml"),
+      expect.stringContaining(".orcka/docker-compose.orcka.override.yml"),
       expect.any(String),
       "utf-8",
     );
     expect(mocks.runComposeUp).toHaveBeenCalledWith({
       composeFiles: [
         expect.stringContaining("docker-compose.yml"),
-        expect.stringContaining("docker-compose.orcka.override.yml"),
+        expect.stringContaining(".orcka/docker-compose.orcka.override.yml"),
       ],
       quiet: false,
+      services: undefined,
+      detached: false,
     });
   });
 

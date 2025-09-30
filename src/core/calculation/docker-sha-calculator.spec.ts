@@ -89,7 +89,7 @@ target "api" {
       }
       expect(result.success).toBe(true);
       expect(result.servicesCalculated).toBe(2); // Both web and api have calculate_on criteria
-      const outputPath = join(testDir, "docker-sha.hcl");
+      const outputPath = join(testDir, ".orcka", "docker-sha.hcl");
       expect(result.outputFile).toBe(outputPath);
       expect(existsSync(outputPath)).toBe(true);
 
@@ -184,7 +184,7 @@ target "api" {
 
       expect(result.success).toBe(true);
       expect(result.servicesCalculated).toBe(2);
-      expect(existsSync(join(testDir, "docker-sha.hcl"))).toBe(false);
+      expect(existsSync(join(testDir, ".orcka", "docker-sha.hcl"))).toBe(false);
       expect(consoleSpy).toHaveBeenCalledWith("✅ Would write files:");
       const previewPrinted = consoleSpy.mock.calls.some(
         (args) => typeof args[0] === "string" && args[0].includes("TAG_VER"),

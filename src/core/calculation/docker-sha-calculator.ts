@@ -1,5 +1,5 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, relative } from "node:path";
 import { parse as yamlParse } from "yaml";
 import {
   buildDependencyMap,
@@ -11,6 +11,7 @@ import type {
   DockerBakeTarget,
   DockerShaCalculateOnConfig,
   DockerShaConfig,
+  DockerShaProjectConfig,
 } from "../../types.js";
 import { HclParser } from "../../utils/file/hcl-parser.js";
 import { Logger } from "../../utils/logging/logger.js";
@@ -18,6 +19,7 @@ import {
   buildDependencyTree,
   buildImageAncestryTree,
   CyclicDependencyError,
+  collectDependencyClosure,
   getServicesInDependencyOrder,
 } from "../dependencies/dependency-calculator.js";
 import { validateDockerShaFile } from "../validation/docker-sha-validator.js";
@@ -41,6 +43,7 @@ interface CalculateDockerShaOptions {
   verbose?: boolean;
   quiet?: boolean;
   writeOutput?: boolean;
+  serviceFilter?: Set<string> | string[];
 }
 
 interface GeneratedServiceResult {
@@ -54,8 +57,12 @@ interface CalculateDockerShaResult {
   success: boolean;
   outputFile: string;
   projectContext: string;
+  project: DockerShaProjectConfig;
   servicesCalculated: number;
   generatedServices: GeneratedServiceResult[];
+  resolvedTags: Record<string, string>;
+  composeFiles: string[];
+  bakeTargets: Record<string, DockerBakeTarget>;
   errors?: string[];
 }
 
@@ -71,6 +78,19 @@ export async function calculateDockerSha(
   let outputFile = "";
   let contextDir = projectDir;
   const shouldWriteOutput = options.writeOutput ?? true;
+  const serviceFilterSet = (() => {
+    const input = options.serviceFilter;
+    if (!input) {
+      return undefined;
+    }
+    if (input instanceof Set) {
+      return new Set(input);
+    }
+    if (Array.isArray(input)) {
+      return new Set(input);
+    }
+    return undefined;
+  })();
 
   logger.verbose(`Starting docker-sha calculation for: ${options.inputFile}`);
 
@@ -82,8 +102,36 @@ export async function calculateDockerSha(
 
     // Calculate context directory - resolve relative to docker-sha.yml location
     contextDir = join(projectDir, config.project?.context || ".");
-    outputFile = join(contextDir, config.project?.write || "docker-sha.hcl");
+    const composeFiles = Array.isArray(config.project?.compose)
+      ? config.project!.compose
+      : [];
+
+    const outputDir = join(contextDir, ".orcka");
+    if (!existsSync(outputDir)) {
+      mkdirSync(outputDir, { recursive: true });
+    }
+
+    const deriveTagsFileName = (): string => {
+      const writeConfig = config.project?.write;
+      if (typeof writeConfig === "string" && writeConfig.trim().length > 0) {
+        return basename(writeConfig);
+      }
+
+      if (
+        writeConfig &&
+        typeof writeConfig === "object" &&
+        typeof writeConfig.tags === "string" &&
+        writeConfig.tags.trim().length > 0
+      ) {
+        return basename(writeConfig.tags);
+      }
+
+      return `${config.project?.name ?? "orcka"}.tags.hcl`;
+    };
+
+    outputFile = join(outputDir, deriveTagsFileName());
     logger.verbose(`Context directory: ${contextDir}`);
+    logger.verbose(`Output directory: ${outputDir}`);
     logger.verbose(`Output file: ${outputFile}`);
 
     // Display files being read (unless quiet mode) - show even if files are missing
@@ -91,10 +139,9 @@ export async function calculateDockerSha(
       const filesData = collectCalculationFiles(
         options.inputFile,
         config.project.bake,
-        [],
+        composeFiles,
       );
 
-      const { existsSync } = await import("node:fs");
       const missingEntries: Partial<Record<"orcka" | "bake" | "compose", Set<string>>> = {};
       const ensureMissingSet = (key: "orcka" | "bake" | "compose") => {
         if (!missingEntries[key]) {
@@ -154,8 +201,12 @@ export async function calculateDockerSha(
         success: false,
         outputFile,
         projectContext: contextDir,
+        project: config.project,
         servicesCalculated: 0,
         generatedServices: [],
+        resolvedTags: {},
+        composeFiles,
+        bakeTargets: allBakeTargets,
         errors: validationResult.errors.map((e) => e.message),
       };
     }
@@ -232,18 +283,34 @@ export async function calculateDockerSha(
     // Build comprehensive targets table data (unless quiet mode) - show even if validation fails
     const targetsDisplayData: TargetDisplayData[] = [];
     if (!options.quiet) {
+      const displayTargets = new Set<string>();
       const configTargets = Object.keys(config.targets || {});
-      
-      // Create display data for all configured targets
       for (const targetName of configTargets) {
+        displayTargets.add(targetName);
+      }
+
+      if (serviceFilterSet && serviceFilterSet.size > 0) {
+        for (const targetName of serviceFilterSet) {
+          displayTargets.add(targetName);
+        }
+      } else {
+        for (const targetName of Object.keys(allBakeTargets)) {
+          displayTargets.add(targetName);
+        }
+      }
+
+      const sortedDisplayTargets = Array.from(displayTargets).sort();
+
+      // Create display data for all relevant targets
+      for (const targetName of sortedDisplayTargets) {
         const isInBake = targetName in allBakeTargets;
-        const targetConfig = config.targets[targetName];
-        
+        const targetConfig = config.targets?.[targetName];
+
         targetsDisplayData.push({
           name: targetName,
           calculationCriteria: formatCalculationCriteria(targetConfig?.calculate_on),
-          tagVer: "", // Will be filled later if calculation succeeds
-          status: isInBake ? "success" : "not_found"
+          tagVer: "", // Filled later if calculation succeeds
+          status: isInBake ? "success" : "not_found",
         });
       }
     }
@@ -268,8 +335,12 @@ export async function calculateDockerSha(
         success: false,
         outputFile,
         projectContext: contextDir,
+        project: config.project,
         servicesCalculated: 0,
         generatedServices: [],
+        resolvedTags: {},
+        composeFiles,
+        bakeTargets: allBakeTargets,
         errors: validationErrors,
       };
     }
@@ -277,14 +348,39 @@ export async function calculateDockerSha(
     // 5. Build dependency tree and detect cycles
     logger.verbose("Building dependency tree...");
     const dependencyTree = buildDependencyTree(allBakeTargets);
-    const servicesInOrder = getServicesInDependencyOrder(dependencyTree);
+    let servicesInOrder = getServicesInDependencyOrder(dependencyTree);
     logger.verbose(
       `Services in dependency order: ${servicesInOrder.join(", ")}`,
     );
 
+    let effectiveServiceFilter: Set<string> | undefined;
+    if (serviceFilterSet && serviceFilterSet.size > 0) {
+      effectiveServiceFilter = collectDependencyClosure(
+        dependencyTree,
+        serviceFilterSet,
+      );
+
+      const imageAncestryTree = buildImageAncestryTree(allBakeTargets);
+      const buildDependencies = collectDependencyClosure(
+        imageAncestryTree,
+        serviceFilterSet,
+      );
+      for (const service of buildDependencies) {
+        effectiveServiceFilter.add(service);
+      }
+
+      servicesInOrder = servicesInOrder.filter((service) =>
+        effectiveServiceFilter!.has(service),
+      );
+
+      logger.verbose(
+        `Filtered services for calculation: ${servicesInOrder.join(", ")}`,
+      );
+    }
+
     // 6. Generate the HCL output content
     logger.verbose("Generating calculated HCL content...");
-    const { hclOutput, generatedServices } = await generateHcl(
+    const { hclOutput, generatedServices, resolvedTags } = await generateHcl(
       config,
       allBakeTargets,
       servicesInOrder,
@@ -328,7 +424,7 @@ export async function calculateDockerSha(
 
     // Display success message in standard header format with variables table
     if (!options.quiet) {
-      const outputLabel = config.project?.write ?? relative(projectDir, outputFile);
+      const outputLabel = relative(projectDir, outputFile);
       const headerLabel = shouldWriteOutput ? "Wrote files" : "Would write files";
 
       console.log("");
@@ -372,12 +468,18 @@ export async function calculateDockerSha(
 
     // Service summary is now displayed in the variables table above
 
+    const resolvedTagRecord = Object.fromEntries(resolvedTags.entries());
+
     return {
       success: true,
       outputFile,
       projectContext: contextDir,
+      project: config.project,
       servicesCalculated: generatedServices.length,
       generatedServices,
+      resolvedTags: resolvedTagRecord,
+      composeFiles,
+      bakeTargets: allBakeTargets,
     };
   } catch (error) {
     if (error instanceof CyclicDependencyError) {
@@ -389,8 +491,12 @@ export async function calculateDockerSha(
         success: false,
         outputFile,
         projectContext: contextDir,
+        project: config.project,
         servicesCalculated: 0,
         generatedServices: [],
+        resolvedTags: {},
+        composeFiles,
+        bakeTargets: allBakeTargets,
         errors: [errorMsg],
       };
     }
@@ -401,8 +507,12 @@ export async function calculateDockerSha(
       success: false,
       outputFile,
       projectContext: contextDir,
+      project: config.project,
       servicesCalculated: 0,
       generatedServices: [],
+      resolvedTags: {},
+      composeFiles,
+      bakeTargets: allBakeTargets,
       errors: [errorMsg],
     };
   }

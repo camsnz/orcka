@@ -44,4 +44,24 @@ describe("docker-compose-runner", () => {
       },
     );
   });
+
+  it("supports detached mode and targeted services", async () => {
+    execSync.mockClear();
+    const module = await import("./docker-compose-runner.js");
+
+    module.runComposeUp({
+      composeFiles: ["compose.yml"],
+      quiet: false,
+      services: ["audit-engine"],
+      detached: true,
+    });
+
+    expect(execSync).toHaveBeenCalledWith(
+      "docker compose --file compose.yml up -d audit-engine",
+      {
+        stdio: "inherit",
+        env: process.env,
+      },
+    );
+  });
 });

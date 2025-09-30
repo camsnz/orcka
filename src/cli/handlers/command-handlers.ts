@@ -97,6 +97,7 @@ Options:
   --extra-bake <path>                  Additional bake files to include in the build.
   --extra-compose <path>               Additional compose files to include in the build.
   --skip-validation                    Skip Docker environment validation.
+  --pull-policy <value>                pull_policy value to use in generated compose overrides (default: never).
   --verbose, -v                        Output detailed information about the build process.
   --quiet, -q                          Suppress all output except errors.
   --help                              Show this help message.
@@ -106,6 +107,28 @@ Examples:
   orcka build --file orcka.yaml
   orcka build --target web-app
   orcka build --extra-bake additional.hcl
+  orcka build --pull-policy always
+`;
+
+/**
+ * Standard help text for up command
+ */
+export const UP_HELP_TEXT = `
+Usage: orcka up [options]
+
+Calculate deterministic tags and start the configured docker-compose runtime.
+
+Options:
+  --file <path>                        Path to orcka configuration file (optional, auto-detected if not provided).
+  --pull-policy <value>                pull_policy value to use in the generated compose override (default: never).
+  --verbose, -v                        Output detailed information about runtime execution.
+  --quiet, -q                          Suppress informational output from the runtime stage.
+  --help                               Show this help message.
+
+Examples:
+  orcka up
+  orcka up audit-engine
+  orcka up --pull-policy always
 `;
 
 /**

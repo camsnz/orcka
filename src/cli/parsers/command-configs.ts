@@ -100,6 +100,12 @@ export const BuildCommandConfig: CommandConfig = {
       hasValue: false,
       required: false,
     },
+    "pull-policy": {
+      names: ["--pull-policy"],
+      description: "Override pull_policy when generating compose overrides",
+      hasValue: true,
+      required: false,
+    },
     verbose: {
       names: ["--verbose", "-v"],
       description: "Output detailed information about the build process",
@@ -118,7 +124,39 @@ export const BuildCommandConfig: CommandConfig = {
     "orcka build --file orcka.yaml",
     "orcka build --target web-app",
     "orcka build --extra-bake additional.hcl",
+    "orcka build --pull-policy always",
     "orcka build --verbose",
+  ],
+};
+
+export const UpCommandConfig: CommandConfig = {
+  name: "up",
+  args: {
+    file: CommonArgs.file,
+    help: CommonArgs.help,
+    "pull-policy": {
+      names: ["--pull-policy"],
+      description: "Override pull_policy when generating compose overrides",
+      hasValue: true,
+      required: false,
+    },
+    verbose: {
+      names: ["--verbose", "-v"],
+      description: "Output detailed information about runtime execution",
+      hasValue: false,
+      required: false,
+    },
+    quiet: {
+      names: ["--quiet", "-q"],
+      description: "Suppress informational output from the runtime stage",
+      hasValue: false,
+      required: false,
+    },
+  },
+  examples: [
+    "orcka up",
+    "orcka up audit-engine",
+    "orcka up --pull-policy always",
   ],
 };
 

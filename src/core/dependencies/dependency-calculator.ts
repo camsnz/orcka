@@ -369,3 +369,35 @@ export function buildDependencyTree(
   return buildRuntimeDependencyTree(targets);
 }
 
+export function collectDependencyClosure(
+  tree: DependencyTree,
+  seeds: Iterable<string>,
+): Set<string> {
+  const result = new Set<string>();
+  const stack: string[] = [];
+
+  for (const seed of seeds) {
+    stack.push(seed);
+  }
+
+  while (stack.length > 0) {
+    const current = stack.pop();
+    if (!current || result.has(current)) {
+      continue;
+    }
+
+    result.add(current);
+    const node = tree.nodes.get(current);
+    if (!node) {
+      continue;
+    }
+
+    for (const dependency of node.dependencies) {
+      if (!result.has(dependency)) {
+        stack.push(dependency);
+      }
+    }
+  }
+
+  return result;
+}

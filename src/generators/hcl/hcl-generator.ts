@@ -20,6 +20,7 @@ export {
 interface HclGenerationResult {
   hclOutput: string;
   generatedServices: GeneratedService[];
+  resolvedTags: Map<string, string>;
 }
 
 /**
@@ -62,7 +63,7 @@ export async function generateCalculatedHcl(
   ) => Promise<string>,
   hclConfig: HclGenerationConfig = DEFAULT_HCL_CONFIG,
 ): Promise<HclGenerationResult> {
-  const { services: generatedServices } = await generateServiceTags({
+  const { services: generatedServices, resolvedTags } = await generateServiceTags({
     config,
     bakeTargets,
     servicesInOrder,
@@ -73,7 +74,7 @@ export async function generateCalculatedHcl(
 
   const hclOutput = formatHclOutput(generatedServices, hclConfig);
 
-  return { hclOutput, generatedServices };
+  return { hclOutput, generatedServices, resolvedTags };
 }
 
 /**

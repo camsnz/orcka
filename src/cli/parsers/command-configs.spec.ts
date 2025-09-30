@@ -4,6 +4,7 @@ import {
   WriteCommandConfig,
   ModifyCommandConfig,
   BuildCommandConfig,
+  UpCommandConfig,
   WorkflowCommandConfig,
 } from "./command-configs.js";
 
@@ -123,6 +124,7 @@ describe("command-configs", () => {
         "extra-bake",
         "extra-compose",
         "skip-validation",
+        "pull-policy",
         "verbose",
         "quiet",
       ];
@@ -139,12 +141,31 @@ describe("command-configs", () => {
       expect(skipValidationArg.description).toContain("Skip Docker environment");
     });
 
+    it("should configure pull-policy argument correctly", () => {
+      const pullPolicyArg = BuildCommandConfig.args["pull-policy"];
+      expect(pullPolicyArg.names).toEqual(["--pull-policy"]);
+      expect(pullPolicyArg.hasValue).toBe(true);
+      expect(pullPolicyArg.required).toBe(false);
+    });
+
     it("should include representative examples", () => {
       expect(BuildCommandConfig.examples).toBeInstanceOf(Array);
       expect(BuildCommandConfig.examples).toContain("orcka build");
       expect(
         BuildCommandConfig.examples!.some((example) => example.includes("--target")),
       ).toBe(true);
+      expect(
+        BuildCommandConfig.examples!.some((example) => example.includes("--pull-policy")),
+      ).toBe(true);
+    });
+  });
+
+  describe("UpCommandConfig", () => {
+    it("should include runtime arguments", () => {
+      const expectedArgs = ["file", "help", "pull-policy", "verbose", "quiet"];
+      for (const arg of expectedArgs) {
+        expect(UpCommandConfig.args).toHaveProperty(arg);
+      }
     });
   });
 
@@ -203,6 +224,7 @@ describe("command-configs", () => {
       WriteCommandConfig,
       ModifyCommandConfig,
       BuildCommandConfig,
+      UpCommandConfig,
       WorkflowCommandConfig,
     ];
 
