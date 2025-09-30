@@ -74,8 +74,9 @@ export class DockerEnvValidator {
       const dockerRunning = await this.isDockerRunning();
 
       // Check Docker Buildx
-      const buildxVersion = await this.getBuildxVersion();
-      const buildxAvailable = buildxVersion !== null;
+      const buildxDetection = await this.detectBuildx();
+      const buildxVersion = buildxDetection.version;
+      const buildxAvailable = buildxDetection.available;
 
       // Check containerd
       const containerdVersion = await this.getContainerdVersion();
@@ -104,6 +105,7 @@ export class DockerEnvValidator {
 
       if (
         buildxVersion &&
+        buildxVersion.version !== "unknown" &&
         !this.isVersionSufficient(
           buildxVersion.version,
           MINIMUM_VERSIONS.buildx,
@@ -214,27 +216,96 @@ export class DockerEnvValidator {
   /**
    * Get Docker Buildx version information
    */
-  private async getBuildxVersion(): Promise<DockerBuildxVersion | null> {
-    try {
-      const output = execSync("docker buildx version", {
-        encoding: "utf-8",
-        timeout: 5000,
-        stdio: "pipe",
-      });
+  private async detectBuildx(): Promise<{
+    version: DockerBuildxVersion | null;
+    available: boolean;
+  }> {
+    const commands = [
+      'docker buildx version --format "{{json .}}"',
+      "docker buildx version",
+    ];
 
-      // Parse output like: "github.com/docker/buildx v0.11.2 9872040b"
-      const match = output.match(/v(\d+\.\d+\.\d+(?:-\w+)?)\s+([a-f0-9]+)?/);
-      if (match) {
-        return {
-          version: match[1],
-          gitCommit: match[2],
-        };
+    let fallbackOutput: string | null = null;
+
+    for (const command of commands) {
+      try {
+        const output = execSync(command, {
+          encoding: "utf-8",
+          timeout: 5000,
+          stdio: "pipe",
+        });
+
+        const parsed = this.parseBuildxVersionOutput(output);
+        if (parsed) {
+          return { version: parsed, available: true };
+        }
+        fallbackOutput = output;
+      } catch {
+        console.log("buildx command failed", command);
+        // Ignore errors and try the next strategy
+        continue;
       }
+    }
 
-      return null;
-    } catch {
+    if (fallbackOutput && fallbackOutput.trim().length > 0) {
+      return { version: { version: "unknown" }, available: true };
+    }
+
+    return { version: null, available: false };
+  }
+
+  private parseBuildxVersionOutput(output: string): DockerBuildxVersion | null {
+    const trimmed = output.trim();
+    if (!trimmed) {
       return null;
     }
+
+    if (trimmed.startsWith("{")) {
+      try {
+        const data = JSON.parse(trimmed) as {
+          Version?: string;
+          version?: string;
+          BuildxVersion?: string;
+          buildxVersion?: string;
+          GitCommit?: string;
+          gitCommit?: string;
+          Revision?: string;
+          revision?: string;
+          BuildxCommit?: string;
+          buildxCommit?: string;
+        };
+        const version =
+          data.Version ??
+          data.version ??
+          data.BuildxVersion ??
+          data.buildxVersion;
+        if (typeof version === "string" && version.length > 0) {
+          return {
+            version: version.replace(/^v/, ""),
+            gitCommit:
+              data.GitCommit ??
+              data.gitCommit ??
+              data.BuildxCommit ??
+              data.buildxCommit ??
+              data.Revision ??
+              data.revision,
+          };
+        }
+      } catch {
+        // Fallback to plain-text parsing below
+      }
+    }
+
+    const versionMatch = trimmed.match(/v?(\d+\.\d+\.\d+(?:-[\w.+]+)?)/);
+    if (versionMatch) {
+      const commitMatch = trimmed.match(/\b([a-f0-9]{7,})\b/);
+      return {
+        version: versionMatch[1],
+        gitCommit: commitMatch?.[1],
+      };
+    }
+
+    return null;
   }
 
   /**

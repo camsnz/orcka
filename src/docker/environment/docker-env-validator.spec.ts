@@ -58,6 +58,7 @@ describe("docker-env-validator", () => {
         });
 
         const result = await validator.validateEnvironment();
+        console.log('JSON buildx result', result);
 
         expect(result.valid).toBe(false);
         expect(result.errors.length).toBeGreaterThan(0);
@@ -75,6 +76,7 @@ describe("docker-env-validator", () => {
         });
 
         const result = await validator.validateEnvironment();
+        console.log('Plain buildx result', result);
 
         expect(result.valid).toBe(false);
         expect(result.errors.length).toBeGreaterThan(0);
@@ -96,6 +98,77 @@ describe("docker-env-validator", () => {
     });
 
     describe("integration scenarios", () => {
+      it("should detect buildx using JSON formatted output", async () => {
+        mockExecSync.mockImplementation((command) => {
+          const cmd = command.toString();
+          if (cmd.includes("docker version --format")) {
+            return Buffer.from('{"Client":{"Version":"28.0.0","ApiVersion":"1.51"}}');
+          }
+          if (cmd.includes("docker info")) {
+            return Buffer.from("Docker info success");
+          }
+          if (cmd.includes("docker buildx version --format")) {
+            return Buffer.from('{"Version":"0.17.2","GitCommit":"abcdef123456"}');
+          }
+          if (cmd.includes("containerd --version")) {
+            return Buffer.from(
+              "containerd github.com/containerd/containerd v1.6.24 61f9fd88f79f081d64d6fa3bb1a0dc71ec870523",
+            );
+          }
+          throw new Error(`Unexpected command: ${cmd}`);
+        });
+
+        const result = await validator.validateEnvironment();
+
+        const commands = mockExecSync.mock.calls.map((call) => call[0].toString());
+        expect(commands).toContain('docker buildx version --format "{{json .}}"');
+        expect(result.environment?.buildx).toBeDefined();
+        expect(result.errors).toEqual([]);
+        expect(result.valid).toBe(true);
+        expect(result.environment?.buildx?.version).toBe("0.17.2");
+        expect(result.environment?.buildxAvailable).toBe(true);
+      });
+
+      it("should detect buildx without v prefix when --format flag unsupported", async () => {
+        mockExecSync.mockImplementation((command) => {
+          const cmd = command.toString();
+          if (cmd.includes("docker version --format")) {
+            return Buffer.from('{"Client":{"Version":"28.0.0"}}');
+          }
+          if (cmd.includes("docker info")) {
+            return Buffer.from("Docker info success");
+          }
+          if (cmd.includes("docker buildx version --format")) {
+            const error = new Error("unknown flag: --format");
+            (error as any).code = 1;
+            throw error;
+          }
+          if (
+            cmd.includes("docker buildx version") &&
+            !cmd.includes("--format")
+          ) {
+            return Buffer.from("github.com/docker/buildx buildx 0.18.0 cafebabe\n");
+          }
+          if (cmd.includes("containerd --version")) {
+            return Buffer.from(
+              "containerd github.com/containerd/containerd v1.6.18 deadbeefcafebabe",
+            );
+          }
+          throw new Error(`Unexpected command: ${cmd}`);
+        });
+
+        const result = await validator.validateEnvironment();
+
+        const commands = mockExecSync.mock.calls.map((call) => call[0].toString());
+        expect(commands).toContain('docker buildx version --format "{{json .}}"');
+        expect(commands).toContain('docker buildx version');
+        expect(result.environment?.buildx).toBeDefined();
+        expect(result.errors).toEqual([]);
+        expect(result.valid).toBe(true);
+        expect(result.environment?.buildx?.version).toBe("0.18.0");
+        expect(result.environment?.buildxAvailable).toBe(true);
+      });
+
       it("should handle malformed JSON from docker version", async () => {
         mockExecSync.mockImplementation((command) => {
           if (command.toString().includes("docker version")) {
