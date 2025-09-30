@@ -8,8 +8,21 @@ set -euo pipefail
 # Individual testing check functions
 check_unit_tests() {
     local test_output
-    if test_output=$(pnpm test:ci 2>&1); then
-        print_check_result "success" "All unit tests passing"
+    local cmd="pnpm test:ci"
+    start_section_timer
+    if test_output=$(eval $cmd 2>&1); then
+        local duration=$(get_section_duration)
+        local message="All unit tests passing"
+        print_check_result "success" "$message" "$cmd" "$duration"
+        
+        # Show details in detailed mode
+        if [[ "${DETAILED_MODE:-false}" == "true" ]]; then
+            local test_count=$(echo "$test_output" | grep -E "Tests\s+[0-9]+" | head -1 | grep -oE "[0-9]+ passed" | grep -oE "[0-9]+" || echo "0")
+            local file_count=$(echo "$test_output" | grep -E "Test Files\s+[0-9]+" | head -1 | grep -oE "[0-9]+ passed" | grep -oE "[0-9]+" || echo "0")
+            if [[ $test_count -gt 0 ]]; then
+                printf "     ${CYAN}ℹ️  Details: $test_count tests in $file_count files${NC}\n"
+            fi
+        fi
         return 0
     else
         # Check if it's a "no tests found" scenario
@@ -32,34 +45,51 @@ check_unit_tests() {
 check_contract_tests() {
     if find src/contract -name "*.spec.*" -type f 2>/dev/null | grep -q .; then
         # Run contract tests using dedicated config (no coverage)
-        if pnpm test:contract >/dev/null 2>&1; then
-            print_check_result "success" "All contract tests passing"
+        local test_output
+        local cmd="pnpm test:contract"
+        start_section_timer
+        if test_output=$(eval $cmd 2>&1); then
+            local duration=$(get_section_duration)
+            local message="All contract tests passing"
+            print_check_result "success" "$message" "$cmd" "$duration"
+            
+            # Show details in detailed mode
+            if [[ "${DETAILED_MODE:-false}" == "true" ]]; then
+                local test_count=$(echo "$test_output" | grep -E "Tests\s+[0-9]+" | head -1 | grep -oE "[0-9]+ passed" | grep -oE "[0-9]+" || echo "0")
+                local file_count=$(echo "$test_output" | grep -E "Test Files\s+[0-9]+" | head -1 | grep -oE "[0-9]+ passed" | grep -oE "[0-9]+" || echo "0")
+                if [[ $test_count -gt 0 ]]; then
+                    printf "     ${CYAN}ℹ️  Details: $test_count tests in $file_count files${NC}\n"
+                fi
+            fi
             return 0
         else
-            print_check_result "error" "Contract tests failing" "pnpm test:contract"
+            local duration=$(get_section_duration)
+            print_check_result "error" "Contract tests failing" "$cmd" "$duration"
             return 2  # Error
         fi
     else
-        print_check_result "info" "No contract tests found"
+        print_check_result "info" "No contract tests found" ""
         return 0  # No tests is not an error
     fi
 }
 
 check_code_coverage() {
+    local cmd=""
     if [[ -f "etc/reports/coverage/coverage-summary.json" ]]; then
         local coverage_pct
         if command -v jq >/dev/null 2>&1; then
             coverage_pct=$(jq -r '.total.lines.pct' etc/reports/coverage/coverage-summary.json 2>/dev/null || echo "0")
             if [[ "$coverage_pct" != "null" && "$coverage_pct" != "0" ]]; then
                 local signal=$(get_coverage_signal "$coverage_pct")
+                cmd="pnpm test:coverage"
                 if [[ ${coverage_pct%.*} -ge 80 ]]; then
-                    print_check_result "success" "${coverage_pct}% coverage ($signal)"
+                    print_check_result "success" "${coverage_pct}% coverage ($signal)" "$cmd"
                     return 0
                 elif [[ ${coverage_pct%.*} -ge 60 ]]; then
-                    print_check_result "warning" "${coverage_pct}% coverage ($signal)" "pnpm test:coverage:ci"
+                    print_check_result "warning" "${coverage_pct}% coverage ($signal)" "$cmd"
                     return 1
                 else
-                    print_check_result "warning" "${coverage_pct}% coverage ($signal)" "pnpm test:coverage:ci"
+                    print_check_result "warning" "${coverage_pct}% coverage ($signal)" "$cmd"
                     return 1
                 fi
             else

@@ -29,6 +29,7 @@ OPTIONS:
     --help, -h          Show this help message
     --list              List available health checks
     --summary           Show only summary output (LLM-friendly)
+    --detailed          Show commands run and test counts for each check
     --buffered          Use buffered output mode (wait for all checks to complete)
     --streaming         Use streaming output mode (show results as they complete) [DEFAULT]
 
@@ -77,6 +78,7 @@ list_checks() {
 parse_arguments() {
     local checks_to_run=()
     local summary_mode=false
+    local detailed_mode=false
     local streaming_mode=true  # Default to streaming mode
     
     while [[ $# -gt 0 ]]; do
@@ -91,6 +93,10 @@ parse_arguments() {
                 ;;
             --summary)
                 summary_mode=true
+                shift
+                ;;
+            --detailed)
+                detailed_mode=true
                 shift
                 ;;
             --buffered)
@@ -148,6 +154,7 @@ parse_arguments() {
     # Export for use by main function
     export CHECKS_TO_RUN="${checks_to_run[*]}"
     export SUMMARY_MODE="$summary_mode"
+    export DETAILED_MODE="$detailed_mode"
     export STREAMING_MODE="$streaming_mode"
 }
 
@@ -234,6 +241,7 @@ main() {
     # Convert exported variables back to arrays
     IFS=' ' read -ra checks_to_run <<< "$CHECKS_TO_RUN"
     local summary_mode="$SUMMARY_MODE"
+    local detailed_mode="$DETAILED_MODE"
     local streaming_mode="$STREAMING_MODE"
     
     # Initialize

@@ -7,66 +7,84 @@ set -euo pipefail
 
 # Individual quality check functions
 check_type_compilation() {
+    local cmd="pnpm type-check"
+    start_section_timer
     if pnpm type-check >/dev/null 2>&1; then
-        print_check_result "success" "TypeScript compilation successful"
+        local duration=$(get_section_duration)
+        print_check_result "success" "TypeScript compilation successful" "$cmd" "$duration"
         return 0
     else
-        print_check_result "critical" "TypeScript compilation failed" "pnpm type-check"
+        local duration=$(get_section_duration)
+        print_check_result "critical" "TypeScript compilation failed" "$cmd" "$duration"
         return 3  # Critical
     fi
 }
 
 check_build_process() {
+    local cmd="pnpm build"
+    start_section_timer
     if pnpm build >/dev/null 2>&1; then
-        print_check_result "success" "Build process successful"
+        local duration=$(get_section_duration)
+        print_check_result "success" "Build process successful" "$cmd" "$duration"
         return 0
     else
-        print_check_result "critical" "Build process failed" "pnpm build"
+        local duration=$(get_section_duration)
+        print_check_result "critical" "Build process failed" "$cmd" "$duration"
         return 3  # Critical
     fi
 }
 
 check_linting() {
+    local cmd="pnpm lint:ci"
+    start_section_timer
     if pnpm lint:ci >/dev/null 2>&1; then
-        print_check_result "success" "No linting errors"
+        local duration=$(get_section_duration)
+        print_check_result "success" "No linting errors" "$cmd" "$duration"
         return 0
     else
-        print_check_result "warning" "Linting issues detected" "pnpm lint"
+        local duration=$(get_section_duration)
+        print_check_result "warning" "Linting issues detected" "pnpm lint" "$duration"
         return 1  # Warning
     fi
 }
 
 check_file_complexity() {
+    local cmd="./cmd/analyze-file-complexity.sh"
     if [[ -f "cmd/analyze-file-complexity.sh" ]]; then
         local complexity_output
+        start_section_timer
         if complexity_output=$(./cmd/analyze-file-complexity.sh --summary --no-color 2>/dev/null); then
+            local duration=$(get_section_duration)
             local sanitized_output="$complexity_output"
 
             # Check if any files are outside the GOOD range
             if echo "$sanitized_output" | grep -q "\[SEVERE\]"; then
-                print_check_result "error" "Files exceed LLM-friendly limits" "./cmd/analyze-file-complexity.sh --summary"
+                print_check_result "error" "Files exceed LLM-friendly limits" "$cmd" "$duration"
                 return 2  # Error
             elif echo "$sanitized_output" | grep -q "\[BAD\]"; then
-                print_check_result "warning" "Some files significantly exceed size limits" "./cmd/analyze-file-complexity.sh --summary"
+                print_check_result "warning" "Some files significantly exceed size limits" "$cmd" "$duration"
                 return 1  # Warning
             elif echo "$sanitized_output" | grep -Eq "\[WARN"; then
-                print_check_result "warning" "Some files are approaching size limits" "./cmd/analyze-file-complexity.sh --summary"
+                print_check_result "warning" "Some files are approaching size limits" "$cmd" "$duration"
                 return 1  # Warning
             else
-                print_check_result "success" "All files within optimal size limits"
+                print_check_result "success" "All files within optimal size limits" "$cmd" "$duration"
                 return 0
             fi
         else
-            print_check_result "warning" "File complexity analysis failed" "./cmd/analyze-file-complexity.sh"
+            local duration=$(get_section_duration)
+            print_check_result "warning" "File complexity analysis failed" "$cmd" "$duration"
             return 1  # Warning
         fi
     else
-        print_check_result "warning" "File complexity analyzer not found" "./cmd/analyze-file-complexity.sh"
+        print_check_result "warning" "File complexity analyzer not found" "$cmd"
         return 1  # Warning
     fi
 }
 
 check_code_annotations() {
+    local cmd="./cmd/filter-ignored-annotations.sh"
+    start_section_timer
     local todo_count deprecated_count fixme_count hack_count
     # Use filtered annotation counting to respect ignore directives
     todo_count=$(FILTER_COUNT_ONLY=1 ./cmd/filter-ignored-annotations.sh TODO src/ 2>/dev/null || echo "0")
@@ -74,6 +92,7 @@ check_code_annotations() {
     fixme_count=$(FILTER_COUNT_ONLY=1 ./cmd/filter-ignored-annotations.sh FIXME src/ 2>/dev/null || echo "0")
     hack_count=$(FILTER_COUNT_ONLY=1 ./cmd/filter-ignored-annotations.sh HACK src/ 2>/dev/null || echo "0")
     
+    local duration=$(get_section_duration)
     # Ensure we have valid numbers
     todo_count=${todo_count:-0}
     deprecated_count=${deprecated_count:-0}
@@ -83,22 +102,25 @@ check_code_annotations() {
     local total_annotations=$((todo_count + deprecated_count + fixme_count + hack_count))
     
     if [[ "$total_annotations" -eq 0 ]]; then
-        print_check_result "success" "No code annotations found"
+        print_check_result "success" "No code annotations found" "$cmd" "$duration"
         return 0
     elif [[ "$deprecated_count" -gt 0 || "$fixme_count" -gt 0 || "$hack_count" -gt 0 ]]; then
-        print_check_result "warning" "$total_annotations annotations (TODO: $todo_count, DEPRECATED: $deprecated_count, FIXME: $fixme_count, HACK: $hack_count)" "./cmd/filter-ignored-annotations.sh TODO"
+        print_check_result "warning" "$total_annotations annotations (TODO: $todo_count, DEPRECATED: $deprecated_count, FIXME: $fixme_count, HACK: $hack_count)" "$cmd" "$duration"
         return 1  # Warning
     else
-        print_check_result "info" "$total_annotations TODO annotations found" "./cmd/filter-ignored-annotations.sh TODO"
+        print_check_result "info" "$total_annotations TODO annotations found" "$cmd" "$duration"
         return 0
     fi
 }
 
 check_dead_code() {
+    local cmd="pnpm knip"
     if command -v pnpm >/dev/null 2>&1; then
         local pnpm_knip_cmd="pnpm knip --include exports,types,nsExports,nsTypes"
         local knip_output
+        start_section_timer
         if knip_output=$(${pnpm_knip_cmd} --no-exit-code 2>&1); then
+            local duration=$(get_section_duration)
             # Count different types of issues
             local unused_files unused_exports unused_types
             unused_files=$(echo "$knip_output" | grep -c "Unused files" 2>/dev/null || echo "0")
@@ -125,19 +147,20 @@ check_dead_code() {
             fi
             
             if [[ "$total_issues" -gt 20 ]]; then
-                print_check_result "error" "${total_issues} dead code issues detected" "${pnpm_knip_cmd}"
+                print_check_result "error" "${total_issues} dead code issues detected" "$cmd" "$duration"
                 return 2  # Error
             elif [[ "$total_issues" -gt 5 ]]; then
-                print_check_result "warning" "${total_issues} dead code issues detected" "${pnpm_knip_cmd}"
+                print_check_result "warning" "${total_issues} dead code issues detected" "$cmd" "$duration"
                 return 1  # Warning
             elif [[ "$total_issues" -gt 0 ]]; then
-                print_check_result "info" "${total_issues} minor dead code issues" "${pnpm_knip_cmd}"
+                print_check_result "info" "${total_issues} minor dead code issues" "$cmd" "$duration"
                 return 0
             else
-                print_check_result "success" "No significant dead code detected"
+                print_check_result "success" "No significant dead code detected" "$cmd" "$duration"
                 return 0
             fi
         else
+            local duration=$(get_section_duration)
             return 1  # Warning
         fi
     else

@@ -59,15 +59,55 @@ print_summaries() {
     fi
 }
 
+# Get current time in milliseconds (cross-platform)
+get_time_ms() {
+    if command -v python3 >/dev/null 2>&1; then
+        python3 -c 'import time; print(int(time.time() * 1000))'
+    elif command -v gdate >/dev/null 2>&1; then
+        gdate +%s%3N
+    else
+        # Fallback: use seconds * 1000
+        echo $(($(date +%s) * 1000))
+    fi
+}
+
 # Timing utilities
 start_timer() {
-    HEALTH_START_TIME=$(date +%s)
+    HEALTH_START_TIME=$(get_time_ms)
 }
 
 end_timer() {
-    local end_time=$(date +%s)
+    local end_time=$(get_time_ms)
     local duration=$((end_time - HEALTH_START_TIME))
-    echo -e "\nAssessment completed in ${duration}s"
+    echo -e "\nAssessment completed in $(format_duration $duration)"
+}
+
+# Section timing
+start_section_timer() {
+    SECTION_START_TIME=$(get_time_ms)
+}
+
+get_section_duration() {
+    local end_time=$(get_time_ms)
+    local duration=$((end_time - SECTION_START_TIME))
+    format_duration $duration
+}
+
+# Format duration in ms to human readable (3ms, 4s, 1m30s)
+format_duration() {
+    local duration_ms=$1
+    local duration_s=$((duration_ms / 1000))
+    local ms=$((duration_ms % 1000))
+    
+    if [[ $duration_s -ge 60 ]]; then
+        local minutes=$((duration_s / 60))
+        local seconds=$((duration_s % 60))
+        echo "${minutes}m${seconds}s"
+    elif [[ $duration_s -gt 0 ]]; then
+        echo "${duration_s}s"
+    else
+        echo "${duration_ms}ms"
+    fi
 }
 
 # Health status tracking
@@ -104,9 +144,20 @@ get_exit_code() {
 # Enhanced formatting functions
 print_section_header() {
     local title="$1"
+    local timing="${2:-}"
     echo ""
     echo -e "${BLUE}╭─────────────────────────────────────────────────────────────────╮${NC}"
-    printf "${BLUE}│${NC} 📋 %-60s ${BLUE}│${NC}\n" "$title"
+    if [[ -n "$timing" ]]; then
+        # Calculate padding to right-align timing
+        local title_with_icon="📋 $title"
+        local total_width=63
+        local title_len=${#title_with_icon}
+        local timing_len=${#timing}
+        local padding=$((total_width - title_len - timing_len - 1))
+        printf "${BLUE}│${NC} %s%*s%s ${BLUE}│${NC}\n" "$title_with_icon" "$padding" "" "$timing"
+    else
+        printf "${BLUE}│${NC} 📋 %-60s ${BLUE}│${NC}\n" "$title"
+    fi
     echo -e "${BLUE}╰─────────────────────────────────────────────────────────────────╯${NC}"
 }
 
@@ -114,28 +165,54 @@ print_check_result() {
     local status="$1"
     local message="$2"
     local detail_cmd="${3:-}"
+    local timing="${4:-}"
     
     case "$status" in
         "success")
-            printf "  ${GREEN}✅${NC} %-50s\n" "$message"
+            if [[ -n "$timing" ]]; then
+                printf "  ${GREEN}✅${NC} %-43s %10s\n" "$message" "$timing"
+            else
+                printf "  ${GREEN}✅${NC} %-50s\n" "$message"
+            fi
             ;;
         "warning")
-            printf "  ${YELLOW}⚠️${NC}  %-50s\n" "$message"
+            if [[ -n "$timing" ]]; then
+                printf "  ${YELLOW}⚠️${NC}  %-42s %10s\n" "$message" "$timing"
+            else
+                printf "  ${YELLOW}⚠️${NC}  %-50s\n" "$message"
+            fi
             [[ -n "$detail_cmd" ]] && printf "     ${CYAN}→ Run: ${detail_cmd}${NC}\n"
             ;;
         "error")
-            printf "  ${RED}❌${NC} %-50s\n" "$message"
+            if [[ -n "$timing" ]]; then
+                printf "  ${RED}❌${NC} %-43s %10s\n" "$message" "$timing"
+            else
+                printf "  ${RED}❌${NC} %-50s\n" "$message"
+            fi
             [[ -n "$detail_cmd" ]] && printf "     ${CYAN}→ Run: ${detail_cmd}${NC}\n"
             ;;
         "critical")
-            printf "  ${RED}🔥${NC} %-50s\n" "$message"
+            if [[ -n "$timing" ]]; then
+                printf "  ${RED}🔥${NC} %-43s %10s\n" "$message" "$timing"
+            else
+                printf "  ${RED}🔥${NC} %-50s\n" "$message"
+            fi
             [[ -n "$detail_cmd" ]] && printf "     ${CYAN}→ Run: ${detail_cmd}${NC}\n"
             ;;
         "info")
-            printf "  ${BLUE}ℹ️${NC}  %-50s\n" "$message"
+            if [[ -n "$timing" ]]; then
+                printf "  ${BLUE}ℹ️${NC}  %-42s %10s\n" "$message" "$timing"
+            else
+                printf "  ${BLUE}ℹ️${NC}  %-50s\n" "$message"
+            fi
             [[ -n "$detail_cmd" ]] && printf "     ${CYAN}→ Run: ${detail_cmd}${NC}\n"
             ;;
     esac
+    
+    # Print command if in detailed mode
+    if [[ "${DETAILED_MODE:-false}" == "true" ]] && [[ -n "$detail_cmd" ]]; then
+        printf "     ${CYAN}💻 Command: ${detail_cmd}${NC}\n"
+    fi
 }
 
 print_section_summary() {

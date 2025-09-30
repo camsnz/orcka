@@ -7,28 +7,36 @@ set -euo pipefail
 
 # Individual dependency check functions
 check_dependency_installation() {
+    local cmd="pnpm install --frozen-lockfile"
+    start_section_timer
     if pnpm install --frozen-lockfile >/dev/null 2>&1; then
-        print_check_result "success" "Dependencies installed successfully"
+        local duration=$(get_section_duration)
+        print_check_result "success" "Dependencies installed successfully" "$cmd" "$duration"
         return 0
     else
-        print_check_result "critical" "Dependency installation failed" "pnpm install"
+        local duration=$(get_section_duration)
+        print_check_result "critical" "Dependency installation failed" "pnpm install" "$duration"
         return 3  # Critical
     fi
 }
 
 check_security_audit() {
     local audit_output
+    local cmd="pnpm audit"
+    start_section_timer
     if audit_output=$(pnpm audit --audit-level moderate 2>&1); then
-        print_check_result "success" "No security vulnerabilities detected"
+        local duration=$(get_section_duration)
+        print_check_result "success" "No security vulnerabilities detected" "$cmd" "$duration"
         return 0
     else
+        local duration=$(get_section_duration)
         if echo "$audit_output" | grep -q "found 0 vulnerabilities"; then
-            print_check_result "success" "No security vulnerabilities detected"
+            print_check_result "success" "No security vulnerabilities detected" "$cmd" "$duration"
             return 0
         else
             local vuln_count
             vuln_count=$(echo "$audit_output" | grep -o "[0-9]* vulnerabilities" | head -1 | cut -d' ' -f1 || echo "unknown")
-            print_check_result "critical" "$vuln_count security vulnerabilities found" "pnpm audit --fix"
+            print_check_result "critical" "$vuln_count security vulnerabilities found" "pnpm audit --fix" "$duration"
             return 3  # Critical
         fi
     fi
@@ -36,16 +44,20 @@ check_security_audit() {
 
 check_outdated_packages() {
     local outdated_count
+    local cmd="pnpm outdated"
+    start_section_timer
     if outdated_count=$(pnpm outdated --json 2>/dev/null | jq '. | length' 2>/dev/null); then
+        local duration=$(get_section_duration)
         if [[ "$outdated_count" -gt 0 ]]; then
-            print_check_result "warning" "$outdated_count packages are outdated" "pnpm update"
+            print_check_result "warning" "$outdated_count packages are outdated" "pnpm update" "$duration"
             return 1  # Warning
         else
-            print_check_result "success" "All packages are up-to-date"
+            print_check_result "success" "All packages are up-to-date" "$cmd" "$duration"
             return 0
         fi
     else
-        print_check_result "warning" "Outdated package check failed" "pnpm outdated"
+        local duration=$(get_section_duration)
+        print_check_result "warning" "Outdated package check failed" "$cmd" "$duration"
         return 1  # Warning
     fi
 }
