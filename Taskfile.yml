@@ -76,6 +76,12 @@ tasks:
     cmd: "./cmd/health-check.sh"
     ignore_error: true
 
+  health:quick:
+    desc: "Comprehensive codebase health assessment"
+    dir: "{{.TASKFILE_DIR}}"
+    cmd: "./cmd/health-check.sh --quick"
+    ignore_error: true
+
   health:deps:
     desc: "Dependencies health check only"
     dir: "{{.TASKFILE_DIR}}"

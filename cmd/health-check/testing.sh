@@ -43,6 +43,12 @@ check_unit_tests() {
 }
 
 check_contract_tests() {
+    # Skip in quick mode
+    if [[ "${QUICK_MODE:-false}" == "true" ]]; then
+        print_check_result "info" "Contract tests skipped (quick mode)" ""
+        return 0
+    fi
+    
     if find src/contract -name "*.spec.*" -type f 2>/dev/null | grep -q .; then
         # Run contract tests using dedicated config (no coverage)
         local test_output

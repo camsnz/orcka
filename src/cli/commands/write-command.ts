@@ -1,5 +1,4 @@
 import { writeFileSync } from "node:fs";
-import { resolve, dirname } from "node:path";
 import {
   WRITE_HELP_TEXT,
   handleCommandHelp,
@@ -50,9 +49,7 @@ export async function handleWriteCommand(argv: string[]): Promise<void> {
       statResult.project,
     );
     const outputPath =
-      typeof parsed.output === "string"
-        ? parsed.output
-        : resolve(dirname(resolved.path), defaultOutputPath.includes(".orcka") ? defaultOutputPath.split(".orcka/").pop() ?? defaultOutputPath : defaultOutputPath);
+      typeof parsed.output === "string" ? parsed.output : defaultOutputPath;
 
     writeFileSync(outputPath, overrideYaml, "utf-8");
 
