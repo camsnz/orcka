@@ -7,7 +7,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { calculateDockerSha } from "./docker-sha-calculator.js";
 import { writeYamlFile } from "../../utils/test-helpers.js";
 
@@ -147,6 +147,51 @@ target "api" {
       const hclContent = readFileSync(result.outputFile, "utf-8");
       expect(hclContent).toMatch(/WEB_TAG_VER\s*=\s*"/);
       expect(hclContent).toMatch(/API_TAG_VER\s*=\s*"/); // API should now be included with default timestamp
+    });
+
+    it("should support preview mode without writing output", async () => {
+      const configPath = join(testDir, "docker-sha.yml");
+      const bakePath = join(testDir, "docker-bake.hcl");
+      writeYamlFile(configPath, createValidDockerShaConfig());
+
+      const bakeHclContent = `
+variable "WEB_TAG_VER" {
+  default = ""
+}
+variable "API_TAG_VER" {
+  default = ""
+}
+
+target "web" {
+  dockerfile = "web/Dockerfile"
+}
+target "api" {
+  dockerfile = "api/Dockerfile"
+}
+`;
+      writeFileSync(bakePath, bakeHclContent);
+      writeFileSync(join(testDir, "web/app.js"), "console.log('preview web');");
+      writeFileSync(join(testDir, "api/server.js"), "console.log('preview api');");
+      writeFileSync(join(testDir, "web/Dockerfile"), "FROM scratch");
+      writeFileSync(join(testDir, "api/Dockerfile"), "FROM scratch");
+
+      const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+
+      const result = await calculateDockerSha({
+        inputFile: configPath,
+        writeOutput: false,
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.servicesCalculated).toBe(2);
+      expect(existsSync(join(testDir, "docker-sha.hcl"))).toBe(false);
+      expect(consoleSpy).toHaveBeenCalledWith("✅ Would write files:");
+      const previewPrinted = consoleSpy.mock.calls.some(
+        (args) => typeof args[0] === "string" && args[0].includes("TAG_VER"),
+      );
+      expect(previewPrinted).toBe(true);
+
+      consoleSpy.mockRestore();
     });
 
     it("should generate a DOT file if requested", async () => {

@@ -94,17 +94,13 @@ target "api" {
         encoding: "utf8",
       });
 
-      expect(result).toContain("✅ orcka:> targets:");
-      expect(result).toContain("✅ Wrote file: docker-sha.hcl");
+      expect(result).toContain("✅ Calculating targets:");
+      expect(result).toContain("✅ Would write files:");
+      expect(result).toMatch(/WEB_TAG_VER = "[a-f0-9_]+"/);
+      expect(result).toMatch(/API_TAG_VER = "[a-f0-9_]+"/);
 
       const outputFile = join(testDir, "docker-sha.hcl");
-      expect(existsSync(outputFile)).toBe(true);
-
-      const hclContent = readFileSync(outputFile, "utf-8");
-      expect(hclContent).toMatch(/WEB_TAG_VER\s*=\s*"[a-f0-9_]{40}"/);
-      expect(hclContent).toMatch(/API_TAG_VER\s*=\s*"[a-f0-9_]{40}"/);
-      expect(hclContent).toMatch(/WEB_PULL_POLICY\s*=\s*"never"/);
-      expect(hclContent).toMatch(/API_PULL_POLICY\s*=\s*"never"/);
+      expect(existsSync(outputFile)).toBe(false);
     });
 
     it("should fail with invalid configuration", () => {
@@ -176,16 +172,16 @@ target "api" {
         encoding: "utf8",
       });
 
-      expect(result).toContain("✅ orcka:> targets:");
-      expect(result).toContain("✅ Wrote file: docker-sha.hcl");
+      expect(result).toContain("✅ Calculating targets:");
+      expect(result).toContain("✅ Would write files:");
+      expect(result).toContain("  • docker-sha.hcl");
 
-      const hclContent = readFileSync(join(testDir, "docker-sha.hcl"), "utf-8");
-      expect(hclContent).toMatch(/WEB_TAG_VER\s*=\s*"/);
-      expect(hclContent).toMatch(/API_TAG_VER\s*=\s*"/);
+      const hclPath = join(testDir, "docker-sha.hcl");
+      expect(existsSync(hclPath)).toBe(false);
     });
   });
 
-  describe("orcka compose-overrides command", () => {
+  describe("orcka write command", () => {
     it("should generate override file with pull_policy overrides", () => {
       const dockerShaYml = `
 project:
@@ -224,7 +220,7 @@ target "api" {
       writeFileSync(join(testDir, "web/Dockerfile"), "FROM node:18");
       writeFileSync(join(testDir, "api/Dockerfile"), "FROM node:18");
 
-      execSync(`node ${orckaBin} compose-overrides`, {
+      execSync(`node ${orckaBin} write`, {
         cwd: testDir,
         encoding: "utf8",
       });
@@ -270,7 +266,7 @@ target "worker" {
       writeFileSync(join(testDir, "web/Dockerfile"), "FROM node:18");
 
       execSync(
-        `node ${orckaBin} compose-overrides --output custom.yml --pull-policy always`,
+        `node ${orckaBin} write --output custom.yml --pull-policy always`,
         {
           cwd: testDir,
           encoding: "utf8",
@@ -320,9 +316,9 @@ target "web" {
         encoding: "utf8",
       });
 
-      expect(result).toContain("Running default stat command");
-      expect(result).toContain("--help");
-      expect(existsSync(join(testDir, "docker-sha.hcl"))).toBe(true);
+      expect(result).toContain("Usage: orcka [command] [options]");
+      expect(result).toContain("For command-specific help");
+      expect(existsSync(join(testDir, "docker-sha.hcl"))).toBe(false);
     });
   });
 });

@@ -15,34 +15,50 @@ export interface TargetDisplayData {
 /**
  * Format calculation criteria for display
  */
-export function formatCalculationCriteria(calculateOn: DockerShaCalculateOnConfig | undefined): string {
-  if (!calculateOn) return "always";
-  
-  const criteria: string[] = [];
-  
+export function formatCalculationCriteria(
+  calculateOn: DockerShaCalculateOnConfig | undefined,
+): string {
+  const flags: string[] = [];
+
+  if (!calculateOn) {
+    return "A";
+  }
+
+  const addFlag = (flag: string) => {
+    if (!flags.includes(flag)) {
+      flags.push(flag);
+    }
+  };
+
+  if (calculateOn.files && calculateOn.files.length > 0) {
+    addFlag("F");
+  }
+
+  if (calculateOn.jq) {
+    addFlag("J");
+  }
+
   if (calculateOn.period) {
     if (typeof calculateOn.period === "string") {
-      criteria.push(calculateOn.period);
+      addFlag(calculateOn.period.charAt(0).toUpperCase());
     } else if (calculateOn.period.unit === "none") {
-      criteria.push("never");
-    } else if (calculateOn.period.unit && "number" in calculateOn.period && calculateOn.period.number) {
-      criteria.push(`${calculateOn.period.unit}(${calculateOn.period.number})`);
+      addFlag("N");
+    } else if (calculateOn.period.unit) {
+      addFlag(calculateOn.period.unit.charAt(0).toUpperCase());
+    } else {
+      addFlag("P");
     }
   }
-  
-  if (calculateOn.files && Array.isArray(calculateOn.files)) {
-    criteria.push("files");
-  }
-  
-  if (calculateOn.jq) {
-    criteria.push("jq");
-  }
-  
+
   if (calculateOn.always) {
-    criteria.push("always");
+    addFlag("A");
   }
-  
-  return criteria.length > 0 ? criteria.join(", ") : "always";
+
+  if (calculateOn.date) {
+    addFlag("D");
+  }
+
+  return flags.length > 0 ? flags.join("") : "A";
 }
 
 /**
@@ -62,7 +78,7 @@ export function displayTargetsSection(targets: TargetDisplayData[]): void {
   
   // Fixed column widths for 80-char table: 18 + 3 + 15 + 3 + 40 + 1 = 80
   const nameWidth = 18;
-  const criteriaWidth = 15;
+  const criteriaWidth = 6;
   const tagVerWidth = 40;
   
   // Display table

@@ -296,7 +296,7 @@ targets:
           encoding: "utf8",
         });
 
-        expect(result).toContain("✅ Wrote file");
+        expect(result).toContain("✅ Would write files:");
       }
     });
   });

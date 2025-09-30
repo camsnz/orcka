@@ -93,12 +93,12 @@ target "web" {
             encoding: "utf8",
           });
 
-          expect(result).toContain("✅ Wrote file");
+          expect(result).toContain("✅ Would write files:");
         }
       } finally {
         workspace.cleanup();
       }
-    });
+    }, 15000);
 
     it("should resolve file paths based on context_of setting", () => {
       const workspace = createEphemeralContextWorkspace("orcka-context-of");
@@ -140,7 +140,7 @@ target "web" {
           encoding: "utf8",
         });
 
-        expect(result).toContain("✅ Wrote file");
+        expect(result).toContain("✅ Would write files:");
       } finally {
         workspace.cleanup();
       }

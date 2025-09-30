@@ -8,39 +8,74 @@ export interface FilesSectionData {
   compose: string[];
 }
 
+type FilesSectionKey = keyof FilesSectionData;
+
+interface FilesDisplayOptions {
+  header?: string;
+  emoji?: string;
+  missingEntries?: Partial<Record<FilesSectionKey, Set<string>>>;
+}
+
+const SECTION_ORDER: Array<{ key: FilesSectionKey; label: string }> = [
+  { key: "orcka", label: "orcka" },
+  { key: "bake", label: "bake" },
+  { key: "compose", label: "compose" },
+];
+
+function formatMissingIndicator(
+  key: FilesSectionKey,
+  value: string,
+  missingEntries?: Partial<Record<FilesSectionKey, Set<string>>>,
+): string {
+  if (!missingEntries) {
+    return "";
+  }
+
+  const missingSet = missingEntries[key];
+  if (missingSet && missingSet.has(value)) {
+    return " ❌";
+  }
+
+  return "";
+}
+
 /**
- * Display the files section showing which files orcka is reading
+ * Display the files section using the standard health-check inspired layout
  */
-export function displayFilesSection(files: FilesSectionData): void {
-  console.log("orcka:> reading files:");
-  
-  // Display orcka files
-  if (files.orcka.length === 1) {
-    console.log(` * orcka: ${files.orcka[0]}`);
-  } else if (files.orcka.length > 1) {
-    console.log(" * orcka:");
-    for (const file of files.orcka) {
-      console.log(`    - ${file}`);
+export function displayFilesSection(
+  files: FilesSectionData,
+  options: FilesDisplayOptions = {},
+): void {
+  const header = options.header ?? "Reading files";
+  const emoji = options.emoji ?? "✅";
+
+  console.log("");
+  console.log(`${emoji} ${header}:`);
+
+  for (const { key, label } of SECTION_ORDER) {
+    const entries = files[key];
+    if (entries.length === 0) {
+      continue;
     }
-  }
-  
-  // Display bake files
-  if (files.bake.length === 1) {
-    console.log(` * bake: ${files.bake[0]}`);
-  } else if (files.bake.length > 1) {
-    console.log(" * bake:");
-    for (const file of files.bake) {
-      console.log(`    - ${file}`);
-    }
-  }
-  
-  // Display compose files
-  if (files.compose.length === 1) {
-    console.log(` * compose: ${files.compose[0]}`);
-  } else if (files.compose.length > 1) {
-    console.log(" * compose:");
-    for (const file of files.compose) {
-      console.log(`    - ${file}`);
+
+    if (entries.length === 1) {
+      const entry = entries[0];
+      const missingIndicator = formatMissingIndicator(
+        key,
+        entry,
+        options.missingEntries,
+      );
+      console.log(`  • ${label}: ${entry}${missingIndicator}`);
+    } else {
+      console.log(`  • ${label}:`);
+      for (const entry of entries) {
+        const missingIndicator = formatMissingIndicator(
+          key,
+          entry,
+          options.missingEntries,
+        );
+        console.log(`    - ${entry}${missingIndicator}`);
+      }
     }
   }
 }

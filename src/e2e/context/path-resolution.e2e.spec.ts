@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -60,14 +60,14 @@ target "web" {
         encoding: "utf8",
       });
 
-      expect(result).toContain("✅ orcka:> targets:");
-      expect(result).toContain("✅ Wrote file: output.hcl");
+      expect(result).toContain("✅ Calculating targets:");
+      expect(result).toContain("✅ Would write files:");
+      expect(result).toContain("  • output.hcl");
 
       const outputPath = join(testDir, "project", "build", "output.hcl");
-      expect(existsSync(outputPath)).toBe(true);
+      expect(existsSync(outputPath)).toBe(false);
 
-      const hclContent = readFileSync(outputPath, "utf-8");
-      expect(hclContent).toMatch(/WEB_TAG_VER\s*=\s*"/);
+      expect(result).toMatch(/WEB_TAG_VER = "[a-f0-9_]+"/);
     });
   });
 });

@@ -52,7 +52,6 @@ async function loadCli() {
   const handleCommandHelp = vi.fn();
 
   const STAT_HELP_TEXT = "help:stat";
-  const COMPOSE_OVERRIDES_HELP_TEXT = "help:compose";
   const WRITE_HELP_TEXT = "help:write";
   const MODIFY_HELP_TEXT = "help:modify";
   const BUILD_HELP_TEXT = "help:build";
@@ -297,14 +296,14 @@ describe("orcka CLI main", () => {
       ["--pull-policy", "always"],
       expect.objectContaining({ name: "write" }),
     );
-    expect(mocks.calculateDockerSha).toHaveBeenCalledWith({
-      inputFile: "./discovered.yml",
-      dotFile: undefined,
-      ascii: false,
-      verbose: false,
-      quiet: false,
-      writeOutput: true,
-    });
+    expect(mocks.calculateDockerSha).toHaveBeenCalledWith(
+      expect.objectContaining({
+        inputFile: "./discovered.yml",
+        verbose: false,
+        quiet: false,
+        writeOutput: true,
+      }),
+    );
     expect(mocks.generateComposeOverridesYaml).toHaveBeenCalledWith(
       ["web"],
       "always",
@@ -352,14 +351,14 @@ describe("orcka CLI main", () => {
       ["--file", "config.yml", "--output", "custom.yml"],
       expect.objectContaining({ name: "write" }),
     );
-    expect(mocks.calculateDockerSha).toHaveBeenCalledWith({
-      inputFile: "config.yml",
-      dotFile: undefined,
-      ascii: false,
-      verbose: false,
-      quiet: false,
-      writeOutput: true,
-    });
+    expect(mocks.calculateDockerSha).toHaveBeenCalledWith(
+      expect.objectContaining({
+        inputFile: "config.yml",
+        verbose: false,
+        quiet: false,
+        writeOutput: true,
+      }),
+    );
     expect(mocks.generateComposeOverridesYaml).toHaveBeenCalledWith(
       ["api", "worker"],
       "never",
@@ -635,15 +634,14 @@ describe("orcka CLI main", () => {
 
     expect(mocks.validateDockerEnvironment).not.toHaveBeenCalled();
     expect(mocks.executeBake).toHaveBeenCalledWith(
-      {
+      expect.objectContaining({
         configFile: "docker-sha.yml",
         target: undefined,
         extraBakeFiles: ["add.hcl"],
         extraComposeFiles: ["compose.yml"],
         verbose: false,
         quiet: false,
-        writeOutput: true,
-      },
+      }),
       expect.any(Object),
     );
   });

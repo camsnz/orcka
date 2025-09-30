@@ -40,10 +40,11 @@ describe("files-display", () => {
       compose: ["compose.yml"],
     });
 
-    expect(logSpy).toHaveBeenNthCalledWith(1, "orcka:> reading files:");
-    expect(logSpy).toHaveBeenNthCalledWith(2, " * orcka: docker-sha.yml");
-    expect(logSpy).toHaveBeenNthCalledWith(3, " * bake: docker-bake.hcl");
-    expect(logSpy).toHaveBeenNthCalledWith(4, " * compose: compose.yml");
+    expect(logSpy).toHaveBeenNthCalledWith(1, "");
+    expect(logSpy).toHaveBeenNthCalledWith(2, "✅ Reading files:");
+    expect(logSpy).toHaveBeenNthCalledWith(3, "  • orcka: docker-sha.yml");
+    expect(logSpy).toHaveBeenNthCalledWith(4, "  • bake: docker-bake.hcl");
+    expect(logSpy).toHaveBeenNthCalledWith(5, "  • compose: compose.yml");
   });
 
   it("displays multiple entries as bullet lists", () => {
@@ -53,16 +54,17 @@ describe("files-display", () => {
       compose: ["compose-a.yml", "compose-b.yml"],
     });
 
-    expect(logSpy).toHaveBeenNthCalledWith(1, "orcka:> reading files:");
-    expect(logSpy).toHaveBeenNthCalledWith(2, " * orcka:");
-    expect(logSpy).toHaveBeenNthCalledWith(3, "    - a.yaml");
-    expect(logSpy).toHaveBeenNthCalledWith(4, "    - b.yaml");
-    expect(logSpy).toHaveBeenNthCalledWith(5, " * bake:");
-    expect(logSpy).toHaveBeenNthCalledWith(6, "    - bake-a.hcl");
-    expect(logSpy).toHaveBeenNthCalledWith(7, "    - bake-b.hcl");
-    expect(logSpy).toHaveBeenNthCalledWith(8, " * compose:");
-    expect(logSpy).toHaveBeenNthCalledWith(9, "    - compose-a.yml");
-    expect(logSpy).toHaveBeenNthCalledWith(10, "    - compose-b.yml");
+    expect(logSpy).toHaveBeenNthCalledWith(1, "");
+    expect(logSpy).toHaveBeenNthCalledWith(2, "✅ Reading files:");
+    expect(logSpy).toHaveBeenNthCalledWith(3, "  • orcka:");
+    expect(logSpy).toHaveBeenNthCalledWith(4, "    - a.yaml");
+    expect(logSpy).toHaveBeenNthCalledWith(5, "    - b.yaml");
+    expect(logSpy).toHaveBeenNthCalledWith(6, "  • bake:");
+    expect(logSpy).toHaveBeenNthCalledWith(7, "    - bake-a.hcl");
+    expect(logSpy).toHaveBeenNthCalledWith(8, "    - bake-b.hcl");
+    expect(logSpy).toHaveBeenNthCalledWith(9, "  • compose:");
+    expect(logSpy).toHaveBeenNthCalledWith(10, "    - compose-a.yml");
+    expect(logSpy).toHaveBeenNthCalledWith(11, "    - compose-b.yml");
   });
 
   it("omits categories with no files", () => {
@@ -72,7 +74,25 @@ describe("files-display", () => {
       compose: [],
     });
 
-    expect(logSpy).toHaveBeenCalledTimes(1);
-    expect(logSpy).toHaveBeenCalledWith("orcka:> reading files:");
+    expect(logSpy).toHaveBeenCalledTimes(2);
+    expect(logSpy).toHaveBeenNthCalledWith(1, "");
+    expect(logSpy).toHaveBeenNthCalledWith(2, "✅ Reading files:");
+  });
+
+  it("marks missing files", () => {
+    displayFilesSection(
+      {
+        orcka: ["docker-sha.yml"],
+        bake: ["missing.hcl"],
+        compose: [],
+      },
+      {
+        emoji: "🔴",
+        missingEntries: { bake: new Set(["missing.hcl"]) },
+      },
+    );
+
+    expect(logSpy).toHaveBeenNthCalledWith(2, "🔴 Reading files:");
+    expect(logSpy).toHaveBeenNthCalledWith(4, "  • bake: missing.hcl ❌");
   });
 });

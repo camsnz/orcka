@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { parse as yamlParse } from "yaml";
 import {
   buildDependencyMap,
@@ -25,7 +25,10 @@ import {
   validateTargetsAndVariables,
   type ParsedBakeConfig
 } from "../validation/target-validator.js";
-import { collectCalculationFiles } from "../../utils/formatting/files-display.js";
+import {
+  collectCalculationFiles,
+  displayFilesSection,
+} from "../../utils/formatting/files-display.js";
 import { displayTargetsSection, formatCalculationCriteria, type TargetDisplayData } from "../../utils/formatting/targets-display.js";
 
 /**
@@ -37,6 +40,7 @@ interface CalculateDockerShaOptions {
   ascii?: boolean;
   verbose?: boolean;
   quiet?: boolean;
+  writeOutput?: boolean;
 }
 
 interface CalculateDockerShaResult {
@@ -57,6 +61,7 @@ export async function calculateDockerSha(
   const projectDir = dirname(options.inputFile);
   let config: DockerShaConfig;
   let outputFile = "";
+  const shouldWriteOutput = options.writeOutput ?? true;
 
   logger.verbose(`Starting docker-sha calculation for: ${options.inputFile}`);
 
@@ -73,53 +78,45 @@ export async function calculateDockerSha(
     logger.verbose(`Output file: ${outputFile}`);
 
     // Display files being read (unless quiet mode) - show even if files are missing
-    // Only display if we have a valid project section with bake files
     if (!options.quiet && config.project?.bake && Array.isArray(config.project.bake)) {
       const filesData = collectCalculationFiles(
         options.inputFile,
         config.project.bake,
-        [] // No compose files in calculate command
+        [],
       );
-      
-      // Check for missing bake files and add error indicators
+
       const { existsSync } = await import("node:fs");
-      
-      // Check if any files are missing for header emoji
+      const missingEntries: Partial<Record<"orcka" | "bake" | "compose", Set<string>>> = {};
+      const ensureMissingSet = (key: "orcka" | "bake" | "compose") => {
+        if (!missingEntries[key]) {
+          missingEntries[key] = new Set<string>();
+        }
+        return missingEntries[key]!;
+      };
+
       let hasMissingFiles = false;
-      if (filesData.bake.length > 0) {
-        for (const bakeFile of filesData.bake) {
-          const bakeFilePath = join(contextDir, bakeFile);
-          if (!existsSync(bakeFilePath)) {
-            hasMissingFiles = true;
-            break;
-          }
+
+      for (const bakeFile of filesData.bake) {
+        const bakeFilePath = join(contextDir, bakeFile);
+        if (!existsSync(bakeFilePath)) {
+          hasMissingFiles = true;
+          ensureMissingSet("bake").add(bakeFile);
         }
       }
-      
-      const filesHeaderEmoji = hasMissingFiles ? "🔴" : "✅";
-      console.log("");
-      console.log(`${filesHeaderEmoji} orcka:> reading files:`);
-      console.log(` * orcka: ${filesData.orcka[0]}`);
-      
-      if (filesData.bake.length > 0) {
-        console.log(" * bake:");
-        for (const bakeFile of filesData.bake) {
-          const bakeFilePath = join(contextDir, bakeFile);
-          const exists = existsSync(bakeFilePath);
-          const errorIcon = exists ? "" : " ❌";
-          console.log(`    - ${bakeFile}${errorIcon}`);
+
+      for (const composeFile of filesData.compose) {
+        const composeFilePath = join(contextDir, composeFile);
+        if (!existsSync(composeFilePath)) {
+          hasMissingFiles = true;
+          ensureMissingSet("compose").add(composeFile);
         }
       }
-      
-      if (filesData.compose.length > 0) {
-        console.log(" * compose:");
-        for (const composeFile of filesData.compose) {
-          const composeFilePath = join(contextDir, composeFile);
-          const exists = existsSync(composeFilePath);
-          const errorIcon = exists ? "" : " ❌";
-          console.log(`    - ${composeFile}${errorIcon}`);
-        }
-      }
+
+      displayFilesSection(filesData, {
+        emoji: hasMissingFiles ? "🔴" : "✅",
+        missingEntries:
+          Object.keys(missingEntries).length > 0 ? missingEntries : undefined,
+      });
     }
 
     // 2. Validate the docker-sha.yml file
@@ -131,14 +128,14 @@ export async function calculateDockerSha(
         const configTargets = Object.keys(config.targets || {});
         if (configTargets.length > 0) {
           console.log("");
-          console.log("orcka:> targets:");
+          console.log("🔴 Calculating targets:");
           for (const targetName of configTargets) {
-            console.log(` - ${targetName}`);
+            console.log(`  • ${targetName}`);
           }
         }
-        
+
         console.log("");
-        console.log("ERROR(s):");
+        console.log("❌ Errors:");
         for (const error of validationResult.errors) {
           console.log(`❌ ${error.message}`);
         }
@@ -247,11 +244,11 @@ export async function calculateDockerSha(
         const hasErrors = targetsDisplayData.some(t => t.status === "not_found");
         const headerEmoji = hasErrors ? "🔴" : "✅";
         console.log("");
-        console.log(`${headerEmoji} orcka:> targets:`);
+        console.log(`${headerEmoji} Calculating targets:`);
         displayTargetsSection(targetsDisplayData);
         
         console.log("");
-        console.log("ERROR(s):");
+        console.log("❌ Errors:");
         for (const error of validationErrors) {
           console.log(`❌ ${error}`);
         }
@@ -300,7 +297,7 @@ export async function calculateDockerSha(
       const hasErrors = targetsDisplayData.some(t => t.status === "not_found");
       const headerEmoji = hasErrors ? "🔴" : "✅";
       console.log("");
-      console.log(`${headerEmoji} orcka:> targets:`);
+      console.log(`${headerEmoji} Calculating targets:`);
       displayTargetsSection(targetsDisplayData);
     }
 
@@ -314,21 +311,27 @@ export async function calculateDockerSha(
 
 `;
     const finalOutput = headerContent + hclOutput;
-    writeFileSync(outputFile, finalOutput, "utf-8");
-    
+    if (shouldWriteOutput) {
+      writeFileSync(outputFile, finalOutput, "utf-8");
+    }
+
     // Display success message in standard header format with variables table
     if (!options.quiet) {
-      const filename = outputFile.split('/').pop() || outputFile;
+      const outputLabel = config.project?.write ?? relative(projectDir, outputFile);
+      const headerLabel = shouldWriteOutput ? "Wrote files" : "Would write files";
+
       console.log("");
-      console.log(`✅ Wrote file: ${filename}`);
-      
-      // Display variables table
+      console.log(`✅ ${headerLabel}:`);
+      console.log(`  • ${outputLabel}`);
+
       if (generatedServices.length > 0) {
-        console.log("");
-        const varNameWidth = Math.max(...generatedServices.map(s => s.varName.length));
+        console.log("  • TAG_VER values:");
+        const varNameWidth = Math.max(
+          ...generatedServices.map((service) => service.varName.length),
+        );
         for (const service of generatedServices) {
           const paddedVarName = service.varName.padEnd(varNameWidth);
-          console.log(`${paddedVarName} = "${service.imageTag}"`);
+          console.log(`    - ${paddedVarName} = "${service.imageTag}"`);
         }
       }
     }

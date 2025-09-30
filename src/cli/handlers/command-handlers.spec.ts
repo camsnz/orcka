@@ -173,7 +173,7 @@ describe("command-handlers", () => {
         STAT_HELP_TEXT,
         MODIFY_HELP_TEXT,
         BUILD_HELP_TEXT,
-        COMPOSE_OVERRIDES_HELP_TEXT,
+        WRITE_HELP_TEXT,
         WORKFLOW_HELP_TEXT,
       ];
 
