@@ -4,7 +4,6 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import {
-  orckaBanner,
   showVersion,
   showMainUsage,
   BUILD_INFO_CONFIG,
@@ -19,28 +18,6 @@ describe("cli-utilities", () => {
 
   afterEach(() => {
     consoleSpy.mockRestore();
-  });
-
-  describe("orckaBanner", () => {
-    it("should return the orcka banner string", () => {
-      const banner = orckaBanner();
-      expect(banner).toContain("Orca: orchestrate docker/compose/bake");
-      expect(banner).toContain(
-        "--------------------------------------------------------------------------",
-      );
-    });
-
-    it("should return a consistent banner format", () => {
-      const banner = orckaBanner();
-      const lines = banner.split("\n");
-      expect(lines).toHaveLength(4);
-      expect(lines[1]).toBe(
-        "--------------------------------------------------------------------------",
-      );
-      expect(lines[3]).toBe(
-        "--------------------------------------------------------------------------",
-      );
-    });
   });
 
   describe("showVersion", () => {

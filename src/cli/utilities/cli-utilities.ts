@@ -2,6 +2,8 @@
  * CLI utilities for orcka - banner, version, and usage display functions
  */
 
+import { Clout } from "./clout";
+
 // Build info - will be replaced during build
 const BUILD_INFO = {
   buildDate: "${BUILD_DATE}",
@@ -13,12 +15,15 @@ const BUILD_INFO = {
 /**
  * Generate the orcka banner string
  */
-export function orckaBanner(): string {
-  return `
---------------------------------------------------------------------------
-Orca: orchestrate docker/compose/bake with advanced shasum-tag integration
---------------------------------------------------------------------------`;
-}
+const orckaBanner = () =>
+  Clout.banner(
+    "Orca: orchestrate docker/compose/bake with advanced shasum-tag integration",
+    {
+      dividerChar: "-",
+      align: "center",
+      padding: { top: 0, bottom: 0, left: 1, right: 1 },
+    },
+  );
 
 /**
  * Display version information

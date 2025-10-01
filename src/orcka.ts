@@ -51,12 +51,12 @@ async function main(): Promise<void> {
   const command = args[0];
 
   if (command in GLOBAL_FLAGS) {
-    GLOBAL_FLAGS[command]!();
+    GLOBAL_FLAGS[command]();
     return;
   }
 
   if (command in COMMAND_REGISTRY) {
-    await COMMAND_REGISTRY[command]!(args.slice(1));
+    await COMMAND_REGISTRY[command](args.slice(1));
     return;
   }
 

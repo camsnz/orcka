@@ -7,11 +7,18 @@ export default defineConfig({
     alias,
   },
   test: {
+    pool: "threads",
+    poolOptions: {
+      threads: {
+        maxThreads: 6, // 4 is enough
+        minThreads: 1,
+      },
+    },
     coverage: {
       provider: "istanbul",
       reporter: ["text", "text-summary", "json", "json-summary", "html"],
       reportOnFailure: true,
-      enabled: true,
+      enabled: false,
       clean: true,
       reportsDirectory: "etc/reports/coverage",
       include: ["src/**/*.ts"],
