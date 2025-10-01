@@ -183,9 +183,9 @@ export function reportImageAvailability(
 
   // Prepare table data
   const headers = ["Image", "R", "L", "S"];
-      const maxImageLength = Math.max(...images.map((img: string) => img.length), 40);
+  const maxImageLength = Math.max(...images.map((img: string) => img.length), 40);
 
-      const availability = checkImageAvailability(images as string[]);
+  const availability = checkImageAvailability(images as string[]);
   const rows = availability.map((entry) => [
     entry.image,
     entry.running ? `[${Clout.symbols.star}]` : "[ ]",

@@ -17,14 +17,15 @@ function getDockerCommandOutput(command: string): string | null {
   }
 }
 
-export interface ImageAvailability {
+// Internal types (not exported - TypeScript infers return types)
+interface ImageAvailability {
   image: string;
   running: boolean;
   local: boolean;
   remote: boolean;
 }
 
-export interface DockerAvailability {
+interface DockerAvailability {
   available: boolean;
   error?: string;
 }

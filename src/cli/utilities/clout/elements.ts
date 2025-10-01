@@ -2,7 +2,6 @@
  * Simple UI elements and status indicators
  */
 
-
 /**
  * Create a status line with icon
  */

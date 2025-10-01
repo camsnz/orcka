@@ -2,8 +2,17 @@
  * Core text formatting functions
  */
 
-import type { TextOptions, BannerOptions, BoxOptions, Alignment } from "./types";
-import { applyPadding, applyIndent, applyMargin, getTerminalWidth, line, padText, truncateWithEllipsis, wrapText } from "./utils";
+import type { Alignment, BannerOptions, BoxOptions, TextOptions } from "./types";
+import {
+  applyIndent,
+  applyMargin,
+  applyPadding,
+  getTerminalWidth,
+  line,
+  padText,
+  truncateWithEllipsis,
+  wrapText,
+} from "./utils";
 
 /**
  * Format text with comprehensive options
