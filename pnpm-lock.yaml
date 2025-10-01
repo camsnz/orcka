@@ -20,8 +20,8 @@ devDependencies:
     specifier: ^2.2.4
     version: 2.2.4
   '@types/node':
-    specifier: ^24.6.0
-    version: 24.6.0
+    specifier: ^24.6.1
+    version: 24.6.1
   '@vitest/coverage-istanbul':
     specifier: ^3.2.4
     version: 3.2.4(vitest@3.2.4)
@@ -30,7 +30,7 @@ devDependencies:
     version: 3.2.4(vitest@3.2.4)
   knip:
     specifier: ^5.64.1
-    version: 5.64.1(@types/node@24.6.0)(typescript@5.9.2)
+    version: 5.64.1(@types/node@24.6.1)(typescript@5.9.3)
   open-cli:
     specifier: ^7.2.0
     version: 7.2.0
@@ -47,14 +47,14 @@ devDependencies:
     specifier: ^4.19.2
     version: 4.20.6
   typescript:
-    specifier: ^5.9.2
-    version: 5.9.2
+    specifier: ^5.9.3
+    version: 5.9.3
   vite:
     specifier: ^7.1.7
-    version: 7.1.7(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
+    version: 7.1.7(@types/node@24.6.1)(tsx@4.20.6)(yaml@2.8.1)
   vitest:
     specifier: ^3.2.4
-    version: 3.2.4(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
+    version: 3.2.4(@types/node@24.6.1)(tsx@4.20.6)(yaml@2.8.1)
 
 packages:
 
@@ -1048,8 +1048,8 @@ packages:
     resolution: {integrity: sha512-hov8bUuiLiyFPGyFPE1lwWhmzYbirOXQNNo40+y3zow8aFVTeyn3VWL0VFFfdNddA8S4Vf0Tc062rzyNr7Paag==}
     dev: true
 
-  /@types/node@24.6.0:
-    resolution: {integrity: sha512-F1CBxgqwOMc4GKJ7eY22hWhBVQuMYTtqI8L0FcszYcpYX0fzfDGpez22Xau8Mgm7O9fI+zA/TYIdq3tGWfweBA==}
+  /@types/node@24.6.1:
+    resolution: {integrity: sha512-ljvjjs3DNXummeIaooB4cLBKg2U6SPI6Hjra/9rRIy7CpM0HpLtG9HptkMKAb4HYWy5S7HUvJEuWgr/y0U8SHw==}
     dependencies:
       undici-types: 7.13.0
     dev: true
@@ -1081,7 +1081,7 @@ packages:
       magicast: 0.3.5
       test-exclude: 7.0.1
       tinyrainbow: 2.0.0
-      vitest: 3.2.4(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
+      vitest: 3.2.4(@types/node@24.6.1)(tsx@4.20.6)(yaml@2.8.1)
     transitivePeerDependencies:
       - supports-color
     dev: true
@@ -1108,7 +1108,7 @@ packages:
       std-env: 3.9.0
       test-exclude: 7.0.1
       tinyrainbow: 2.0.0
-      vitest: 3.2.4(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
+      vitest: 3.2.4(@types/node@24.6.1)(tsx@4.20.6)(yaml@2.8.1)
     transitivePeerDependencies:
       - supports-color
     dev: true
@@ -1137,7 +1137,7 @@ packages:
       '@vitest/spy': 3.2.4
       estree-walker: 3.0.3
       magic-string: 0.30.19
-      vite: 7.1.7(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
+      vite: 7.1.7(@types/node@24.6.1)(tsx@4.20.6)(yaml@2.8.1)
     dev: true
 
   /@vitest/pretty-format@3.2.4:
@@ -1940,7 +1940,7 @@ packages:
     engines: {node: '>=0.10.0'}
     dev: true
 
-  /knip@5.64.1(@types/node@24.6.0)(typescript@5.9.2):
+  /knip@5.64.1(@types/node@24.6.1)(typescript@5.9.3):
     resolution: {integrity: sha512-80XnLsyeXuyxj1F4+NBtQFHxaRH0xWRw8EKwfQ6EkVZZ0bSz/kqqan08k/Qg8ajWsFPhFq+0S2RbLCBGIQtuOg==}
     engines: {node: '>=18.18.0'}
     hasBin: true
@@ -1949,7 +1949,7 @@ packages:
       typescript: '>=5.0.4 <7'
     dependencies:
       '@nodelib/fs.walk': 1.2.8
-      '@types/node': 24.6.0
+      '@types/node': 24.6.1
       fast-glob: 3.3.3
       formatly: 0.3.0
       jiti: 2.6.0
@@ -1960,7 +1960,7 @@ packages:
       picomatch: 4.0.3
       smol-toml: 1.4.2
       strip-json-comments: 5.0.2
-      typescript: 5.9.2
+      typescript: 5.9.3
       zod: 4.1.11
     dev: true
 
@@ -2782,8 +2782,8 @@ packages:
     engines: {node: '>=14.16'}
     dev: true
 
-  /typescript@5.9.2:
-    resolution: {integrity: sha512-CWBzXQrc/qOkhidw1OzBTQuYRbfyxDXJMVJ1XNwUHGROVmuaeiEm3OslpZ1RV96d7SKKjZKrSJu3+t/xlw3R9A==}
+  /typescript@5.9.3:
+    resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
     engines: {node: '>=14.17'}
     hasBin: true
     dev: true
@@ -2827,7 +2827,7 @@ packages:
       spdx-expression-parse: 3.0.1
     dev: true
 
-  /vite-node@3.2.4(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1):
+  /vite-node@3.2.4(@types/node@24.6.1)(tsx@4.20.6)(yaml@2.8.1):
     resolution: {integrity: sha512-EbKSKh+bh1E1IFxeO0pg1n4dvoOTt0UDiXMd/qn++r98+jPO1xtJilvXldeuQ8giIB5IkpjCgMleHMNEsGH6pg==}
     engines: {node: ^18.0.0 || ^20.0.0 || >=22.0.0}
     hasBin: true
@@ -2836,7 +2836,7 @@ packages:
       debug: 4.4.3
       es-module-lexer: 1.7.0
       pathe: 2.0.3
-      vite: 7.1.7(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
+      vite: 7.1.7(@types/node@24.6.1)(tsx@4.20.6)(yaml@2.8.1)
     transitivePeerDependencies:
       - '@types/node'
       - jiti
@@ -2852,7 +2852,7 @@ packages:
       - yaml
     dev: true
 
-  /vite@7.1.7(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1):
+  /vite@7.1.7(@types/node@24.6.1)(tsx@4.20.6)(yaml@2.8.1):
     resolution: {integrity: sha512-VbA8ScMvAISJNJVbRDTJdCwqQoAareR/wutevKanhR2/1EkoXVZVkkORaYm/tNVCjP/UDTKtcw3bAkwOUdedmA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
@@ -2892,7 +2892,7 @@ packages:
       yaml:
         optional: true
     dependencies:
-      '@types/node': 24.6.0
+      '@types/node': 24.6.1
       esbuild: 0.25.10
       fdir: 6.5.0(picomatch@4.0.3)
       picomatch: 4.0.3
@@ -2905,7 +2905,7 @@ packages:
       fsevents: 2.3.3
     dev: true
 
-  /vitest@3.2.4(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1):
+  /vitest@3.2.4(@types/node@24.6.1)(tsx@4.20.6)(yaml@2.8.1):
     resolution: {integrity: sha512-LUCP5ev3GURDysTWiP47wRRUpLKMOfPh+yKTx3kVIEiu5KOMeqzpnYNsKyOoVrULivR8tLcks4+lga33Whn90A==}
     engines: {node: ^18.0.0 || ^20.0.0 || >=22.0.0}
     hasBin: true
@@ -2934,7 +2934,7 @@ packages:
         optional: true
     dependencies:
       '@types/chai': 5.2.2
-      '@types/node': 24.6.0
+      '@types/node': 24.6.1
       '@vitest/expect': 3.2.4
       '@vitest/mocker': 3.2.4(vite@7.1.7)
       '@vitest/pretty-format': 3.2.4
@@ -2954,8 +2954,8 @@ packages:
       tinyglobby: 0.2.15
       tinypool: 1.1.1
       tinyrainbow: 2.0.0
-      vite: 7.1.7(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
-      vite-node: 3.2.4(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
+      vite: 7.1.7(@types/node@24.6.1)(tsx@4.20.6)(yaml@2.8.1)
+      vite-node: 3.2.4(@types/node@24.6.1)(tsx@4.20.6)(yaml@2.8.1)
       why-is-node-running: 2.3.0
     transitivePeerDependencies:
       - jiti
