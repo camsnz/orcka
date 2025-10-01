@@ -7,7 +7,7 @@ import {
   checkImageAvailability,
 } from "@/docker/images/image-checker.js";
 import { generateComposeOverridesYaml } from "@/generators/compose/compose-overrides-generator.js";
-import { CLIFormatter } from "@/utils/formatting/cli-formatter.js";
+import { Clout } from "@/cli/utilities/clout.js";
 import { Logger } from "@/utils/logging/logger.js";
 import {
   ensureOrckaDirectory,
@@ -200,60 +200,35 @@ export function reportImageAvailability(
   }
 
   const dockerStatus = checkDockerAvailable();
-  const formatter = new CLIFormatter({
-    running: "✱",
-    stopped: " ",
-    checked: "✓",
-    unchecked: " ",
-    unknown: "?",
-  });
 
-  console.log("\nℹ️  Images: [R]unning [L]ocal [S]erver");
+  console.log(`\n${Clout.statusLine("info", "Images: [R]unning [L]ocal [S]erver")}`);
 
   if (!dockerStatus.available) {
-    console.log("❌ Docker Services unavailable. Cannot fetch image info.");
+    console.log(Clout.statusLine("error", "Docker Services unavailable. Cannot fetch image info."));
+    return;
   }
 
   // Prepare table data
-  const headers = ["", "R", "L", "S"];
+  const headers = ["Image", "R", "L", "S"];
   const maxImageLength = Math.max(...images.map((img) => img.length), 40);
 
-  let rows: string[][];
-
-  if (dockerStatus.available) {
-    const availability = checkImageAvailability(images);
-    rows = availability.map((entry) => [
-      entry.image,
-      formatter.checkbox(entry.running),
-      formatter.checkbox(entry.local),
-      formatter.checkbox(entry.remote),
-    ]);
-  } else {
-    rows = images.map((image) => [
-      image,
-      `[${formatter.getSymbol("unknown")}]`,
-      `[${formatter.getSymbol("unknown")}]`,
-      `[${formatter.getSymbol("unknown")}]`,
-    ]);
-  }
+  const availability = checkImageAvailability(images);
+  const rows = availability.map((entry) => [
+    entry.image,
+    entry.running ? `[${Clout.symbols.star}]` : "[ ]",
+    entry.local ? `[${Clout.symbols.checkmark}]` : "[ ]",
+    entry.remote ? `[${Clout.symbols.checkmark}]` : "[ ]",
+  ]);
 
   // Format and display table
-  const table = formatter.table(headers, rows, {
-    columns: [
-      {
-        width: maxImageLength,
-        align: "left",
-        overflow: { strategy: "middle", ellipsis: "..." },
-      },
-      { width: 3, align: "center" },
-      { width: 3, align: "center" },
-      { width: 3, align: "center" },
-    ],
-    borderStyle: "header-only",
-    padding: 1,
+  const table = Clout.table(headers, rows, {
+    columnWidths: [maxImageLength, 3, 3, 3],
+    align: ["left", "center", "center", "center"],
+    border: false,
+    truncate: true,
   });
 
-  table.forEach((line) => console.log(line));
+  console.log(table);
   console.log();
 }
 

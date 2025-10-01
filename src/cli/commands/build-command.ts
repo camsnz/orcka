@@ -68,7 +68,7 @@ export async function handleBuildCommand(argv: string[]): Promise<void> {
 
     const resolved = resolveConfigFile(fileArg, quiet);
     if (!quiet) {
-      console.log(`Building with configuration: ${resolved.path}`);
+      logger.info(`Building with configuration: ${resolved.path}`);
     }
 
     const selectedServices = new Set<string>();

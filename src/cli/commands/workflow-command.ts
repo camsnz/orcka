@@ -56,7 +56,7 @@ export async function handleWorkflowCommand(argv: string[]): Promise<void> {
     const resolved = resolveConfigFile(fileArg, quiet);
 
     if (!quiet) {
-      console.log(`Running workflow with configuration: ${resolved.path}`);
+      logger.info(`Running workflow with configuration: ${resolved.path}`);
     }
 
     const statResult = await runStatCalculation({

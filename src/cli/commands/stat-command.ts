@@ -32,17 +32,13 @@ export async function handleStatCommand(
     const logger = new Logger({ verbose, quiet });
 
     if (!quiet && options.invokedByDefault) {
-      console.log(
-        "ℹ️  Running default stat command. Use `orcka stat --help` for options.",
-      );
+      logger.info("Running default stat command. Use `orcka stat --help` for options.");
     }
 
     const resolved = resolveConfigFile(fileArg, quiet);
 
     if (!quiet) {
-      console.log(
-        `Calculating docker-sha configuration from: ${resolved.path}`,
-      );
+      logger.info(`Calculating docker-sha configuration from: ${resolved.path}`);
     }
 
     const statResult = await runStatCalculation({

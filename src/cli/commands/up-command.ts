@@ -35,7 +35,7 @@ export async function handleUpCommand(argv: string[]): Promise<void> {
     const resolved = resolveConfigFile(fileArg, quiet);
 
     if (!quiet) {
-      console.log(`Starting services with configuration: ${resolved.path}`);
+      logger.info(`Starting services with configuration: ${resolved.path}`);
     }
 
     const selectedServices = new Set<string>(positionals);

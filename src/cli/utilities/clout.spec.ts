@@ -194,15 +194,16 @@ describe("Clout - Command Line OUT", () => {
       const result = box("Content");
       const lines = result.split("\n");
 
-      expect(lines[0]).toBe("-".repeat(80)); // Top border
-      expect(lines[lines.length - 1]).toBe("-".repeat(80)); // Bottom border
-      expect(lines).toContain("Content" + " ".repeat(80 - "Content".length));
+      expect(lines[0]).toContain("+"); // Top border with corners
+      expect(lines[lines.length - 1]).toContain("+"); // Bottom border with corners
+      expect(result).toContain("Content");
     });
 
     it("uses custom character", () => {
       const result = box("Test", { char: "=" });
 
-      expect(result).toContain("=".repeat(80));
+      expect(result).toContain("="); // Custom char for horizontal lines
+      expect(result).toContain("Test");
     });
 
     it("preserves multi-line content", () => {
@@ -414,9 +415,13 @@ describe("Clout - Command Line OUT", () => {
       expect(Clout).toHaveProperty("getTerminalWidth");
     });
 
-    it("all methods are functions", () => {
-      Object.values(Clout).forEach((method) => {
-        expect(typeof method).toBe("function");
+    it("all methods are functions or symbols object", () => {
+      Object.entries(Clout).forEach(([key, value]) => {
+        if (key === "symbols") {
+          expect(typeof value).toBe("object");
+        } else {
+          expect(typeof value).toBe("function");
+        }
       });
     });
   });

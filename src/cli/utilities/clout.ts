@@ -274,44 +274,70 @@ export function banner(text: string, options: BannerOptions = {}): string {
 }
 
 /**
- * Create a box around text
+ * Create a box around text with optional rounded corners and title
  */
-export function box(text: string, options: BoxOptions = {}): string {
+export function box(
+  text: string,
+  options: BoxOptions & { rounded?: boolean; title?: string; emoji?: string } = {},
+): string {
   const {
     char = "-",
     width = getTerminalWidth(),
     padding,
     align = "left",
+    rounded = false,
+    title,
+    emoji,
   } = options;
 
   const paddingValues = applyPadding(padding, 0);
   const result: string[] = [];
 
-  // Top border
-  result.push(line(char, width));
+  // Choose border characters
+  const horizontal = rounded ? "─" : char;
+  const vertical = rounded ? "│" : "|";
+  const topLeft = rounded ? "╭" : "+";
+  const topRight = rounded ? "╮" : "+";
+  const bottomLeft = rounded ? "╰" : "+";
+  const bottomRight = rounded ? "╯" : "+";
+
+  // Top border with optional title and emoji
+  if (title || emoji) {
+    const titleText = emoji ? `${emoji} ${title || ""}` : (title || "");
+    const padding = 1; // Space around title
+    const titleSection = ` ${titleText} `;
+    const remainingWidth = width - titleSection.length - 2; // -2 for corners
+    
+    result.push(
+      `${topLeft}${horizontal.repeat(padding)}${titleText}${horizontal.repeat(Math.max(0, remainingWidth - padding + 2))}${topRight}`
+    );
+  } else {
+    result.push(`${topLeft}${horizontal.repeat(width - 2)}${topRight}`);
+  }
 
   // Top padding
   for (let i = 0; i < paddingValues.top; i++) {
-    result.push("");
+    result.push(`${vertical}${" ".repeat(width - 2)}${vertical}`);
   }
 
   // Content with left/right padding
-  const contentWidth = width - paddingValues.left - paddingValues.right;
+  const contentWidth = width - paddingValues.left - paddingValues.right - 2; // -2 for vertical borders
   const lines = text.split("\n");
 
   for (const contentLine of lines) {
     const leftPad = " ".repeat(paddingValues.left);
     const paddedLine = padText(contentLine, contentWidth, align);
-    result.push(leftPad + paddedLine);
+    const rightPad = " ".repeat(paddingValues.right);
+    result.push(`${vertical}${leftPad}${paddedLine}${rightPad}${vertical}`);
   }
 
   // Bottom padding
   for (let i = 0; i < paddingValues.bottom; i++) {
-    result.push("");
+    result.push(`${vertical}${" ".repeat(width - 2)}${vertical}`);
   }
 
   // Bottom border
-  result.push(line(char, width));
+  result.push(`${bottomLeft}${horizontal.repeat(width - 2)}${bottomRight}`);
 
   return result.join("\n");
 }
@@ -554,6 +580,57 @@ export function section(title: string, char: string = "="): string {
 }
 
 /**
+ * Named symbols and emojis for common CLI patterns
+ */
+export const symbols = {
+  // Status symbols
+  success: "✅",
+  error: "❌",
+  warning: "⚠️",
+  info: "ℹ️",
+  checkmark: "✓",
+  cross: "✗",
+  
+  // Action symbols  
+  arrow: "→",
+  rightArrow: "→",
+  leftArrow: "←",
+  upArrow: "↑",
+  downArrow: "↓",
+  
+  // List symbols
+  bullet: "•",
+  dash: "-",
+  star: "✱",
+  circle: "○",
+  filledCircle: "●",
+  
+  // Emojis
+  clipboard: "📋",
+  rocket: "🚀",
+  fire: "🔥",
+  magnifyingGlass: "🔍",
+  alert: "🚨",
+  package: "📦",
+  wrench: "🔧",
+  sparkles: "✨",
+} as const;
+
+/**
+ * Get a symbol by name
+ */
+export function symbol(name: keyof typeof symbols): string {
+  return symbols[name];
+}
+
+/**
+ * Create a child list item (indented under a parent)
+ */
+export function child(text: string, indent: number = 5, prefix: string = "→"): string {
+  return " ".repeat(indent) + prefix + " " + text;
+}
+
+/**
  * Main Clout export with all formatting functions
  */
 export const Clout = {
@@ -572,8 +649,13 @@ export const Clout = {
   bullet,
   numbered,
   dash,
+  child,
   keyValue,
   section,
+
+  // Symbols and emojis
+  symbols,
+  symbol,
 
   // Text formatting
   formatText,
