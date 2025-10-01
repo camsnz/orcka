@@ -87,6 +87,9 @@ When addressing code quality issues, follow this precedence order:
 3. **Behavior preservation**: Refactoring must not change program behavior
 4. **Incremental changes**: Make small, focused changes that can be easily validated
 5. **Post-refactoring validation**: Run full test suite and CI to confirm stability
+6. **Module import consistency**: Never use `.js` extensions in TypeScript source file imports - use extensionless or `.ts` paths
+7. **Test mock updates**: After refactoring module paths, update all test mocks to match new import paths
+8. **Re-export completeness**: When splitting files into directories, index.ts must re-export ALL public functions individually, not just as namespace properties
 
 #### Refactoring Strategies
 
@@ -107,20 +110,65 @@ When a file is logically cohesive but too large:
 1. **Create domain subdirectory**: Use the original filename as the directory name
 2. **Split by sub-domain**: Divide into files based on sub-responsibilities
 3. **Maintain context**: Keep related code together in the subdirectory
-4. **Index file**: Use index.ts to re-export, preserving the original module interface
+4. **Index file**: Use index.ts to re-export ALL functions individually - both as properties and as named exports
+5. **Update imports**: Remove `.js` extensions from all relative imports
+6. **Update tests**: Update test mocks to reference new module paths
 
 Example:
 ```
 Before:
   src/utils/formatter.ts (400 lines)
+  import { formatText, formatNumber } from "./formatter.js"; ❌
 
 After:
   src/utils/formatter/
-    ├── index.ts         (re-exports)
+    ├── index.ts         (re-exports all functions individually)
     ├── text.ts         (text formatting)
     ├── number.ts       (number formatting)
     └── date.ts         (date formatting)
+  import { formatText, formatNumber } from "./formatter"; ✅
 ```
+
+**Critical index.ts pattern:**
+```typescript
+// index.ts - MUST export both ways
+import { formatText } from "./text";
+import { formatNumber } from "./number";
+
+// Export as namespace object
+export const Formatter = { formatText, formatNumber };
+
+// Export individual functions (CRITICAL - don't skip this!)
+export { formatText, formatNumber };
+```
+
+### Common Refactoring Pitfalls
+
+#### Critical Issues to Avoid
+1. **Incomplete index.ts re-exports**: When splitting files into directories, failing to re-export individual functions breaks existing imports
+   - **Symptom**: Tests fail with "is not a function" errors
+   - **Fix**: Export functions both as namespace properties AND as individual named exports
+
+2. **Stale test mock paths**: After moving/renaming modules, test mocks still reference old paths
+   - **Symptom**: Tests fail with process.exit() or unexpected behavior despite mocked functions
+   - **Fix**: Update all `vi.doMock()` calls to match new module import paths
+
+3. **Incorrect file extensions**: Using `.js` extensions in TypeScript source imports
+   - **Symptom**: Module resolution failures, especially in test environments
+   - **Fix**: Use extensionless imports or `.ts` extensions in TypeScript source (TypeScript will handle resolution)
+
+4. **Incomplete test mocks**: Test mocks missing required object properties after refactoring
+   - **Symptom**: Code fails accessing expected properties, throws errors
+   - **Fix**: Use test helper functions (e.g., `createStatResult()`) that provide complete mock objects
+
+#### Validation Checklist
+After any refactoring that splits or moves files:
+- [ ] Run `pnpm test` - all unit tests must pass
+- [ ] Run `pnpm test:contract` - all contract tests must pass  
+- [ ] Run `pnpm build` - TypeScript compilation must succeed
+- [ ] Search for old import paths and update them
+- [ ] Check test mocks reference correct module paths
+- [ ] Verify index.ts files export both namespace AND individual functions
 
 ### File Size Management
 - **Token limits awareness**: Keep files within LLM context limits (~300-400 lines)

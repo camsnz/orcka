@@ -2,7 +2,7 @@
  * Utilities for displaying files being read by orcka
  */
 
-import { Clout } from "@/cli/utilities/clout/index.js";
+import { Clout } from "@/cli/utilities/clout";
 
 export interface FilesSectionData {
   orcka: string[];

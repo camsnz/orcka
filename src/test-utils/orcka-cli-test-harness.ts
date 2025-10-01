@@ -69,7 +69,7 @@ export function setupOrckaTestHarness() {
     }));
 
     const calculateDockerSha = vi.fn();
-    vi.doMock("@/core/calculation/docker-sha-calculator.js", () => ({
+    vi.doMock("@/core/calculation/docker-sha/index.js", () => ({
       calculateDockerSha,
     }));
 

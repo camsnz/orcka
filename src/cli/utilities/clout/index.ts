@@ -4,10 +4,10 @@
  * Provides comprehensive text formatting and layout functions for rich CLI output.
  */
 
-import { line, getTerminalWidth } from "./utils.js";
-import { formatText, banner, box, paragraph, heading, indent, list, table } from "./formatters.js";
-import { statusLine, bullet, numbered, dash, child, keyValue, section } from "./elements.js";
-import { symbols, symbol } from "./symbols.js";
+import { line, getTerminalWidth } from "./utils";
+import { formatText, banner, box, paragraph, heading, indent, list, table } from "./formatters";
+import { statusLine, bullet, numbered, dash, child, keyValue, section } from "./elements";
+import { symbols, symbol } from "./symbols";
 
 /**
  * Main Clout export with all formatting functions
@@ -43,4 +43,11 @@ export const Clout = {
   getTerminalWidth,
 } as const;
 
-export * from "./types.js";
+// Re-export individual functions for direct imports
+export { line, getTerminalWidth } from "./utils";
+export { formatText, banner, box, paragraph, heading, indent, list, table } from "./formatters";
+export { statusLine, bullet, numbered, dash, child, keyValue, section } from "./elements";
+export { symbols, symbol } from "./symbols";
+
+// Export types
+export * from "./types";

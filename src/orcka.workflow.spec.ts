@@ -72,13 +72,12 @@ describe("orcka CLI main - workflow command", () => {
       "skip-bake": true,
       "skip-up": true,
     });
-    mocks.calculateDockerSha.mockResolvedValue({
-      success: true,
-      outputFile: "docker-sha.hcl",
-      projectContext: "/project",
-      servicesCalculated: 1,
-      generatedServices: [],
-    });
+    mocks.calculateDockerSha.mockResolvedValue(
+      mocks.createStatResult({
+        servicesCalculated: 1,
+        generatedServices: [],
+      }),
+    );
 
     await expect(main()).resolves.toBeUndefined();
 

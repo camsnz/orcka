@@ -16,7 +16,7 @@ import {
   resolveConfigFile,
   runStatCalculation,
   writeComposeOverrideFile,
-} from "./shared.js";
+} from "./shared";
 
 export async function handleWorkflowCommand(argv: string[]): Promise<void> {
   try {

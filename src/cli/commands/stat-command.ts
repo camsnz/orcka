@@ -6,7 +6,7 @@ import {
 } from "@/cli/handlers/command-handlers.js";
 import { StatCommandConfig } from "@/cli/parsers/command-configs.js";
 import { Logger } from "@/utils/logging/logger.js";
-import { reportImageAvailability, resolveConfigFile, runStatCalculation } from "./shared.js";
+import { reportImageAvailability, resolveConfigFile, runStatCalculation } from "./shared";
 
 export async function handleStatCommand(argv: string[], options: { invokedByDefault?: boolean } = {}): Promise<void> {
   try {

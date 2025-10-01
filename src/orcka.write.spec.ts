@@ -15,20 +15,18 @@ describe("orcka CLI main - write command", () => {
       "pull-policy": "always",
     });
 
-    mocks.calculateDockerSha.mockResolvedValue({
-      success: true,
-      outputFile: "docker-sha.hcl",
-      projectContext: "/project",
-      servicesCalculated: 1,
-      generatedServices: [
-        {
-          name: "web",
-          varName: "WEB_TAG_VER",
-          imageTag: "tag",
-          imageReference: "web:tag",
-        },
-      ],
-    });
+    mocks.calculateDockerSha.mockResolvedValue(
+      mocks.createStatResult({
+        generatedServices: [
+          {
+            name: "web",
+            varName: "WEB_TAG_VER",
+            imageTag: "tag",
+            imageReference: "web:tag",
+          },
+        ],
+      }),
+    );
 
     await expect(main()).resolves.toBeUndefined();
 

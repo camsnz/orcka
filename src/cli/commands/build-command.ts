@@ -12,7 +12,7 @@ import {
   resolveConfigFile,
   runStatCalculation,
   writeComposeOverrideFile,
-} from "./shared.js";
+} from "./shared";
 
 export async function handleBuildCommand(argv: string[]): Promise<void> {
   try {

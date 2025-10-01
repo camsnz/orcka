@@ -8,7 +8,7 @@ import { WriteCommandConfig } from "@/cli/parsers/command-configs.js";
 import { generateComposeOverridesYaml } from "@/generators/compose/compose-overrides-generator.js";
 import { ensureOrckaDirectory, resolveComposeOverridePath } from "@/utils/orcka-output-paths.js";
 import { writeFileSync } from "node:fs";
-import { resolveConfigFile, runStatCalculation } from "./shared.js";
+import { resolveConfigFile, runStatCalculation } from "./shared";
 
 export async function handleWriteCommand(argv: string[]): Promise<void> {
   try {

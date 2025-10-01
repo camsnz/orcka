@@ -2,7 +2,7 @@
  * Utility functions for text formatting
  */
 
-import type { Alignment, PaddingOptions } from "./types.js";
+import type { Alignment, PaddingOptions } from "./types";
 
 /**
  * Get the effective terminal width

@@ -1,6 +1,6 @@
 import { parseCommandArguments } from "@/cli/handlers/command-handlers.js";
 import type { CommandConfig } from "@/cli/parsers/arg-parser.js";
-import { Clout } from "@/cli/utilities/clout/index.js";
+import { Clout } from "@/cli/utilities/clout";
 import { calculateDockerSha } from "@/core/calculation/docker-sha/index.js";
 import { ConfigDiscovery } from "@/core/config/config-discovery.js";
 import { checkDockerAvailable, checkImageAvailability } from "@/docker/images/image-checker.js";

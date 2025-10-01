@@ -2,8 +2,8 @@
  * Core text formatting functions
  */
 
-import type { TextOptions, BannerOptions, BoxOptions, Alignment } from "./types.js";
-import { applyPadding, applyIndent, applyMargin, getTerminalWidth, line, padText, truncateWithEllipsis, wrapText } from "./utils.js";
+import type { TextOptions, BannerOptions, BoxOptions, Alignment } from "./types";
+import { applyPadding, applyIndent, applyMargin, getTerminalWidth, line, padText, truncateWithEllipsis, wrapText } from "./utils";
 
 /**
  * Format text with comprehensive options

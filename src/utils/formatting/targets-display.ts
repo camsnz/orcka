@@ -2,7 +2,7 @@
  * Utilities for displaying targets table with calculation criteria and tag_ver
  */
 
-import { Clout } from "@/cli/utilities/clout/index.js";
+import { Clout } from "@/cli/utilities/clout";
 import type { DockerShaCalculateOnConfig } from "../../types.js";
 
 export interface TargetDisplayData {

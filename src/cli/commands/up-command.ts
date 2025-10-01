@@ -9,7 +9,7 @@ import {
   resolveConfigFile,
   runStatCalculation,
   writeComposeOverrideFile,
-} from "./shared.js";
+} from "./shared";
 
 export async function handleUpCommand(argv: string[]): Promise<void> {
   try {
