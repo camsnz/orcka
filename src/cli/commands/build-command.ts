@@ -4,7 +4,9 @@ import { buildImageAncestryTree, collectDependencyClosure } from "@/core/depende
 import { DockerBakeExecutor, executeBake } from "@/docker/bake/docker-bake-executor.js";
 import { runComposeUp } from "@/docker/compose/docker-compose-runner.js";
 import { validateDockerEnvironment } from "@/docker/environment/docker-env-validator.js";
+import { analyzeRegistries } from "@/docker/registry/registry-analyzer.js";
 import { Logger } from "@/utils/logging/logger.js";
+import { displayRegistrySection } from "@/utils/formatting/registry-display.js";
 import {
   parseWithPositionals,
   reportImageAvailability,
@@ -81,6 +83,14 @@ export async function handleBuildCommand(argv: string[]): Promise<void> {
     });
 
     reportImageAvailability(statResult, logger, quiet);
+
+    // Analyze and display registry information
+    if (!quiet && statResult.generatedServices.length > 0) {
+      const imageReferences = statResult.generatedServices.map((s) => s.imageReference);
+      logger.verbose("🔍 Analyzing Docker registries...");
+      const registryAnalysis = analyzeRegistries(imageReferences);
+      displayRegistrySection(registryAnalysis);
+    }
 
     const serviceNamesForOverride = Array.from(
       new Set(statResult.generatedServices.map((service) => service.name)),

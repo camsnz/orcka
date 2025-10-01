@@ -38,6 +38,7 @@ export default defineConfig({
         "node:fs",
         "node:path",
         "node:child_process",
+        "node:os",
         "util",
         "zlib",
         "stream",

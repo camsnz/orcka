@@ -96,6 +96,16 @@ export function setupOrckaTestHarness() {
       validateDockerEnvironment,
     }));
 
+    const analyzeRegistries = vi.fn().mockReturnValue({
+      registries: [],
+      totalImages: 0,
+      totalLocal: 0,
+      errors: [],
+    });
+    vi.doMock("@/docker/registry/registry-analyzer.js", () => ({
+      analyzeRegistries,
+    }));
+
     const executeBake = vi.fn().mockResolvedValue({ success: true });
     const checkBakeAvailability = vi.fn().mockResolvedValue({ available: true });
     vi.doMock("@/docker/bake/docker-bake-executor.js", () => ({
@@ -188,6 +198,7 @@ export function setupOrckaTestHarness() {
         configDiscoveryInstance,
         modifyDockerCompose,
         validateDockerEnvironment,
+        analyzeRegistries,
         executeBake,
         checkBakeAvailability,
         generateComposeOverridesYaml,

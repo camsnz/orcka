@@ -15,7 +15,9 @@ import { buildImageAncestryTree, collectDependencyClosure } from "@/core/depende
 import { DockerBakeExecutor, executeBake } from "@/docker/bake/docker-bake-executor.js";
 import { runComposeUp } from "@/docker/compose/docker-compose-runner.js";
 import { checkImageAvailability } from "@/docker/images/image-checker.js";
+import { analyzeRegistries } from "@/docker/registry/registry-analyzer.js";
 import { Logger } from "@/utils/logging/logger.js";
+import { displayRegistrySection } from "@/utils/formatting/registry-display.js";
 import {
   parseWithPositionals,
   resolveComposeFilesPaths,
@@ -80,6 +82,12 @@ export async function handleRunCommand(argv: string[]): Promise<void> {
     // Display run plan
     if (!quiet) {
       displayRunPlan(statResult, imageAvailability, selectedServices);
+      
+      // Display registry information
+      const imageReferences = statResult.generatedServices.map((s) => s.imageReference);
+      logger.verbose("🔍 Analyzing Docker registries...");
+      const registryAnalysis = analyzeRegistries(imageReferences);
+      displayRegistrySection(registryAnalysis);
     }
 
     // 3. Auto-build missing images if needed

@@ -5,7 +5,9 @@ import {
   STAT_HELP_TEXT,
 } from "@/cli/handlers/command-handlers.js";
 import { StatCommandConfig } from "@/cli/parsers/command-configs.js";
+import { analyzeRegistries } from "@/docker/registry/registry-analyzer.js";
 import { Logger } from "@/utils/logging/logger.js";
+import { displayRegistrySection } from "@/utils/formatting/registry-display.js";
 import { reportImageAvailability, resolveConfigFile, runStatCalculation } from "./shared";
 
 export async function handleStatCommand(argv: string[], options: { invokedByDefault?: boolean } = {}): Promise<void> {
@@ -42,6 +44,14 @@ export async function handleStatCommand(argv: string[], options: { invokedByDefa
       writeOutput: false,
     });
     reportImageAvailability(statResult, logger, quiet);
+
+    // Analyze and display registry information
+    if (!quiet && statResult.generatedServices.length > 0) {
+      const imageReferences = statResult.generatedServices.map((s) => s.imageReference);
+      logger.verbose("🔍 Analyzing Docker registries...");
+      const registryAnalysis = analyzeRegistries(imageReferences);
+      displayRegistrySection(registryAnalysis);
+    }
   } catch (error) {
     console.error(`Error: ${error}`);
     process.exit(1);
