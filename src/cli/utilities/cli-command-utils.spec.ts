@@ -27,7 +27,7 @@ describe("cli-command-utils", () => {
     consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     processExitSpy = vi.spyOn(process, "exit").mockImplementation((() => {
       throw new Error("process.exit called");
-    }) as any);
+    }) as () => never);
   });
 
   afterEach(() => {

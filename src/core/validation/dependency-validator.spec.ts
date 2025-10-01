@@ -282,7 +282,7 @@ describe("dependency-validator", () => {
 
       mockExecSync.mockImplementation(() => {
         const error = new Error("Command 'jq' not found");
-        (error as any).code = 127;
+        (error as { code?: number }).code = 127;
         throw error;
       });
 

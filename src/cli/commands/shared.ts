@@ -1,11 +1,11 @@
 import { parseCommandArguments } from "@/cli/handlers/command-handlers.js";
 import type { CommandConfig } from "@/cli/parsers/arg-parser.js";
-import { Clout } from "@/cli/utilities/clout.js";
-import { calculateDockerSha } from "@/core/calculation/docker-sha-calculator.js";
+import { Clout } from "@/cli/utilities/clout/index.js";
+import { calculateDockerSha } from "@/core/calculation/docker-sha/index.js";
 import { ConfigDiscovery } from "@/core/config/config-discovery.js";
 import { checkDockerAvailable, checkImageAvailability } from "@/docker/images/image-checker.js";
 import { generateComposeOverridesYaml } from "@/generators/compose/compose-overrides-generator.js";
-import { Logger } from "@/utils/logging/logger.js";
+import type { Logger } from "@/utils/logging/logger.js";
 import { ensureOrckaDirectory, resolveComposeOverridePath } from "@/utils/orcka-output-paths.js";
 import { existsSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -183,9 +183,9 @@ export function reportImageAvailability(
 
   // Prepare table data
   const headers = ["Image", "R", "L", "S"];
-  const maxImageLength = Math.max(...images.map((img) => img.length), 40);
+      const maxImageLength = Math.max(...images.map((img: string) => img.length), 40);
 
-  const availability = checkImageAvailability(images);
+      const availability = checkImageAvailability(images as string[]);
   const rows = availability.map((entry) => [
     entry.image,
     entry.running ? `[${Clout.symbols.star}]` : "[ ]",

@@ -41,7 +41,9 @@ describe("Clout - Command Line OUT", () => {
       const lines = formatText(text, { width: 20 });
 
       expect(lines.length).toBeGreaterThan(1);
-      lines.forEach((line) => expect(line.length).toBeLessThanOrEqual(20));
+      for (const line of lines) {
+        expect(line.length).toBeLessThanOrEqual(20);
+      }
     });
 
     it("aligns text left", () => {
@@ -62,7 +64,9 @@ describe("Clout - Command Line OUT", () => {
 
     it("applies indent to all lines", () => {
       const lines = formatText("Line 1 Line 2 Line 3", { width: 10, indent: 2 });
-      lines.forEach((line) => expect(line).toMatch(/^  /));
+      for (const line of lines) {
+        expect(line).toMatch(/^ {2}/);
+      }
     });
 
     it("applies hanging indent after first line", () => {
@@ -398,7 +402,7 @@ describe("Clout - Command Line OUT", () => {
     });
 
     it("handles undefined columns", () => {
-      process.stdout.columns = undefined as any;
+      process.stdout.columns = undefined as number | undefined;
       const width = Clout.getTerminalWidth();
 
       expect(width).toBe(80); // Default fallback

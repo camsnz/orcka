@@ -4,7 +4,7 @@
 
 import { ConfigDiscovery } from "../../core/config/config-discovery.js";
 import { displayCommandErrors, handleConflictingOptions, handleMissingConfig } from "../handlers/cli-error-handlers.js";
-import { Clout } from "./clout.js";
+import { Clout } from "./clout/index.js";
 
 /**
  * Configuration for command execution
@@ -56,7 +56,7 @@ export function resolveInputFile(fileArg: string | undefined, quiet = false): st
     ]);
   }
 
-  const inputFile = discoveryResult.filePath!;
+  const inputFile = discoveryResult.filePath ?? "";
   if (!quiet) {
     console.log(`🔍 Found configuration: ${discoveryResult.fileName}`);
   }
@@ -148,7 +148,7 @@ export class CommandConfigDiscovery {
       ]);
     }
 
-    return result.filePath!;
+    return result.filePath ?? "";
   }
 
   /**
@@ -161,7 +161,7 @@ export class CommandConfigDiscovery {
       handleMissingConfig(this.discovery.getNotFoundMessage(directory));
     }
 
-    const inputFile = result.filePath!;
+    const inputFile = result.filePath ?? "";
     if (!quiet) {
       console.log(`🔍 Found configuration: ${result.fileName}`);
     }

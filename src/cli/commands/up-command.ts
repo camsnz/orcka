@@ -70,7 +70,7 @@ export async function handleUpCommand(argv: string[]): Promise<void> {
 
     const servicesToStart = selectedServices.size > 0 ? Array.from(selectedServices) : undefined;
 
-    runComposeUp({
+    await runComposeUp({
       composeFiles: [...composeFiles, overridePath],
       quiet,
       services: servicesToStart,

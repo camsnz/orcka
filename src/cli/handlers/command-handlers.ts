@@ -2,13 +2,13 @@
  * Command handler utilities for orcka CLI commands
  */
 
-import { parseArguments } from "../parsers/arg-parser.js";
+import { parseArguments, type CommandConfig } from "../parsers/arg-parser.js";
 import { parseBooleanOptions, validateVerboseQuietOptions } from "../utilities/cli-command-utils.js";
 
 /**
  * Common command handler pattern for parsing arguments and validating options
  */
-export function parseCommandArguments<T extends Record<string, unknown>>(argv: string[], config: any): T {
+export function parseCommandArguments<T extends Record<string, unknown>>(argv: string[], config: CommandConfig): T {
   return parseArguments(argv, config) as T;
 }
 

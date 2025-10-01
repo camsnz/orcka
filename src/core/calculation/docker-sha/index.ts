@@ -1,67 +1,24 @@
-import { ensureOrckaDirectory, resolveTagsOutputPath } from "@/utils/orcka-output-paths.js";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { parse as yamlParse } from "yaml";
-import { buildDependencyMap, generateDotFile } from "../../generators/dot/dot-file-generator.js";
-import { generateCalculatedHcl as generateHcl } from "../../generators/hcl/hcl-generator.js";
-import { AsciiTreeGenerator } from "../../generators/reports/ascii-tree-generator.js";
-import type {
-  DockerBakeTarget,
-  DockerShaCalculateOnConfig,
-  DockerShaConfig,
-  DockerShaProjectConfig,
-} from "../../types.js";
-import { HclParser } from "../../utils/file/hcl-parser.js";
-import { collectCalculationFiles, displayFilesSection } from "../../utils/formatting/files-display.js";
-import {
-  displayTargetsSection,
-  formatCalculationCriteria,
-  type TargetDisplayData,
-} from "../../utils/formatting/targets-display.js";
-import { Logger } from "../../utils/logging/logger.js";
-import {
-  buildDependencyTree,
-  buildImageAncestryTree,
-  collectDependencyClosure,
-  CyclicDependencyError,
-  getServicesInDependencyOrder,
-} from "../dependencies/dependency-calculator.js";
-import { validateDockerShaFile } from "../validation/docker-sha-validator.js";
-import { validateTargetsAndVariables, type ParsedBakeConfig } from "../validation/target-validator.js";
+import { Logger } from "@/utils/logging/logger.js";
+import { ensureOrckaDirectory, resolveTagsOutputPath } from "@/utils/orcka-output-paths.js";
+import { buildDependencyMap, generateDotFile } from "@/generators/dot/dot-file-generator.js";
+import { generateCalculatedHcl as generateHcl } from "@/generators/hcl/hcl-generator.js";
+import { AsciiTreeGenerator } from "@/generators/reports/ascii-tree-generator.js";
+import { HclParser } from "@/utils/file/hcl-parser.js";
+import { collectCalculationFiles, displayFilesSection } from "@/utils/formatting/files-display.js";
+import { displayTargetsSection, formatCalculationCriteria, type TargetDisplayData } from "@/utils/formatting/targets-display.js";
+import { buildDependencyTree, buildImageAncestryTree, collectDependencyClosure, CyclicDependencyError, getServicesInDependencyOrder } from "@/core/dependencies/dependency-calculator.js";
+import { validateDockerShaFile } from "@/core/validation/docker-sha-validator.js";
+import { validateTargetsAndVariables, type ParsedBakeConfig } from "@/core/validation/target-validator.js";
+import type { DockerBakeTarget, DockerShaConfig, DockerShaProjectConfig } from "@/types.js";
+import { buildHashInput } from "./hash-builder.js";
+import type { CalculateDockerShaOptions, CalculateDockerShaResult } from "./types.js";
 
 /**
  * Main calculate function that processes docker-sha.yml and generates the HCL output file.
  */
-interface CalculateDockerShaOptions {
-  inputFile: string;
-  dotFile?: string;
-  ascii?: boolean;
-  verbose?: boolean;
-  quiet?: boolean;
-  writeOutput?: boolean;
-  serviceFilter?: Set<string> | string[];
-}
-
-interface GeneratedServiceResult {
-  name: string;
-  varName: string;
-  imageTag: string;
-  imageReference: string;
-}
-
-interface CalculateDockerShaResult {
-  success: boolean;
-  outputFile: string;
-  projectContext: string;
-  project: DockerShaProjectConfig;
-  servicesCalculated: number;
-  generatedServices: GeneratedServiceResult[];
-  resolvedTags: Record<string, string>;
-  composeFiles: string[];
-  bakeTargets: Record<string, DockerBakeTarget>;
-  errors?: string[];
-}
-
 export async function calculateDockerSha(options: CalculateDockerShaOptions): Promise<CalculateDockerShaResult> {
   const logger = new Logger({
     verbose: options.verbose ?? false,
@@ -125,7 +82,7 @@ export async function calculateDockerSha(options: CalculateDockerShaOptions): Pr
         if (!missingEntries[key]) {
           missingEntries[key] = new Set<string>();
         }
-        return missingEntries[key]!;
+        return missingEntries[key] ?? new Set<string>();
       };
 
       let hasMissingFiles = false;
@@ -330,7 +287,7 @@ export async function calculateDockerSha(options: CalculateDockerShaOptions): Pr
         effectiveServiceFilter.add(service);
       }
 
-      servicesInOrder = servicesInOrder.filter((service) => effectiveServiceFilter!.has(service));
+      servicesInOrder = servicesInOrder.filter((service) => effectiveServiceFilter?.has(service) ?? false);
 
       logger.verbose(`Filtered services for calculation: ${servicesInOrder.join(", ")}`);
     }
@@ -421,8 +378,6 @@ export async function calculateDockerSha(options: CalculateDockerShaOptions): Pr
       console.log(asciiTree);
     }
 
-    // Service summary is now displayed in the variables table above
-
     const resolvedTagRecord = Object.fromEntries(resolvedTags.entries());
 
     return {
@@ -473,107 +428,4 @@ export async function calculateDockerSha(options: CalculateDockerShaOptions): Pr
   }
 }
 
-/**
- * Builds the string input for hashing based on various criteria.
- */
-async function buildHashInput(
-  bakeTarget: DockerBakeTarget,
-  calculateOn: DockerShaCalculateOnConfig | undefined,
-  resolvedTags: Map<string, string>,
-  projectDir: string,
-  logger: Logger,
-  serviceName: string,
-): Promise<string> {
-  const hashParts: string[] = [];
-
-  // 1. Dockerfile content
-  if (bakeTarget.dockerfile) {
-    try {
-      const dockerfilePath = join(bakeTarget.context ?? ".", bakeTarget.dockerfile);
-      const dockerfileContent = readFileSync(join(projectDir, dockerfilePath), "utf-8");
-      hashParts.push(`dockerfile:${dockerfileContent}`);
-      logger.logServiceProcessing(serviceName, "Added dockerfile content to hash");
-    } catch {
-      hashParts.push(`dockerfile-path:${bakeTarget.dockerfile}`);
-      logger.logServiceProcessing(serviceName, "Added dockerfile path to hash (content not readable)");
-    }
-  }
-
-  // 2. Build args
-  if (bakeTarget.args) {
-    const sortedArgs = Object.keys(bakeTarget.args).sort();
-    for (const key of sortedArgs) {
-      hashParts.push(`arg:${key}=${bakeTarget.args[key]}`);
-    }
-  }
-
-  // 3. Resolved dependency tags
-  if (bakeTarget.depends_on) {
-    const sortedDeps = [...bakeTarget.depends_on].sort();
-    for (const dep of sortedDeps) {
-      const resolvedTag = resolvedTags.get(dep);
-      if (resolvedTag) {
-        hashParts.push(`dep:${dep}=${resolvedTag}`);
-      }
-    }
-  }
-
-  // 4. Context TAG_VER values (if contexts reference other targets)
-  if (bakeTarget.contexts && typeof bakeTarget.contexts === "object") {
-    const sortedContexts = Object.keys(bakeTarget.contexts).sort();
-    for (const contextKey of sortedContexts) {
-      const contextValue = bakeTarget.contexts[contextKey];
-      // Check if the context value references another target's TAG_VER
-      const resolvedContextTag = resolvedTags.get(contextValue);
-      if (resolvedContextTag) {
-        hashParts.push(`context:${contextKey}=${resolvedContextTag}`);
-        logger.logServiceProcessing(serviceName, `Added context dependency: ${contextKey}=${resolvedContextTag}`);
-      } else {
-        // Include the context value itself in the hash
-        hashParts.push(`context:${contextKey}=${contextValue}`);
-      }
-    }
-  }
-
-  // 5. `calculate_on` criteria from docker-sha.yml
-  if (calculateOn) {
-    // Files
-    if (calculateOn.files) {
-      for (const filePath of calculateOn.files) {
-        try {
-          const fileContent = readFileSync(join(projectDir, filePath), "utf-8");
-          hashParts.push(`file:${filePath}:${fileContent}`);
-        } catch {
-          hashParts.push(`file-path:${filePath}`);
-        }
-      }
-    }
-
-    // JQ
-    if (calculateOn.jq) {
-      try {
-        const jqFileContent = readFileSync(join(projectDir, calculateOn.jq.filename), "utf-8");
-        hashParts.push(`jq:${calculateOn.jq.filename}:${calculateOn.jq.selector}:${jqFileContent}`);
-      } catch {
-        hashParts.push(`jq-path:${calculateOn.jq.filename}:${calculateOn.jq.selector}`);
-      }
-    }
-
-    // Period
-    if (calculateOn.period) {
-      if (typeof calculateOn.period === "string") {
-        hashParts.push(`period:${calculateOn.period}`);
-      } else if (typeof calculateOn.period === "object" && "unit" in calculateOn.period) {
-        const periodNumber = "number" in calculateOn.period ? calculateOn.period.number : "";
-        hashParts.push(`period:${calculateOn.period.unit}:${periodNumber}`);
-      }
-    }
-
-    // Always
-    if (calculateOn.always) {
-      hashParts.push("always:true");
-    }
-  }
-
-  return hashParts.join("\n");
-}
+export * from "./types.js";

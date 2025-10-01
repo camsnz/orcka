@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Logger } from "./logger.js";
 
 describe("Logger", () => {
-  let consoleSpy: any;
+  let consoleSpy: ReturnType<typeof vi.spyOn<Console, keyof Console>>;
 
   beforeEach(() => {
     consoleSpy = {

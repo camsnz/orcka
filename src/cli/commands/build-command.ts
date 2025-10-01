@@ -158,7 +158,7 @@ export async function handleBuildCommand(argv: string[]): Promise<void> {
 
       const servicesToStart = selectedServices.size > 0 ? Array.from(selectedServices) : undefined;
 
-      runComposeUp({
+      await runComposeUp({
         composeFiles: [...composeFiles, ensuredOverridePath],
         quiet,
         services: servicesToStart,

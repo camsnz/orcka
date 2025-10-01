@@ -146,5 +146,5 @@ export function findOrckaConfig(searchDir = ".", logger?: Logger): ConfigDiscove
 export function findDockerShaFile(searchDir: string): string | null {
   const discovery = new ConfigDiscovery();
   const result = discovery.findConfigFile(searchDir);
-  return result.found ? result.filePath! : null;
+  return result.found && result.filePath ? result.filePath : null;
 }

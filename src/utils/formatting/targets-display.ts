@@ -2,7 +2,7 @@
  * Utilities for displaying targets table with calculation criteria and tag_ver
  */
 
-import { Clout } from "@/cli/utilities/clout.js";
+import { Clout } from "@/cli/utilities/clout/index.js";
 import type { DockerShaCalculateOnConfig } from "../../types.js";
 
 export interface TargetDisplayData {
@@ -58,14 +58,6 @@ export function formatCalculationCriteria(calculateOn: DockerShaCalculateOnConfi
   }
 
   return flags.length > 0 ? flags.join("") : "A";
-}
-
-/**
- * Truncate text to fit within column width, adding ellipsis if needed
- */
-function truncateText(text: string, maxWidth: number): string {
-  if (text.length <= maxWidth) return text;
-  return text.slice(0, maxWidth - 3) + "...";
 }
 
 /**

@@ -3,7 +3,7 @@
  */
 
 import type { ValidationError, ValidationWarning } from "../../types.js";
-import { Clout } from "../utilities/clout.js";
+import { Clout } from "../utilities/clout/index.js";
 
 /**
  * Display validation errors in a consistent format

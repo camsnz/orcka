@@ -2,7 +2,7 @@
  * Logging utility for orcka CLI with support for verbose and quiet modes
  */
 
-import { Clout } from "@/cli/utilities/clout.js";
+import { Clout } from "@/cli/utilities/clout/index.js";
 
 interface LoggerOptions {
   verbose: boolean;

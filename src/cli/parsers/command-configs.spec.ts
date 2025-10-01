@@ -39,7 +39,7 @@ describe("command-configs", () => {
 
     it("should provide comprehensive examples", () => {
       expect(StatCommandConfig.examples).toBeInstanceOf(Array);
-      expect(StatCommandConfig.examples!.length).toBeGreaterThanOrEqual(5);
+      expect(StatCommandConfig.examples?.length).toBeGreaterThanOrEqual(5);
       expect(StatCommandConfig.examples).toContain("orcka stat");
       expect(StatCommandConfig.examples).toContain("orcka stat --dotfile services.dot");
       expect(StatCommandConfig.examples).toContain("orcka stat --ascii");
@@ -142,8 +142,8 @@ describe("command-configs", () => {
     it("should include representative examples", () => {
       expect(BuildCommandConfig.examples).toBeInstanceOf(Array);
       expect(BuildCommandConfig.examples).toContain("orcka build");
-      expect(BuildCommandConfig.examples!.some((example) => example.includes("--target"))).toBe(true);
-      expect(BuildCommandConfig.examples!.some((example) => example.includes("--pull-policy"))).toBe(true);
+      expect(BuildCommandConfig.examples?.some((example) => example.includes("--target"))).toBe(true);
+      expect(BuildCommandConfig.examples?.some((example) => example.includes("--pull-policy"))).toBe(true);
     });
   });
 
