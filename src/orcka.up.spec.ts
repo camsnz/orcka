@@ -40,14 +40,8 @@ describe("orcka CLI main - up command", () => {
 
     await expect(main()).resolves.toBeUndefined();
 
-    expect(mocks.checkImageAvailability).toHaveBeenCalledWith([
-      "registry/audit:123",
-      "registry/postgres:456",
-    ]);
-    expect(mocks.generateComposeOverridesYaml).toHaveBeenCalledWith(
-      ["audit-engine", "postgres"],
-      "never",
-    );
+    expect(mocks.checkImageAvailability).toHaveBeenCalledWith(["registry/audit:123", "registry/postgres:456"]);
+    expect(mocks.generateComposeOverridesYaml).toHaveBeenCalledWith(["audit-engine", "postgres"], "never");
     expect(mocks.runComposeUp).toHaveBeenCalledWith({
       composeFiles: [
         "/project/docker-compose.yml",

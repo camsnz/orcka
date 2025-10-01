@@ -63,17 +63,8 @@ export class AsciiTreeGenerator {
         const isLast = i === patternNodes.length - 1;
         const pattern = patternNodes[i];
 
-        output.push(
-          `${isLast ? "└── " : "├── "}${pattern.name}${this.formatRebuildCriteria(pattern)}`,
-        );
-        this.renderSubtree(
-          pattern,
-          nodes,
-          output,
-          isLast ? "    " : "│   ",
-          new Set(),
-          0,
-        );
+        output.push(`${isLast ? "└── " : "├── "}${pattern.name}${this.formatRebuildCriteria(pattern)}`);
+        this.renderSubtree(pattern, nodes, output, isLast ? "    " : "│   ", new Set(), 0);
       }
       output.push("");
     }
@@ -87,17 +78,8 @@ export class AsciiTreeGenerator {
         const isLast = i === rootNodes.length - 1;
         const root = rootNodes[i];
 
-        output.push(
-          `${isLast ? "└── " : "├── "}${root.name}${this.formatRebuildCriteria(root)}`,
-        );
-        this.renderSubtree(
-          root,
-          nodes,
-          output,
-          isLast ? "    " : "│   ",
-          new Set([root.name]),
-          0,
-        );
+        output.push(`${isLast ? "└── " : "├── "}${root.name}${this.formatRebuildCriteria(root)}`);
+        this.renderSubtree(root, nodes, output, isLast ? "    " : "│   ", new Set([root.name]), 0);
       }
     } else {
       output.push("⚠️  No clear root targets found");
@@ -109,9 +91,7 @@ export class AsciiTreeGenerator {
     output.push(`Total targets: ${Object.keys(nodes).length}`);
     output.push(`Root targets: ${rootNodes.length}`);
     output.push(`Pattern targets: ${patternNodes.length}`);
-    output.push(
-      `Targets with dependencies: ${Object.values(nodes).filter((n) => n.dependencies.length > 0).length}`,
-    );
+    output.push(`Targets with dependencies: ${Object.values(nodes).filter((n) => n.dependencies.length > 0).length}`);
 
     return output.join("\n");
   }
@@ -163,9 +143,7 @@ export class AsciiTreeGenerator {
     // Pattern targets are those that:
     // 1. Are depended upon by others
     // 2. Have their own dependencies
-    const patternTargets = allTargets.filter(
-      (name) => dependedUpon.has(name) && nodes[name].dependencies.length > 0,
-    );
+    const patternTargets = allTargets.filter((name) => dependedUpon.has(name) && nodes[name].dependencies.length > 0);
 
     // Mark pattern nodes
     for (const patternName of patternTargets) {
@@ -173,12 +151,8 @@ export class AsciiTreeGenerator {
     }
 
     return {
-      rootNodes: rootTargets
-        .map((name) => nodes[name])
-        .sort((a, b) => a.name.localeCompare(b.name)),
-      patternNodes: patternTargets
-        .map((name) => nodes[name])
-        .sort((a, b) => a.name.localeCompare(b.name)),
+      rootNodes: rootTargets.map((name) => nodes[name]).sort((a, b) => a.name.localeCompare(b.name)),
+      patternNodes: patternTargets.map((name) => nodes[name]).sort((a, b) => a.name.localeCompare(b.name)),
     };
   }
 
@@ -207,9 +181,7 @@ export class AsciiTreeGenerator {
 
       if (!depNode) {
         // Dependency not found in bake targets
-        output.push(
-          `${prefix}${isLast ? "└── " : "├── "}${depName} (external)`,
-        );
+        output.push(`${prefix}${isLast ? "└── " : "├── "}${depName} (external)`);
         continue;
       }
 
@@ -228,21 +200,12 @@ export class AsciiTreeGenerator {
       }
 
       // Normal dependency
-      output.push(
-        `${prefix}${isLast ? "└── " : "├── "}${depName}${this.formatRebuildCriteria(depNode)}`,
-      );
+      output.push(`${prefix}${isLast ? "└── " : "├── "}${depName}${this.formatRebuildCriteria(depNode)}`);
 
       if (depNode.dependencies.length > 0) {
         const newVisited = new Set([...visited, depName]);
         const newPrefix = prefix + (isLast ? "    " : "│   ");
-        this.renderSubtree(
-          depNode,
-          allNodes,
-          output,
-          newPrefix,
-          newVisited,
-          depth + 1,
-        );
+        this.renderSubtree(depNode, allNodes, output, newPrefix, newVisited, depth + 1);
       }
     }
   }

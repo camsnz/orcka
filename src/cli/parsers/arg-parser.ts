@@ -36,10 +36,7 @@ export interface CommandConfig {
 /**
  * Parse command line arguments based on configuration
  */
-export function parseArguments(
-  argv: string[],
-  config: CommandConfig,
-): ParsedArgs {
+export function parseArguments(argv: string[], config: CommandConfig): ParsedArgs {
   const result: ParsedArgs = {};
   const argMap = new Map<string, string>();
 
@@ -134,11 +131,8 @@ function showCommandHelp(config: CommandConfig): void {
   for (const [_, def] of Object.entries(config.args)) {
     const names = def.names.join(", ");
     const required = def.required ? " (required)" : "";
-    const defaultVal =
-      def.defaultValue !== undefined ? ` (default: ${def.defaultValue})` : "";
-    console.log(
-      `  ${names.padEnd(30)} ${def.description}${required}${defaultVal}`,
-    );
+    const defaultVal = def.defaultValue !== undefined ? ` (default: ${def.defaultValue})` : "";
+    console.log(`  ${names.padEnd(30)} ${def.description}${required}${defaultVal}`);
   }
 
   if (config.examples && config.examples.length > 0) {
@@ -197,15 +191,7 @@ export const Validators = {
     if (Array.isArray(value)) {
       return "Period unit must be a single value";
     }
-    const valid = [
-      "hours",
-      "days",
-      "weeks",
-      "months",
-      "quarters",
-      "years",
-      "none",
-    ];
+    const valid = ["hours", "days", "weeks", "months", "quarters", "years", "none"];
     if (!valid.includes(value)) {
       return `Must be one of: ${valid.join(", ")}`;
     }

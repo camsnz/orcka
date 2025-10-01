@@ -18,9 +18,7 @@ export async function handleModifyCommand(argv: string[]): Promise<void> {
     }
 
     if (!parsed.file || typeof parsed.file !== "string") {
-      console.error(
-        "Error: --file is required for modify command and must be a string",
-      );
+      console.error("Error: --file is required for modify command and must be a string");
       process.exit(1);
     }
 
@@ -39,9 +37,7 @@ export async function handleModifyCommand(argv: string[]): Promise<void> {
     }
 
     if (modifyResult.modifiedServices.length > 0) {
-      console.log(
-        `✅ Successfully modified ${modifyResult.modifiedServices.length} services:`,
-      );
+      console.log(`✅ Successfully modified ${modifyResult.modifiedServices.length} services:`);
       for (const service of modifyResult.modifiedServices) {
         console.log(`  - ${service}`);
       }

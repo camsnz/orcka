@@ -6,16 +6,9 @@ import {
 } from "@/cli/handlers/command-handlers.js";
 import { StatCommandConfig } from "@/cli/parsers/command-configs.js";
 import { Logger } from "@/utils/logging/logger.js";
-import {
-  reportImageAvailability,
-  resolveConfigFile,
-  runStatCalculation,
-} from "./shared.js";
+import { reportImageAvailability, resolveConfigFile, runStatCalculation } from "./shared.js";
 
-export async function handleStatCommand(
-  argv: string[],
-  options: { invokedByDefault?: boolean } = {},
-): Promise<void> {
+export async function handleStatCommand(argv: string[], options: { invokedByDefault?: boolean } = {}): Promise<void> {
   try {
     const parsed = parseCommandArguments(argv, StatCommandConfig);
 
@@ -25,8 +18,7 @@ export async function handleStatCommand(
     }
 
     const { verbose, quiet } = parseAndValidateCommonOptions(parsed);
-    const dotFile =
-      typeof parsed.dotfile === "string" ? parsed.dotfile : undefined;
+    const dotFile = typeof parsed.dotfile === "string" ? parsed.dotfile : undefined;
     const ascii = Boolean(parsed.ascii);
     const fileArg = typeof parsed.file === "string" ? parsed.file : undefined;
     const logger = new Logger({ verbose, quiet });

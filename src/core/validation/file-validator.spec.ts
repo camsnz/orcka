@@ -51,9 +51,7 @@ describe("file-validator", () => {
           result = segment;
         } else {
           // Relative path - append
-          result = result.endsWith("/")
-            ? result + segment
-            : result + "/" + segment;
+          result = result.endsWith("/") ? result + segment : result + "/" + segment;
         }
       }
       return result;
@@ -366,11 +364,7 @@ describe("file-validator", () => {
 
       mockExistsSync.mockReturnValue(true);
 
-      const errors = validateFileExistence(
-        config,
-        "/test/docker-sha.yml",
-        bakeConfigs,
-      );
+      const errors = validateFileExistence(config, "/test/docker-sha.yml", bakeConfigs);
 
       expect(errors).toEqual([]);
     });
@@ -434,9 +428,7 @@ describe("file-validator", () => {
       // Mock: first bake exists, second doesn't; frontend files exist, one backend file missing
       mockExistsSync.mockImplementation((path) => {
         const pathStr = path.toString();
-        return (
-          !pathStr.includes("override.hcl") && !pathStr.includes("missing.txt")
-        );
+        return !pathStr.includes("override.hcl") && !pathStr.includes("missing.txt");
       });
 
       const errors = validateFileExistence(config, "/app/docker-sha.yml");
@@ -444,16 +436,10 @@ describe("file-validator", () => {
       expect(errors).toHaveLength(2);
 
       // Should find missing bake file
-      expect(
-        errors.some((e) => e.message.includes("docker-bake.override.hcl")),
-      ).toBe(true);
+      expect(errors.some((e) => e.message.includes("docker-bake.override.hcl"))).toBe(true);
 
       // Should find missing backend file
-      expect(
-        errors.some(
-          (e) => e.target === "backend" && e.message.includes("missing.txt"),
-        ),
-      ).toBe(true);
+      expect(errors.some((e) => e.target === "backend" && e.message.includes("missing.txt"))).toBe(true);
     });
 
     it("should handle absolute and relative path resolution correctly", () => {

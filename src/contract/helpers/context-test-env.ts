@@ -34,9 +34,7 @@ export const createPersistentContextWorkspace = (
   return { path, prepare, cleanup };
 };
 
-export const createEphemeralContextWorkspace = (
-  prefix: string,
-): { path: string; cleanup: () => void } => {
+export const createEphemeralContextWorkspace = (prefix: string): { path: string; cleanup: () => void } => {
   const path = mkdtempSync(join(tmpdir(), `${prefix}-`));
 
   const cleanup = () => {

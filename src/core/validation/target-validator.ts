@@ -78,14 +78,8 @@ export function isVariableDeclaredInBakeConfigs(
  * @deprecated Use isVariableDeclaredInBakeConfigs instead
  * Legacy function that uses regex parsing - kept for backward compatibility
  */
-export function isVariableDeclaredInBakeFiles(
-  variableName: string,
-  bakeFileContents: Map<string, string>,
-): boolean {
-  const variablePattern = new RegExp(
-    `variable\\s+"${variableName}"\\s*\\{`,
-    "i",
-  );
+export function isVariableDeclaredInBakeFiles(variableName: string, bakeFileContents: Map<string, string>): boolean {
+  const variablePattern = new RegExp(`variable\\s+"${variableName}"\\s*\\{`, "i");
 
   for (const content of bakeFileContents.values()) {
     if (variablePattern.test(content)) {
@@ -107,9 +101,7 @@ export function validateTargetExistence(
 
   for (const [targetName] of Object.entries(config.targets)) {
     if (!allBakeTargets[targetName]) {
-      errors.push(
-        `Target '${targetName}' not found in any of the specified bake files.`,
-      );
+      errors.push(`Target '${targetName}' not found in any of the specified bake files.`);
     }
   }
 

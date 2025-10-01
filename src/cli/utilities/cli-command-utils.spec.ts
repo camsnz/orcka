@@ -50,9 +50,7 @@ describe("cli-command-utils", () => {
     });
 
     it("should call handleConflictingOptions when both are true", async () => {
-      const { handleConflictingOptions } = await import(
-        "../handlers/cli-error-handlers.js"
-      );
+      const { handleConflictingOptions } = await import("../handlers/cli-error-handlers.js");
 
       validateVerboseQuietOptions(true, true);
 
@@ -68,9 +66,7 @@ describe("cli-command-utils", () => {
     it("should return file argument when provided", () => {
       const result = resolveInputFile("custom.yml", false);
       expect(result).toBe("custom.yml");
-      expect(consoleSpy).toHaveBeenCalledWith(
-        "Using specified configuration file: custom.yml",
-      );
+      expect(consoleSpy).toHaveBeenCalledWith("Using specified configuration file: custom.yml");
     });
 
     it("should not log when quiet is true", () => {
@@ -79,9 +75,7 @@ describe("cli-command-utils", () => {
     });
 
     it("should auto-discover when no file argument provided", async () => {
-      const { ConfigDiscovery } = await import(
-        "../../core/config/config-discovery.js"
-      );
+      const { ConfigDiscovery } = await import("../../core/config/config-discovery.js");
       const mockDiscovery = {
         findConfigFile: vi.fn().mockReturnValue({
           found: true,
@@ -95,18 +89,12 @@ describe("cli-command-utils", () => {
       const result = resolveInputFile(undefined, false);
 
       expect(result).toBe("/project/orcka.yml");
-      expect(consoleSpy).toHaveBeenCalledWith(
-        "🔍 Found configuration: orcka.yml",
-      );
+      expect(consoleSpy).toHaveBeenCalledWith("🔍 Found configuration: orcka.yml");
     });
 
     it("should handle missing config file", async () => {
-      const { ConfigDiscovery } = await import(
-        "../../core/config/config-discovery.js"
-      );
-      const { handleMissingConfig } = await import(
-        "../handlers/cli-error-handlers.js"
-      );
+      const { ConfigDiscovery } = await import("../../core/config/config-discovery.js");
+      const { handleMissingConfig } = await import("../handlers/cli-error-handlers.js");
 
       const mockDiscovery = {
         findConfigFile: vi.fn().mockReturnValue({ found: false }),
@@ -141,9 +129,7 @@ describe("cli-command-utils", () => {
     });
 
     it("should handle failure with errors", async () => {
-      const { displayCommandErrors } = await import(
-        "../handlers/cli-error-handlers.js"
-      );
+      const { displayCommandErrors } = await import("../handlers/cli-error-handlers.js");
       const result: CommandExecutionResult = {
         success: false,
         errors: ["Error 1", "Error 2"],
@@ -153,17 +139,12 @@ describe("cli-command-utils", () => {
         handleCommandResult(result, "Test");
       }).toThrow("process.exit called");
 
-      expect(displayCommandErrors).toHaveBeenCalledWith(
-        ["Error 1", "Error 2"],
-        "Test",
-      );
+      expect(displayCommandErrors).toHaveBeenCalledWith(["Error 1", "Error 2"], "Test");
       expect(processExitSpy).toHaveBeenCalledWith(1);
     });
 
     it("should handle failure without errors", async () => {
-      const { displayCommandErrors } = await import(
-        "../handlers/cli-error-handlers.js"
-      );
+      const { displayCommandErrors } = await import("../handlers/cli-error-handlers.js");
       const result: CommandExecutionResult = { success: false };
 
       expect(() => {
@@ -229,9 +210,7 @@ describe("cli-command-utils", () => {
 
   describe("executeCommand", () => {
     it("should execute command successfully", async () => {
-      const { ConfigDiscovery } = await import(
-        "../../core/config/config-discovery.js"
-      );
+      const { ConfigDiscovery } = await import("../../core/config/config-discovery.js");
       const mockDiscovery = {
         findConfigFile: vi.fn().mockReturnValue({
           found: true,
@@ -251,12 +230,8 @@ describe("cli-command-utils", () => {
     });
 
     it("should handle command failure", async () => {
-      const { ConfigDiscovery } = await import(
-        "../../core/config/config-discovery.js"
-      );
-      const { displayCommandErrors } = await import(
-        "../handlers/cli-error-handlers.js"
-      );
+      const { ConfigDiscovery } = await import("../../core/config/config-discovery.js");
+      const { displayCommandErrors } = await import("../handlers/cli-error-handlers.js");
 
       const mockDiscovery = {
         findConfigFile: vi.fn().mockReturnValue({
@@ -276,10 +251,7 @@ describe("cli-command-utils", () => {
         await executeCommand("Test", config, mockExecutor);
       }).rejects.toThrow("process.exit called");
 
-      expect(displayCommandErrors).toHaveBeenCalledWith(
-        ["Command failed"],
-        "Test",
-      );
+      expect(displayCommandErrors).toHaveBeenCalledWith(["Command failed"], "Test");
       expect(processExitSpy).toHaveBeenCalledWith(1);
     });
   });
@@ -303,9 +275,7 @@ describe("cli-command-utils", () => {
       });
 
       it("should handle missing config file", async () => {
-        const { handleMissingConfig } = await import(
-          "../handlers/cli-error-handlers.js"
-        );
+        const { handleMissingConfig } = await import("../handlers/cli-error-handlers.js");
 
         const mockDiscovery = {
           findConfigFile: vi.fn().mockReturnValue({ found: false }),
@@ -337,9 +307,7 @@ describe("cli-command-utils", () => {
         const result = discovery.findConfigFileWithLogging(".", false);
 
         expect(result).toBe("/project/orcka.yml");
-        expect(consoleSpy).toHaveBeenCalledWith(
-          "🔍 Found configuration: orcka.yml",
-        );
+        expect(consoleSpy).toHaveBeenCalledWith("🔍 Found configuration: orcka.yml");
       });
 
       it("should not log when quiet is true", () => {
@@ -362,9 +330,7 @@ describe("cli-command-utils", () => {
 
   describe("integration scenarios", () => {
     it("should handle complete command flow", async () => {
-      const { ConfigDiscovery } = await import(
-        "../../core/config/config-discovery.js"
-      );
+      const { ConfigDiscovery } = await import("../../core/config/config-discovery.js");
       const mockDiscovery = {
         findConfigFile: vi.fn().mockReturnValue({
           found: true,
@@ -379,9 +345,7 @@ describe("cli-command-utils", () => {
 
       await executeCommand("Integration", config, mockExecutor, "All done!");
 
-      expect(consoleSpy).toHaveBeenCalledWith(
-        "🔍 Found configuration: orcka.yml",
-      );
+      expect(consoleSpy).toHaveBeenCalledWith("🔍 Found configuration: orcka.yml");
       expect(consoleSpy).toHaveBeenCalledWith("✅ All done!");
       expect(mockExecutor).toHaveBeenCalledWith("/project/orcka.yml", config);
     });

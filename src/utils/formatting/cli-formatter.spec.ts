@@ -25,9 +25,7 @@ describe("CLIFormatter", () => {
     });
 
     it("truncates at start", () => {
-      expect(
-        truncate("hello world", 8, { strategy: "start", ellipsis: "..." }),
-      ).toBe("...world");
+      expect(truncate("hello world", 8, { strategy: "start", ellipsis: "..." })).toBe("...world");
     });
 
     it("truncates in middle", () => {
@@ -40,15 +38,11 @@ describe("CLIFormatter", () => {
     });
 
     it("uses custom ellipsis", () => {
-      expect(
-        truncate("hello world", 8, { strategy: "end", ellipsis: "…" }),
-      ).toBe("hello w…");
+      expect(truncate("hello world", 8, { strategy: "end", ellipsis: "…" })).toBe("hello w…");
     });
 
     it("handles ellipsis longer than available space", () => {
-      expect(truncate("hello", 3, { strategy: "end", ellipsis: "..." })).toBe(
-        "...",
-      );
+      expect(truncate("hello", 3, { strategy: "end", ellipsis: "..." })).toBe("...");
     });
   });
 
@@ -94,9 +88,7 @@ describe("CLIFormatter", () => {
     });
 
     it("returns status with label", () => {
-      expect(status("success", "All tests passed")).toBe(
-        `${DEFAULT_SYMBOLS.success} All tests passed`,
-      );
+      expect(status("success", "All tests passed")).toBe(`${DEFAULT_SYMBOLS.success} All tests passed`);
     });
   });
 

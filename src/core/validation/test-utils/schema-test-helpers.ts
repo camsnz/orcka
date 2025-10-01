@@ -17,16 +17,12 @@ export const createProject = (
   ...overrides,
 });
 
-export const createTarget = (
-  overrides: Partial<DockerShaTarget> = {},
-): DockerShaTarget => ({
+export const createTarget = (overrides: Partial<DockerShaTarget> = {}): DockerShaTarget => ({
   ...defaultTarget,
   ...overrides,
 });
 
-export const createConfig = (
-  overrides: Partial<DockerShaConfig> = {},
-): DockerShaConfig => ({
+export const createConfig = (overrides: Partial<DockerShaConfig> = {}): DockerShaConfig => ({
   project: createProject(overrides.project ?? {}),
   targets: overrides.targets ?? {},
 });

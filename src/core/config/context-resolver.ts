@@ -1,9 +1,5 @@
 import { dirname, resolve } from "node:path";
-import type {
-  DockerBakeConfig,
-  DockerShaConfig,
-  DockerShaTarget,
-} from "../../types.js";
+import type { DockerBakeConfig, DockerShaConfig, DockerShaTarget } from "../../types.js";
 
 /**
  * Context resolution utility for docker-sha configuration
@@ -64,10 +60,7 @@ export class ContextResolver {
     const bakeTarget = this.findBakeTarget(targetName);
     if (bakeTarget?.dockerfile) {
       // Get the directory containing the dockerfile
-      const dockerfilePath = resolve(
-        this.getOrckaContext(),
-        bakeTarget.dockerfile,
-      );
+      const dockerfilePath = resolve(this.getOrckaContext(), bakeTarget.dockerfile);
       return dirname(dockerfilePath);
     }
     // Fallback to orcka context if dockerfile not found
@@ -101,9 +94,7 @@ export class ContextResolver {
   /**
    * Finds the bake target configuration for a given target name
    */
-  private findBakeTarget(
-    targetName: string,
-  ): { dockerfile?: string; context?: string } | null {
+  private findBakeTarget(targetName: string): { dockerfile?: string; context?: string } | null {
     for (const bakeConfig of this.bakeConfigs.values()) {
       if (bakeConfig.target?.[targetName]) {
         return bakeConfig.target[targetName];
@@ -127,11 +118,7 @@ export class ContextResolver {
   /**
    * Resolves a file path relative to the target's context
    */
-  resolveFilePath(
-    targetName: string,
-    target: DockerShaTarget,
-    filePath: string,
-  ): string {
+  resolveFilePath(targetName: string, target: DockerShaTarget, filePath: string): string {
     const targetContext = this.resolveTargetContext(targetName, target);
     return resolve(targetContext, filePath);
   }

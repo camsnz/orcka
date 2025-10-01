@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  setupOrckaTestHarness,
-  ExitError,
-} from "@/test-utils/orcka-cli-test-harness.js";
+import { setupOrckaTestHarness, ExitError } from "@/test-utils/orcka-cli-test-harness.js";
 
 const harness = setupOrckaTestHarness();
 
@@ -47,10 +44,7 @@ describe("orcka CLI main - write command", () => {
         writeOutput: true,
       }),
     );
-    expect(mocks.generateComposeOverridesYaml).toHaveBeenCalledWith(
-      ["web"],
-      "always",
-    );
+    expect(mocks.generateComposeOverridesYaml).toHaveBeenCalledWith(["web"], "always");
     expect(mocks.writeFileSync).toHaveBeenCalledWith(
       expect.stringContaining(".orcka/docker-compose.orcka.override.yml"),
       "services:\n  web:\n    pull_policy: never\n",
@@ -60,15 +54,7 @@ describe("orcka CLI main - write command", () => {
 
   it("uses provided output path for write command", async () => {
     const { main, mocks } = await harness.loadCli();
-    process.argv = [
-      "node",
-      "orcka",
-      "write",
-      "--file",
-      "config.yml",
-      "--output",
-      "custom.yml",
-    ];
+    process.argv = ["node", "orcka", "write", "--file", "config.yml", "--output", "custom.yml"];
 
     mocks.parseArgumentsMock.mockReturnValue({
       help: false,
@@ -99,10 +85,7 @@ describe("orcka CLI main - write command", () => {
 
     await expect(main()).resolves.toBeUndefined();
 
-    expect(mocks.generateComposeOverridesYaml).toHaveBeenCalledWith(
-      ["api", "worker"],
-      "never",
-    );
+    expect(mocks.generateComposeOverridesYaml).toHaveBeenCalledWith(["api", "worker"], "never");
     expect(mocks.writeFileSync).toHaveBeenCalledWith(
       "custom.yml",
       "services:\n  web:\n    pull_policy: never\n",

@@ -5,10 +5,7 @@
 
 import { writeFileSync } from "node:fs";
 import type { DependencyTree } from "../../core/dependencies/dependency-calculator.js";
-import type {
-  DockerShaCalculateOnConfig,
-  DockerShaConfig,
-} from "../../types.js";
+import type { DockerShaCalculateOnConfig, DockerShaConfig } from "../../types.js";
 
 /**
  * Configuration for DOT file generation
@@ -51,18 +48,12 @@ export function generateDotFile(
   // DOT file header
   lines.push("digraph ServiceDependencies {");
   lines.push(`  rankdir=${dotConfig.rankDirection};`);
-  lines.push(
-    `  node [shape=${dotConfig.nodeShape}, style="${dotConfig.nodeStyle}"];`,
-  );
+  lines.push(`  node [shape=${dotConfig.nodeShape}, style="${dotConfig.nodeStyle}"];`);
   lines.push("");
 
   // Add nodes with styling based on calculate_on criteria
   for (const [serviceName, shaTarget] of Object.entries(config.targets)) {
-    const nodeDefinition = generateNodeDefinition(
-      serviceName,
-      shaTarget.calculate_on,
-      dotConfig,
-    );
+    const nodeDefinition = generateNodeDefinition(serviceName, shaTarget.calculate_on, dotConfig);
     lines.push(nodeDefinition);
   }
 
@@ -86,9 +77,7 @@ export function generateNodeDefinition(
 ): string {
   const criteria = extractRebuildCriteria(calculateOn);
   const criteriaText = criteria.length > 0 ? `\\n(${criteria.join(", ")})` : "";
-  const nodeColor = calculateOn?.always
-    ? config.alwaysColor
-    : config.defaultColor;
+  const nodeColor = calculateOn?.always ? config.alwaysColor : config.defaultColor;
 
   return `  "${serviceName}" [label="${serviceName}${criteriaText}", fillcolor=${nodeColor}];`;
 }
@@ -96,9 +85,7 @@ export function generateNodeDefinition(
 /**
  * Extracts rebuild criteria from calculate_on configuration for display
  */
-export function extractRebuildCriteria(
-  calculateOn: DockerShaCalculateOnConfig | undefined,
-): string[] {
+export function extractRebuildCriteria(calculateOn: DockerShaCalculateOnConfig | undefined): string[] {
   if (!calculateOn) return [];
 
   const criteria: string[] = [];
@@ -125,9 +112,7 @@ export function extractRebuildCriteria(
 /**
  * Formats period configuration for display in DOT file
  */
-export function formatPeriodCriteria(
-  period: string | { unit: string; number: number } | { unit: "none" },
-): string {
+export function formatPeriodCriteria(period: string | { unit: string; number: number } | { unit: "none" }): string {
   if (typeof period === "string") {
     return period;
   }
@@ -146,9 +131,7 @@ export function formatPeriodCriteria(
 /**
  * Generates dependency edges from the dependency tree
  */
-export function generateDependencyEdges(
-  dependencyTree: DependencyTree,
-): string[] {
+export function generateDependencyEdges(dependencyTree: DependencyTree): string[] {
   const edges: string[] = [];
 
   for (const [serviceName, node] of dependencyTree.nodes) {
@@ -163,9 +146,7 @@ export function generateDependencyEdges(
 /**
  * Converts DependencyTree to a simple dependency map for ASCII tree generation
  */
-export function buildDependencyMap(
-  dependencyTree: DependencyTree,
-): Record<string, string[]> {
+export function buildDependencyMap(dependencyTree: DependencyTree): Record<string, string[]> {
   const dependencyMap: Record<string, string[]> = {};
 
   for (const [serviceName, node] of dependencyTree.nodes) {
@@ -181,10 +162,7 @@ export function buildDependencyMap(
 export function validateDotConfig(config: DotFileConfig): boolean {
   const validRankDirections = ["LR", "TB", "RL", "BT"];
 
-  if (
-    config.rankDirection &&
-    !validRankDirections.includes(config.rankDirection)
-  ) {
+  if (config.rankDirection && !validRankDirections.includes(config.rankDirection)) {
     return false;
   }
 
@@ -194,9 +172,7 @@ export function validateDotConfig(config: DotFileConfig): boolean {
 /**
  * Creates a DOT file configuration with defaults
  */
-export function createDotConfig(
-  overrides: Partial<DotFileConfig> = {},
-): DotFileConfig {
+export function createDotConfig(overrides: Partial<DotFileConfig> = {}): DotFileConfig {
   return {
     ...DEFAULT_DOT_CONFIG,
     ...overrides,

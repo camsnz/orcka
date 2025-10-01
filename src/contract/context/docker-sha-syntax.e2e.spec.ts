@@ -2,10 +2,7 @@ import { execSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import {
-  createPersistentContextWorkspace,
-  orckaBin,
-} from "../helpers/context-test-env";
+import { createPersistentContextWorkspace, orckaBin } from "../helpers/context-test-env";
 
 describe("orcka.yml context handling", () => {
   const workspace = createPersistentContextWorkspace("context-syntax-test");
@@ -68,9 +65,7 @@ targets: {}
           throw new Error(`Expected validation to fail for ${testCase.name}`);
         } catch (error: unknown) {
           const execError = error as { stdout?: string; message?: string };
-          expect(execError.stdout || execError.message).toContain(
-            testCase.expectedError,
-          );
+          expect(execError.stdout || execError.message).toContain(testCase.expectedError);
         }
       }
     });

@@ -50,9 +50,7 @@ export function safeReadFile(filePath: string): FileResult<string> {
 /**
  * Parse HCL file synchronously for validation purposes using regex extraction
  */
-export function parseHclForValidation(
-  filePath: string,
-): FileResult<Record<string, unknown>> {
+export function parseHclForValidation(filePath: string): FileResult<Record<string, unknown>> {
   const fileResult = safeReadFile(filePath);
   if (!fileResult.success) {
     return fileResult;
@@ -114,9 +112,7 @@ export function parseHclForValidation(
         }
 
         const fullTargetBody = hclContent.substring(startIndex, endIndex);
-        const contextsMatch = fullTargetBody.match(
-          /contexts\s*=\s*\{([^}]*)\}/,
-        );
+        const contextsMatch = fullTargetBody.match(/contexts\s*=\s*\{([^}]*)\}/);
         if (contextsMatch) {
           const contextsBody = contextsMatch[1];
           const contexts: Record<string, string> = {};

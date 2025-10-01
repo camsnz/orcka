@@ -1,16 +1,8 @@
-import {
-  handleCommandHelp,
-  parseAndValidateCommonOptions,
-} from "@/cli/handlers/command-handlers.js";
+import { handleCommandHelp, parseAndValidateCommonOptions } from "@/cli/handlers/command-handlers.js";
 import { UpCommandConfig } from "@/cli/parsers/command-configs.js";
 import { Logger } from "@/utils/logging/logger.js";
 import { execSync } from "node:child_process";
-import {
-  parseWithPositionals,
-  resolveComposeFilesPaths,
-  resolveConfigFile,
-  runStatCalculation,
-} from "./shared.js";
+import { parseWithPositionals, resolveComposeFilesPaths, resolveConfigFile, runStatCalculation } from "./shared.js";
 
 const DOWN_HELP_TEXT = `
 Usage: orcka down [options] [services...]
@@ -66,21 +58,13 @@ export async function handleDownCommand(argv: string[]): Promise<void> {
       quiet,
     });
 
-    const servicesToStop =
-      selectedServices.size > 0 ? Array.from(selectedServices) : undefined;
+    const servicesToStop = selectedServices.size > 0 ? Array.from(selectedServices) : undefined;
 
     const composeArgs = composeFiles.flatMap((f) => ["-f", f]);
     const volumesArg = removeVolumes ? ["--volumes"] : [];
     const servicesArg = servicesToStop || [];
 
-    const downCommand = [
-      "docker",
-      "compose",
-      ...composeArgs,
-      "down",
-      ...volumesArg,
-      ...servicesArg,
-    ];
+    const downCommand = ["docker", "compose", ...composeArgs, "down", ...volumesArg, ...servicesArg];
 
     if (verbose) {
       logger.verbose(`Running: ${downCommand.join(" ")}`);

@@ -14,10 +14,7 @@ import { findOrckaConfig } from "../config/config-discovery.js";
 import { validateBakeFileDependencies } from "./bake-validator.js";
 import { validateDependencies } from "./dependency-validator.js";
 import { validateFileExistence } from "./file-validator.js";
-import {
-  validateRequiredTopLevelFields,
-  validateSchema,
-} from "./schema-validator.js";
+import { validateRequiredTopLevelFields, validateSchema } from "./schema-validator.js";
 import { generateWarnings } from "./warning-generator.js";
 
 /**
@@ -25,9 +22,7 @@ import { generateWarnings } from "./warning-generator.js";
  * @param directory - Directory to search in (defaults to current directory)
  * @returns Path to found configuration file or null
  */
-export function findDockerShaFile(
-  directory: string = process.cwd(),
-): string | null {
+export function findDockerShaFile(directory: string = process.cwd()): string | null {
   const result = findOrckaConfig(directory);
   return result.found && result.filePath ? result.filePath : null;
 }
@@ -47,11 +42,10 @@ export async function parseBakeConfigs(
   }
 
   // Use centralized HCL parser with silent fallback for validation
-  const parseResults = await HclParser.parseHclFilesFromContext(
-    contextDir,
-    config.project.bake,
-    { useFallback: true, silent: true },
-  );
+  const parseResults = await HclParser.parseHclFilesFromContext(contextDir, config.project.bake, {
+    useFallback: true,
+    silent: true,
+  });
 
   // Convert parse results to the expected format
   return extractBakeConfigs(parseResults);
@@ -62,9 +56,7 @@ export async function parseBakeConfigs(
  * @param filePath - Path to the docker-sha.yml file
  * @returns ValidationResult with errors and warnings
  */
-export async function validateDockerShaFile(
-  filePath: string,
-): Promise<ValidationResult> {
+export async function validateDockerShaFile(filePath: string): Promise<ValidationResult> {
   const errors: ValidationError[] = [];
   const warnings: ValidationWarning[] = [];
 
@@ -104,19 +96,14 @@ export async function validateDockerShaFile(
 
     // Only validate bake file dependencies if we have targets that need validation
     // This prevents breaking existing tests that don't expect this level of validation
-    const needsBakeValidation =
-      Object.keys(config.targets || {}).length > 0 && config.project?.bake;
+    const needsBakeValidation = Object.keys(config.targets || {}).length > 0 && config.project?.bake;
     if (needsBakeValidation) {
-      const bakeErrors = validateBakeFileDependencies(
-        config,
-        dirname(resolve(filePath)),
-      );
+      const bakeErrors = validateBakeFileDependencies(config, dirname(resolve(filePath)));
       // Only add bake errors if they're about missing targets or cycles, not missing files
       const relevantErrors = bakeErrors.filter(
         (error) =>
-          error.message.includes(
-            "not found in any of the specified bake files",
-          ) || error.message.includes("Cyclic dependency found"),
+          error.message.includes("not found in any of the specified bake files") ||
+          error.message.includes("Cyclic dependency found"),
       );
       errors.push(...relevantErrors);
     }

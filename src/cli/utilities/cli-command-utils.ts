@@ -3,11 +3,7 @@
  */
 
 import { ConfigDiscovery } from "../../core/config/config-discovery.js";
-import {
-  displayCommandErrors,
-  handleConflictingOptions,
-  handleMissingConfig,
-} from "../handlers/cli-error-handlers.js";
+import { displayCommandErrors, handleConflictingOptions, handleMissingConfig } from "../handlers/cli-error-handlers.js";
 import { Clout } from "./clout.js";
 
 /**
@@ -31,26 +27,16 @@ export interface CommandExecutionResult {
 /**
  * Validate conflicting verbose/quiet options
  */
-export function validateVerboseQuietOptions(
-  verbose: boolean,
-  quiet: boolean,
-): void {
+export function validateVerboseQuietOptions(verbose: boolean, quiet: boolean): void {
   if (verbose && quiet) {
-    handleConflictingOptions(
-      "--verbose",
-      "--quiet",
-      "Error: --verbose and --quiet options cannot be used together",
-    );
+    handleConflictingOptions("--verbose", "--quiet", "Error: --verbose and --quiet options cannot be used together");
   }
 }
 
 /**
  * Resolve input file from arguments or auto-discovery
  */
-export function resolveInputFile(
-  fileArg: string | undefined,
-  quiet = false,
-): string {
+export function resolveInputFile(fileArg: string | undefined, quiet = false): string {
   if (fileArg) {
     // User specified a file, use it directly
     if (!quiet) {
@@ -113,9 +99,7 @@ export function parseBooleanOptions(result: Record<string, unknown>): {
 /**
  * Extract file argument from command result
  */
-export function extractFileArgument(
-  result: Record<string, unknown>,
-): string | undefined {
+export function extractFileArgument(result: Record<string, unknown>): string | undefined {
   return typeof result.file === "string" ? result.file : undefined;
 }
 

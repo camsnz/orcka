@@ -44,10 +44,7 @@ function formatMissingIndicator(
 /**
  * Display the files section using the standard health-check inspired layout
  */
-export function displayFilesSection(
-  files: FilesSectionData,
-  options: FilesDisplayOptions = {},
-): void {
+export function displayFilesSection(files: FilesSectionData, options: FilesDisplayOptions = {}): void {
   const header = options.header ?? "Reading files";
   const emoji = options.emoji ?? "✅";
 
@@ -62,20 +59,12 @@ export function displayFilesSection(
 
     if (entries.length === 1) {
       const entry = entries[0];
-      const missingIndicator = formatMissingIndicator(
-        key,
-        entry,
-        options.missingEntries,
-      );
+      const missingIndicator = formatMissingIndicator(key, entry, options.missingEntries);
       console.log(Clout.bullet(`${label}: ${entry}${missingIndicator}`));
     } else {
       console.log(Clout.bullet(`${label}:`));
       for (const entry of entries) {
-        const missingIndicator = formatMissingIndicator(
-          key,
-          entry,
-          options.missingEntries,
-        );
+        const missingIndicator = formatMissingIndicator(key, entry, options.missingEntries);
         console.log(Clout.dash(`${entry}${missingIndicator}`));
       }
     }

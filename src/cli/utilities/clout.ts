@@ -1,6 +1,6 @@
 /**
  * Clout - Command Line OUT formatting utility
- * 
+ *
  * Provides comprehensive text formatting and layout functions for rich CLI output.
  */
 
@@ -46,10 +46,7 @@ function getTerminalWidth(): number {
 /**
  * Apply padding to all sides
  */
-function applyPadding(
-  padding: PaddingOptions | undefined,
-  defaultValue: number = 0,
-): Required<PaddingOptions> {
+function applyPadding(padding: PaddingOptions | undefined, defaultValue: number = 0): Required<PaddingOptions> {
   return {
     top: padding?.top ?? defaultValue,
     bottom: padding?.bottom ?? defaultValue,
@@ -129,11 +126,7 @@ function wrapText(text: string, width: number): string[] {
 /**
  * Apply indentation to text lines
  */
-function applyIndent(
-  lines: string[],
-  indent: number = 0,
-  hangingIndent: number = 0,
-): string[] {
+function applyIndent(lines: string[], indent: number = 0, hangingIndent: number = 0): string[] {
   if (indent === 0 && hangingIndent === 0) {
     return lines;
   }
@@ -172,13 +165,7 @@ function applyMargin(lines: string[], margin: Required<PaddingOptions>): string[
  * Format text with comprehensive options
  */
 export function formatText(text: string, options: TextOptions = {}): string[] {
-  const {
-    width = getTerminalWidth(),
-    align = "left",
-    indent = 0,
-    hangingIndent = 0,
-    margin,
-  } = options;
+  const { width = getTerminalWidth(), align = "left", indent = 0, hangingIndent = 0, margin } = options;
 
   // Calculate effective width (accounting for indent)
   const effectiveWidth = width - indent - hangingIndent;
@@ -280,15 +267,7 @@ export function box(
   text: string,
   options: BoxOptions & { rounded?: boolean; title?: string; emoji?: string } = {},
 ): string {
-  const {
-    char = "-",
-    width = getTerminalWidth(),
-    padding,
-    align = "left",
-    rounded = false,
-    title,
-    emoji,
-  } = options;
+  const { char = "-", width = getTerminalWidth(), padding, align = "left", rounded = false, title, emoji } = options;
 
   const paddingValues = applyPadding(padding, 0);
   const result: string[] = [];
@@ -303,13 +282,13 @@ export function box(
 
   // Top border with optional title and emoji
   if (title || emoji) {
-    const titleText = emoji ? `${emoji} ${title || ""}` : (title || "");
+    const titleText = emoji ? `${emoji} ${title || ""}` : title || "";
     const padding = 1; // Space around title
     const titleSection = ` ${titleText} `;
     const remainingWidth = width - titleSection.length - 2; // -2 for corners
-    
+
     result.push(
-      `${topLeft}${horizontal.repeat(padding)}${titleText}${horizontal.repeat(Math.max(0, remainingWidth - padding + 2))}${topRight}`
+      `${topLeft}${horizontal.repeat(padding)}${titleText}${horizontal.repeat(Math.max(0, remainingWidth - padding + 2))}${topRight}`,
     );
   } else {
     result.push(`${topLeft}${horizontal.repeat(width - 2)}${topRight}`);
@@ -367,11 +346,7 @@ export function heading(
   const prefix = level === 1 ? "" : level === 2 ? "## " : "### ";
   const formattedText = prefix + text;
 
-  result.push(
-    align === "center"
-      ? padText(formattedText, getTerminalWidth(), "center")
-      : formattedText,
-  );
+  result.push(align === "center" ? padText(formattedText, getTerminalWidth(), "center") : formattedText);
 
   if (underline) {
     const underlineLength = formattedText.length;
@@ -439,14 +414,7 @@ export function table(
     ellipsis?: string;
   } = {},
 ): string {
-  const {
-    columnWidths,
-    align,
-    border = true,
-    useConsoleTable = false,
-    truncate = false,
-    ellipsis = "...",
-  } = options;
+  const { columnWidths, align, border = true, useConsoleTable = false, truncate = false, ellipsis = "..." } = options;
 
   // Use console.table if requested and it's available
   if (useConsoleTable && typeof console.table === "function") {
@@ -468,10 +436,7 @@ export function table(
   const widths =
     columnWidths ||
     headers.map((header, i) => {
-      const maxContentWidth = Math.max(
-        header.length,
-        ...rows.map((row) => (row[i] || "").length),
-      );
+      const maxContentWidth = Math.max(header.length, ...rows.map((row) => (row[i] || "").length));
       return maxContentWidth + 2; // Add padding
     });
 
@@ -497,7 +462,12 @@ export function table(
 
   // Top border
   if (border) {
-    result.push(line("-", widths.reduce((sum, w) => sum + w, widths.length + 1)));
+    result.push(
+      line(
+        "-",
+        widths.reduce((sum, w) => sum + w, widths.length + 1),
+      ),
+    );
   }
 
   // Headers
@@ -505,7 +475,12 @@ export function table(
 
   // Header separator
   if (border) {
-    result.push(line("-", widths.reduce((sum, w) => sum + w, widths.length + 1)));
+    result.push(
+      line(
+        "-",
+        widths.reduce((sum, w) => sum + w, widths.length + 1),
+      ),
+    );
   }
 
   // Rows
@@ -515,7 +490,12 @@ export function table(
 
   // Bottom border
   if (border) {
-    result.push(line("-", widths.reduce((sum, w) => sum + w, widths.length + 1)));
+    result.push(
+      line(
+        "-",
+        widths.reduce((sum, w) => sum + w, widths.length + 1),
+      ),
+    );
   }
 
   return result.join("\n");
@@ -524,10 +504,7 @@ export function table(
 /**
  * Create a status line with icon
  */
-export function statusLine(
-  type: "success" | "error" | "warning" | "info",
-  message: string,
-): string {
+export function statusLine(type: "success" | "error" | "warning" | "info", message: string): string {
   const icons = {
     success: "✅",
     error: "❌",
@@ -590,21 +567,21 @@ export const symbols = {
   info: "ℹ️",
   checkmark: "✓",
   cross: "✗",
-  
-  // Action symbols  
+
+  // Action symbols
   arrow: "→",
   rightArrow: "→",
   leftArrow: "←",
   upArrow: "↑",
   downArrow: "↓",
-  
+
   // List symbols
   bullet: "•",
   dash: "-",
   star: "✱",
   circle: "○",
   filledCircle: "●",
-  
+
   // Emojis
   clipboard: "📋",
   rocket: "🚀",

@@ -40,9 +40,7 @@ export class DockerBakeExecutor {
   /**
    * Execute docker buildx bake command with orcka configuration
    */
-  async executeBake(
-    options: BakeExecutionOptions,
-  ): Promise<BakeExecutionResult> {
+  async executeBake(options: BakeExecutionOptions): Promise<BakeExecutionResult> {
     try {
       // 1. Parse orcka configuration to get bake files
       const config = await this.parseOrckaConfig(options.configFile);
@@ -79,9 +77,7 @@ export class DockerBakeExecutor {
     // Support both YAML and HCL formats
     if (configFile.endsWith(".hcl")) {
       // health-checks: ignore TODO until 2025-10-04      // TODO: Re-enable HCL parsing when async handling is implemented
-      throw new Error(
-        "HCL config files are temporarily not supported. Please use YAML format.",
-      );
+      throw new Error("HCL config files are temporarily not supported. Please use YAML format.");
     } else {
       return yamlParse(content) as DockerShaConfig;
     }
@@ -90,10 +86,7 @@ export class DockerBakeExecutor {
   /**
    * Build docker buildx bake command arguments
    */
-  private buildBakeCommand(
-    config: DockerShaConfig,
-    options: BakeExecutionOptions,
-  ): string[] {
+  private buildBakeCommand(config: DockerShaConfig, options: BakeExecutionOptions): string[] {
     const command = ["docker", "buildx", "bake"];
     const configDir = dirname(options.configFile);
     const projectConfig = config.project ?? { name: "orcka", bake: [] };
@@ -139,10 +132,7 @@ export class DockerBakeExecutor {
     }
 
     // Add generated HCL file with calculated tags
-    const generatedHclPath = resolveTagsOutputPath(
-      projectContext,
-      projectConfig,
-    );
+    const generatedHclPath = resolveTagsOutputPath(projectContext, projectConfig);
     if (existsSync(generatedHclPath)) {
       command.push("--file", generatedHclPath);
       this.logger.verbose(`📄 Using generated HCL: ${generatedHclPath}`);
@@ -151,11 +141,7 @@ export class DockerBakeExecutor {
     }
 
     const targets =
-      options.targets && options.targets.length > 0
-        ? options.targets
-        : options.target
-          ? [options.target]
-          : [];
+      options.targets && options.targets.length > 0 ? options.targets : options.target ? [options.target] : [];
 
     if (targets.length > 0) {
       for (const target of targets) {
@@ -173,10 +159,7 @@ export class DockerBakeExecutor {
   /**
    * Execute the docker buildx bake command
    */
-  private async runBakeCommand(
-    command: string[],
-    options: BakeExecutionOptions,
-  ): Promise<BakeExecutionResult> {
+  private async runBakeCommand(command: string[], options: BakeExecutionOptions): Promise<BakeExecutionResult> {
     return new Promise((resolve) => {
       const [cmd, ...args] = command;
 
@@ -218,9 +201,7 @@ export class DockerBakeExecutor {
       });
 
       child.on("error", (err) => {
-        this.logger.error(
-          `❌ Failed to start docker buildx bake: ${err.message}`,
-        );
+        this.logger.error(`❌ Failed to start docker buildx bake: ${err.message}`);
         resolve({
           success: false,
           exitCode: 1,
@@ -255,10 +236,7 @@ export class DockerBakeExecutor {
 /**
  * Convenience function for executing docker bake
  */
-export async function executeBake(
-  options: BakeExecutionOptions,
-  logger: Logger,
-): Promise<BakeExecutionResult> {
+export async function executeBake(options: BakeExecutionOptions, logger: Logger): Promise<BakeExecutionResult> {
   const executor = new DockerBakeExecutor(logger);
   return executor.executeBake(options);
 }

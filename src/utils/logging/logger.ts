@@ -62,9 +62,7 @@ export class Logger {
   /**
    * Log service generation summary
    */
-  logServiceSummary(
-    services: Array<{ name: string; varName: string; imageTag: string }>,
-  ): void {
+  logServiceSummary(services: Array<{ name: string; varName: string; imageTag: string }>): void {
     if (this.options.quiet) return;
 
     if (services.length === 0) {
@@ -72,27 +70,17 @@ export class Logger {
       return;
     }
 
-    this.info(
-      `Generated ${services.length} service tag${services.length === 1 ? "" : "s"}:`,
-    );
+    this.info(`Generated ${services.length} service tag${services.length === 1 ? "" : "s"}:`);
 
     // Sort services alphabetically by varName
-    const sortedServices = [...services].sort((a, b) =>
-      a.varName.localeCompare(b.varName),
-    );
+    const sortedServices = [...services].sort((a, b) => a.varName.localeCompare(b.varName));
 
     // Find the maximum length of varName for alignment, considering truncation
-    const maxVarNameLength = Math.min(
-      66,
-      Math.max(...sortedServices.map((s) => s.varName.length)),
-    );
+    const maxVarNameLength = Math.min(66, Math.max(...sortedServices.map((s) => s.varName.length)));
 
     for (const service of sortedServices) {
       // Truncate varName if longer than 66 characters
-      const displayVarName =
-        service.varName.length > 66
-          ? `${service.varName.substring(0, 63)}...`
-          : service.varName;
+      const displayVarName = service.varName.length > 66 ? `${service.varName.substring(0, 63)}...` : service.varName;
 
       // Calculate padding needed for alignment
       const padding = maxVarNameLength - displayVarName.length;
@@ -105,11 +93,7 @@ export class Logger {
   /**
    * Log detailed service processing information
    */
-  logServiceProcessing(
-    serviceName: string,
-    step: string,
-    details?: string,
-  ): void {
+  logServiceProcessing(serviceName: string, step: string, details?: string): void {
     if (!this.options.verbose || this.options.quiet) return;
 
     const message = details ? `${step}: ${details}` : step;

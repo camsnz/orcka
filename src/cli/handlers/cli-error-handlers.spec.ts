@@ -49,9 +49,7 @@ describe("cli-error-handlers", () => {
       expect(consoleSpy).toHaveBeenCalledWith("❌ Validation failed");
       expect(consoleSpy).toHaveBeenCalledWith("\nErrors:");
       expect(consoleSpy).toHaveBeenCalledWith("  ❌ Invalid configuration");
-      expect(consoleSpy).toHaveBeenCalledWith(
-        "  ❌ Missing field (dockerfile)",
-      );
+      expect(consoleSpy).toHaveBeenCalledWith("  ❌ Missing field (dockerfile)");
     });
 
     it("should include target information when available", () => {
@@ -65,21 +63,15 @@ describe("cli-error-handlers", () => {
 
       displayValidationErrors(errors);
 
-      expect(consoleSpy).toHaveBeenCalledWith(
-        "  ❌ Invalid target [web-service]",
-      );
+      expect(consoleSpy).toHaveBeenCalledWith("  ❌ Invalid target [web-service]");
     });
 
     it("should include path information when available", () => {
-      const errors: ValidationError[] = [
-        { message: "File not found", type: "file", path: "/path/to/file" },
-      ];
+      const errors: ValidationError[] = [{ message: "File not found", type: "file", path: "/path/to/file" }];
 
       displayValidationErrors(errors);
 
-      expect(consoleSpy).toHaveBeenCalledWith(
-        "  ❌ File not found - /path/to/file",
-      );
+      expect(consoleSpy).toHaveBeenCalledWith("  ❌ File not found - /path/to/file");
     });
 
     it("should handle complex error with all fields", () => {
@@ -95,9 +87,7 @@ describe("cli-error-handlers", () => {
 
       displayValidationErrors(errors);
 
-      expect(consoleSpy).toHaveBeenCalledWith(
-        "  ❌ Complex error [api-service] (contexts) - /project/docker-sha.yml",
-      );
+      expect(consoleSpy).toHaveBeenCalledWith("  ❌ Complex error [api-service] (contexts) - /project/docker-sha.yml");
     });
 
     it("should handle empty errors array", () => {
@@ -139,9 +129,7 @@ describe("cli-error-handlers", () => {
     });
 
     it("should display success with warnings", () => {
-      const warnings: ValidationWarning[] = [
-        { message: "Minor issue", type: "best_practice" },
-      ];
+      const warnings: ValidationWarning[] = [{ message: "Minor issue", type: "best_practice" }];
 
       displayValidationSuccess(warnings);
 
@@ -211,9 +199,7 @@ describe("cli-error-handlers", () => {
         handleConflictingOptions("--verbose", "--quiet");
       }).toThrow("process.exit called");
 
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        "Error: Cannot use --verbose and --quiet options together",
-      );
+      expect(consoleErrorSpy).toHaveBeenCalledWith("Error: Cannot use --verbose and --quiet options together");
       expect(processExitSpy).toHaveBeenCalledWith(1);
     });
 
@@ -233,17 +219,12 @@ describe("cli-error-handlers", () => {
         handleMissingConfig("No configuration file found");
       }).toThrow("process.exit called");
 
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        "No configuration file found",
-      );
+      expect(consoleErrorSpy).toHaveBeenCalledWith("No configuration file found");
       expect(processExitSpy).toHaveBeenCalledWith(1);
     });
 
     it("should display error with suggestions", () => {
-      const suggestions = [
-        "Create a docker-sha.yml file",
-        "Use --file option to specify path",
-      ];
+      const suggestions = ["Create a docker-sha.yml file", "Use --file option to specify path"];
 
       expect(() => {
         handleMissingConfig("Config not found", suggestions);
@@ -251,12 +232,8 @@ describe("cli-error-handlers", () => {
 
       expect(consoleErrorSpy).toHaveBeenCalledWith("Config not found");
       expect(consoleErrorSpy).toHaveBeenCalledWith("\nSuggestions:");
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        "  - Create a docker-sha.yml file",
-      );
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        "  - Use --file option to specify path",
-      );
+      expect(consoleErrorSpy).toHaveBeenCalledWith("  - Create a docker-sha.yml file");
+      expect(consoleErrorSpy).toHaveBeenCalledWith("  - Use --file option to specify path");
     });
   });
 
@@ -272,9 +249,7 @@ describe("cli-error-handlers", () => {
 
       const result = formatValidationError(error);
 
-      expect(result).toBe(
-        "  ❌ Test error [web] (dockerfile) - /project/config.yml",
-      );
+      expect(result).toBe("  ❌ Test error [web] (dockerfile) - /project/config.yml");
     });
 
     it("should format error with custom config", () => {
@@ -361,20 +336,14 @@ describe("cli-error-handlers", () => {
           field: "dockerfile",
         },
       ];
-      const warnings: ValidationWarning[] = [
-        { message: "Consider using cache", type: "performance", target: "web" },
-      ];
+      const warnings: ValidationWarning[] = [{ message: "Consider using cache", type: "performance", target: "web" }];
 
       displayValidationErrors(errors);
       displayValidationWarnings(warnings);
 
       expect(consoleSpy).toHaveBeenCalledWith("❌ Validation failed");
-      expect(consoleSpy).toHaveBeenCalledWith(
-        "  ❌ Missing dockerfile [web] (dockerfile)",
-      );
-      expect(consoleSpy).toHaveBeenCalledWith(
-        "  ⚠️  Consider using cache [web]",
-      );
+      expect(consoleSpy).toHaveBeenCalledWith("  ❌ Missing dockerfile [web] (dockerfile)");
+      expect(consoleSpy).toHaveBeenCalledWith("  ⚠️  Consider using cache [web]");
     });
   });
 });

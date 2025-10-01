@@ -73,9 +73,7 @@ export class VerboseFormatter {
           lines.push("   JQ processing:");
           for (const jqFile of target.jqFiles) {
             const status = jqFile.file.exists ? "✓" : "✗";
-            lines.push(
-              `     ${status} ${jqFile.file.path} (selector: ${jqFile.selector})`,
-            );
+            lines.push(`     ${status} ${jqFile.file.path} (selector: ${jqFile.selector})`);
           }
         }
       }

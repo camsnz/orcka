@@ -1,8 +1,4 @@
-import type {
-  DockerShaCalculateOnConfig,
-  DockerShaConfig,
-  ValidationError,
-} from "../../types";
+import type { DockerShaCalculateOnConfig, DockerShaConfig, ValidationError } from "../../types";
 
 /**
  * Validates the basic schema structure of docker-sha.yml
@@ -28,11 +24,7 @@ export function validateSchema(config: DockerShaConfig): ValidationError[] {
       });
     }
 
-    if (
-      !config.project.bake ||
-      !Array.isArray(config.project.bake) ||
-      config.project.bake.length === 0
-    ) {
+    if (!config.project.bake || !Array.isArray(config.project.bake) || config.project.bake.length === 0) {
       errors.push({
         type: "schema",
         message: "project.bake is required and must be a non-empty array",
@@ -52,9 +44,7 @@ export function validateSchema(config: DockerShaConfig): ValidationError[] {
       const hasValidCriteria =
         calculateOn.always === true ||
         calculateOn.period ||
-        (calculateOn.files &&
-          Array.isArray(calculateOn.files) &&
-          calculateOn.files.length > 0) ||
+        (calculateOn.files && Array.isArray(calculateOn.files) && calculateOn.files.length > 0) ||
         (calculateOn.jq && typeof calculateOn.jq === "string");
 
       if (!hasValidCriteria) {
@@ -77,10 +67,7 @@ export function validateSchema(config: DockerShaConfig): ValidationError[] {
               message: `Target '${targetName}' has invalid period format. Valid string periods are: ${validStringPeriods.join(", ")}`,
             });
           }
-        } else if (
-          typeof calculateOn.period === "object" &&
-          calculateOn.period !== null
-        ) {
+        } else if (typeof calculateOn.period === "object" && calculateOn.period !== null) {
           // Object format validation
           const period = calculateOn.period as {
             unit?: string;
@@ -92,11 +79,7 @@ export function validateSchema(config: DockerShaConfig): ValidationError[] {
               target: targetName,
               message: `Target '${targetName}' period must have a unit field`,
             });
-          } else if (
-            !["months", "weeks", "days", "hours", "minutes", "none"].includes(
-              period.unit,
-            )
-          ) {
+          } else if (!["months", "weeks", "days", "hours", "minutes", "none"].includes(period.unit)) {
             errors.push({
               type: "schema",
               target: targetName,
@@ -104,10 +87,7 @@ export function validateSchema(config: DockerShaConfig): ValidationError[] {
             });
           }
 
-          if (
-            period.unit !== "none" &&
-            (typeof period.number !== "number" || period.number <= 0)
-          ) {
+          if (period.unit !== "none" && (typeof period.number !== "number" || period.number <= 0)) {
             errors.push({
               type: "schema",
               target: targetName,
@@ -137,11 +117,7 @@ export function validateSchema(config: DockerShaConfig): ValidationError[] {
 /**
  * Validates required top-level fields with clear error messages
  */
-export function validateRequiredTopLevelFields(
-  config: unknown,
-  errors: ValidationError[],
-  filePath: string,
-): void {
+export function validateRequiredTopLevelFields(config: unknown, errors: ValidationError[], filePath: string): void {
   const configObj = config as Record<string, unknown>;
 
   if (!configObj.project) {

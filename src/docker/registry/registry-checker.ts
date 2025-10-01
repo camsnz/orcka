@@ -27,10 +27,7 @@ function loadAuthMap(): Record<string, unknown> {
   }
 }
 
-function registryHasAuth(
-  registryName: string,
-  auths: Record<string, unknown>,
-): boolean {
+function registryHasAuth(registryName: string, auths: Record<string, unknown>): boolean {
   const candidates = [
     registryName,
     `https://${registryName}`,
@@ -46,10 +43,7 @@ export function gatherRegistryInfo(): Array<{
   authenticated: boolean;
 }> {
   try {
-    const raw = execSync(
-      "docker info --format {{json .RegistryConfig.IndexConfigs}}",
-      { encoding: "utf-8" },
-    );
+    const raw = execSync("docker info --format {{json .RegistryConfig.IndexConfigs}}", { encoding: "utf-8" });
 
     const parsed = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
     const auths = loadAuthMap();

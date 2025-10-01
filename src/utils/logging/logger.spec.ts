@@ -115,12 +115,8 @@ describe("Logger", () => {
       // Check that info message was logged
       const calls = consoleSpy.log.mock.calls;
       expect(calls[0][0]).toContain("Generated 2 service tags");
-      expect(consoleSpy.log).toHaveBeenCalledWith(
-        ` API_TAG_VER: "api:456_def"`,
-      );
-      expect(consoleSpy.log).toHaveBeenCalledWith(
-        ` WEB_TAG_VER: "web:123_abc"`,
-      );
+      expect(consoleSpy.log).toHaveBeenCalledWith(` API_TAG_VER: "api:456_def"`);
+      expect(consoleSpy.log).toHaveBeenCalledWith(` WEB_TAG_VER: "web:123_abc"`);
     });
 
     it("should handle empty services array", () => {
@@ -133,9 +129,7 @@ describe("Logger", () => {
 
     it("should not log when quiet", () => {
       const logger = new Logger({ verbose: false, quiet: true });
-      const services = [
-        { name: "web", varName: "WEB_TAG_VER", imageTag: "web:123_abc" },
-      ];
+      const services = [{ name: "web", varName: "WEB_TAG_VER", imageTag: "web:123_abc" }];
       logger.logServiceSummary(services);
       expect(consoleSpy.log).not.toHaveBeenCalled();
     });
@@ -145,9 +139,7 @@ describe("Logger", () => {
     it("should log service processing when verbose and not quiet", () => {
       const logger = new Logger({ verbose: true, quiet: false });
       logger.logServiceProcessing("web", "Building", "Dockerfile.web");
-      expect(consoleSpy.log).toHaveBeenCalledWith(
-        "🔍 [web] Building: Dockerfile.web",
-      );
+      expect(consoleSpy.log).toHaveBeenCalledWith("🔍 [web] Building: Dockerfile.web");
     });
 
     it("should log service processing without details", () => {

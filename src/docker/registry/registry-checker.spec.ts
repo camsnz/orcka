@@ -43,14 +43,10 @@ describe("registry-checker", () => {
     const module = await import("./registry-checker.js");
     const results = module.gatherRegistryInfo();
 
-    expect(execSync).toHaveBeenCalledWith(
-      "docker info --format {{json .RegistryConfig.IndexConfigs}}",
-      { encoding: "utf-8" },
-    );
-    expect(readFileSync).toHaveBeenCalledWith(
-      "/tmp/docker-config.json",
-      "utf-8",
-    );
+    expect(execSync).toHaveBeenCalledWith("docker info --format {{json .RegistryConfig.IndexConfigs}}", {
+      encoding: "utf-8",
+    });
+    expect(readFileSync).toHaveBeenCalledWith("/tmp/docker-config.json", "utf-8");
     expect(results).toEqual([
       { name: "docker.io", authenticated: true },
       { name: "ghcr.io", authenticated: false },

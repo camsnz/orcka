@@ -1,9 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  type CommandConfig,
-  parseArguments,
-  Validators,
-} from "./arg-parser.js";
+import { type CommandConfig, parseArguments, Validators } from "./arg-parser.js";
 
 describe("parseArguments", () => {
   const mockConfig: CommandConfig = {
@@ -47,34 +43,22 @@ describe("parseArguments", () => {
   });
 
   it("should parse boolean flags", () => {
-    const result = parseArguments(
-      ["--file", "input.txt", "--verbose"],
-      mockConfig,
-    );
+    const result = parseArguments(["--file", "input.txt", "--verbose"], mockConfig);
     expect(result.verbose).toBe(true);
   });
 
   it("should parse multi-value arguments", () => {
-    const result = parseArguments(
-      ["--file", "input.txt", "--tags", "tag1", "tag2", "tag3"],
-      mockConfig,
-    );
+    const result = parseArguments(["--file", "input.txt", "--tags", "tag1", "tag2", "tag3"], mockConfig);
     expect(result.tags).toEqual(["tag1", "tag2", "tag3"]);
   });
 
   it("should handle single value in multi-value argument", () => {
-    const result = parseArguments(
-      ["--file", "input.txt", "--tags", "tag1"],
-      mockConfig,
-    );
+    const result = parseArguments(["--file", "input.txt", "--tags", "tag1"], mockConfig);
     expect(result.tags).toBe("tag1");
   });
 
   it("should apply default values when arguments are provided", () => {
-    const result = parseArguments(
-      ["--file", "input.txt", "--output"],
-      mockConfig,
-    );
+    const result = parseArguments(["--file", "input.txt", "--output"], mockConfig);
     expect(result.output).toBe("default.txt");
   });
 
@@ -85,27 +69,19 @@ describe("parseArguments", () => {
   });
 
   it("should throw error for missing required argument", () => {
-    expect(() => parseArguments(["--verbose"], mockConfig)).toThrow(
-      "Required argument missing: --file",
-    );
+    expect(() => parseArguments(["--verbose"], mockConfig)).toThrow("Required argument missing: --file");
   });
 
   it("should throw error for unknown argument", () => {
-    expect(() => parseArguments(["--unknown"], mockConfig)).toThrow(
-      "Unknown argument: --unknown",
-    );
+    expect(() => parseArguments(["--unknown"], mockConfig)).toThrow("Unknown argument: --unknown");
   });
 
   it("should throw error for argument requiring value without value", () => {
-    expect(() => parseArguments(["--file"], mockConfig)).toThrow(
-      "--file requires a value",
-    );
+    expect(() => parseArguments(["--file"], mockConfig)).toThrow("--file requires a value");
   });
 
   it("should handle help flag by exiting", () => {
-    const mockExit = vi
-      .spyOn(process, "exit")
-      .mockImplementation(() => undefined as never);
+    const mockExit = vi.spyOn(process, "exit").mockImplementation(() => undefined as never);
     const mockLog = vi.spyOn(console, "log").mockImplementation(() => {});
 
     expect(() => parseArguments(["--help"], mockConfig)).toThrow();
@@ -127,9 +103,7 @@ describe("parseArguments", () => {
       },
     };
 
-    expect(() =>
-      parseArguments(["--period", "invalid"], configWithValidator),
-    ).toThrow(
+    expect(() => parseArguments(["--period", "invalid"], configWithValidator)).toThrow(
       "--period: Must be one of: hours, days, weeks, months, quarters, years, none",
     );
   });
@@ -160,9 +134,7 @@ describe("Validators", () => {
     });
 
     it("should reject array values", () => {
-      expect(Validators.existingFile(["file1.txt", "file2.txt"])).toBe(
-        "File path cannot be an array",
-      );
+      expect(Validators.existingFile(["file1.txt", "file2.txt"])).toBe("File path cannot be an array");
     });
   });
 });

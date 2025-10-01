@@ -92,37 +92,21 @@ export class DockerEnvValidator {
       };
 
       // Validate versions
-      if (
-        !this.isVersionSufficient(
-          dockerVersion.version,
-          MINIMUM_VERSIONS.docker,
-        )
-      ) {
-        errors.push(
-          `Docker version ${dockerVersion.version} is below minimum required ${MINIMUM_VERSIONS.docker}`,
-        );
+      if (!this.isVersionSufficient(dockerVersion.version, MINIMUM_VERSIONS.docker)) {
+        errors.push(`Docker version ${dockerVersion.version} is below minimum required ${MINIMUM_VERSIONS.docker}`);
       }
 
       if (
         buildxVersion &&
         buildxVersion.version !== "unknown" &&
-        !this.isVersionSufficient(
-          buildxVersion.version,
-          MINIMUM_VERSIONS.buildx,
-        )
+        !this.isVersionSufficient(buildxVersion.version, MINIMUM_VERSIONS.buildx)
       ) {
         errors.push(
           `Docker Buildx version ${buildxVersion.version} is below minimum required ${MINIMUM_VERSIONS.buildx}`,
         );
       }
 
-      if (
-        containerdVersion &&
-        !this.isVersionSufficient(
-          containerdVersion.version,
-          MINIMUM_VERSIONS.containerd,
-        )
-      ) {
+      if (containerdVersion && !this.isVersionSufficient(containerdVersion.version, MINIMUM_VERSIONS.containerd)) {
         warnings.push(
           `containerd version ${containerdVersion.version} is below recommended ${MINIMUM_VERSIONS.containerd}`,
         );
@@ -134,15 +118,11 @@ export class DockerEnvValidator {
       }
 
       if (!buildxAvailable) {
-        errors.push(
-          "Docker Buildx is not available. orcka requires Buildx for multi-platform builds.",
-        );
+        errors.push("Docker Buildx is not available. orcka requires Buildx for multi-platform builds.");
       }
 
       if (!containerdAvailable) {
-        warnings.push(
-          "containerd is not available. This may affect some advanced Docker features.",
-        );
+        warnings.push("containerd is not available. This may affect some advanced Docker features.");
       }
 
       // Log results
@@ -150,9 +130,7 @@ export class DockerEnvValidator {
         this.logEnvironmentInfo(environment);
       }
     } catch (error) {
-      errors.push(
-        `Failed to validate Docker environment: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      errors.push(`Failed to validate Docker environment: ${error instanceof Error ? error.message : String(error)}`);
     }
 
     const valid = errors.length === 0;
@@ -191,9 +169,7 @@ export class DockerEnvValidator {
         buildTime: client.BuildTime,
       };
     } catch (error) {
-      throw new Error(
-        `Failed to get Docker version: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      throw new Error(`Failed to get Docker version: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -220,10 +196,7 @@ export class DockerEnvValidator {
     version: DockerBuildxVersion | null;
     available: boolean;
   }> {
-    const commands = [
-      'docker buildx version --format "{{json .}}"',
-      "docker buildx version",
-    ];
+    const commands = ['docker buildx version --format "{{json .}}"', "docker buildx version"];
 
     let fallbackOutput: string | null = null;
 
@@ -273,11 +246,7 @@ export class DockerEnvValidator {
           BuildxCommit?: string;
           buildxCommit?: string;
         };
-        const version =
-          data.Version ??
-          data.version ??
-          data.BuildxVersion ??
-          data.buildxVersion;
+        const version = data.Version ?? data.version ?? data.BuildxVersion ?? data.buildxVersion;
         if (typeof version === "string" && version.length > 0) {
           return {
             version: version.replace(/^v/, ""),
@@ -320,9 +289,7 @@ export class DockerEnvValidator {
       });
 
       // Parse output like: "containerd github.com/containerd/containerd v1.6.24 61f9fd88f79f081d64d6fa3bb1a0dc71ec870523"
-      const match = output.match(
-        /containerd.*?v(\d+\.\d+\.\d+(?:-\w+)?)\s+([a-f0-9]+)?/,
-      );
+      const match = output.match(/containerd.*?v(\d+\.\d+\.\d+(?:-\w+)?)\s+([a-f0-9]+)?/);
       if (match) {
         return {
           version: match[1],
@@ -349,9 +316,7 @@ export class DockerEnvValidator {
             continue;
           }
           if (inContainerdSection && line.includes("Version:")) {
-            const versionMatch = line.match(
-              /Version:\s+(\d+\.\d+\.\d+(?:-\w+)?)/,
-            );
+            const versionMatch = line.match(/Version:\s+(\d+\.\d+\.\d+(?:-\w+)?)/);
             if (versionMatch) {
               return {
                 version: versionMatch[1],
@@ -379,11 +344,7 @@ export class DockerEnvValidator {
     const currentParts = current.replace(/^v/, "").split(".").map(Number);
     const minimumParts = minimum.split(".").map(Number);
 
-    for (
-      let i = 0;
-      i < Math.max(currentParts.length, minimumParts.length);
-      i++
-    ) {
+    for (let i = 0; i < Math.max(currentParts.length, minimumParts.length); i++) {
       const currentPart = currentParts[i] || 0;
       const minimumPart = minimumParts[i] || 0;
 
@@ -401,23 +362,17 @@ export class DockerEnvValidator {
     if (!this.logger) return;
 
     this.logger.verbose("🐳 Docker Environment:");
-    this.logger.verbose(
-      `  Docker: ${env.docker.version} (API: ${env.docker.apiVersion})`,
-    );
+    this.logger.verbose(`  Docker: ${env.docker.version} (API: ${env.docker.apiVersion})`);
     this.logger.verbose(`  Docker Running: ${env.dockerRunning ? "✅" : "❌"}`);
 
     if (env.buildx) {
-      this.logger.verbose(
-        `  Buildx: ${env.buildx.version} ${env.buildxAvailable ? "✅" : "❌"}`,
-      );
+      this.logger.verbose(`  Buildx: ${env.buildx.version} ${env.buildxAvailable ? "✅" : "❌"}`);
     } else {
       this.logger.verbose(`  Buildx: Not available ❌`);
     }
 
     if (env.containerd) {
-      this.logger.verbose(
-        `  containerd: ${env.containerd.version} ${env.containerdAvailable ? "✅" : "⚠️"}`,
-      );
+      this.logger.verbose(`  containerd: ${env.containerd.version} ${env.containerdAvailable ? "✅" : "⚠️"}`);
     } else {
       this.logger.verbose(`  containerd: Not available ⚠️`);
     }
@@ -427,9 +382,7 @@ export class DockerEnvValidator {
 /**
  * Convenience function for quick Docker environment validation
  */
-export async function validateDockerEnvironment(
-  logger?: Logger,
-): Promise<DockerValidationResult> {
+export async function validateDockerEnvironment(logger?: Logger): Promise<DockerValidationResult> {
   const validator = new DockerEnvValidator(logger);
   return validator.validateEnvironment();
 }

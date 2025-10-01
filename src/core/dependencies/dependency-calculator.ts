@@ -16,9 +16,7 @@ export interface DependencyTree {
 
 export class CyclicDependencyError extends Error {
   constructor(public cycles: string[][]) {
-    super(
-      `Cyclic dependencies detected: ${cycles.map((cycle) => cycle.join(" -> ")).join(", ")}`,
-    );
+    super(`Cyclic dependencies detected: ${cycles.map((cycle) => cycle.join(" -> ")).join(", ")}`);
     this.name = "CyclicDependencyError";
   }
 }
@@ -33,14 +31,9 @@ function extractImageAncestry(target: DockerBakeTarget): string[] {
 
   // Check for bake-style contexts field
   if (target.contexts) {
-    for (const [_contextName, contextValue] of Object.entries(
-      target.contexts,
-    )) {
+    for (const [_contextName, contextValue] of Object.entries(target.contexts)) {
       // Context values like "target:api" indicate this image depends on the "api" image
-      if (
-        typeof contextValue === "string" &&
-        contextValue.startsWith("target:")
-      ) {
+      if (typeof contextValue === "string" && contextValue.startsWith("target:")) {
         const targetName = contextValue.substring("target:".length);
         dependencies.push(targetName);
       }
@@ -73,9 +66,7 @@ function extractRuntimeDependencies(target: DockerBakeTarget): string[] {
  * This shows build-time image dependencies (which images are built FROM other images).
  * Used for DOT file generation and build ordering.
  */
-export function buildImageAncestryTree(
-  targets: Record<string, DockerBakeTarget>,
-): DependencyTree {
+export function buildImageAncestryTree(targets: Record<string, DockerBakeTarget>): DependencyTree {
   const nodes = new Map<string, DependencyNode>();
 
   // Initialize all nodes from the bake targets
@@ -187,9 +178,7 @@ function detectCycles(nodes: Map<string, DependencyNode>): string[][] {
  * Level 0 = no dependencies (roots)
  * Level N = max(dependency levels) + 1
  */
-function calculateLevels(
-  nodes: Map<string, DependencyNode>,
-): Map<string, number> {
+function calculateLevels(nodes: Map<string, DependencyNode>): Map<string, number> {
   const levels = new Map<string, number>();
   const visited = new Set<string>();
 
@@ -265,9 +254,7 @@ export function getServicesInDependencyOrder(tree: DependencyTree): string[] {
  * Builds a dependency tree based on runtime dependencies (depends_on field).
  * This is used for validating cyclic dependencies in Docker Compose/Bake files.
  */
-function buildRuntimeDependencyTree(
-  targets: Record<string, DockerBakeTarget>,
-): DependencyTree {
+function buildRuntimeDependencyTree(targets: Record<string, DockerBakeTarget>): DependencyTree {
   const nodes = new Map<string, DependencyNode>();
 
   // Initialize all nodes from the bake targets
@@ -366,17 +353,12 @@ function buildRuntimeDependencyTree(
  * Legacy function for backward compatibility.
  * @deprecated Use buildImageAncestryTree() for DOT files or buildRuntimeDependencyTree() for runtime dependencies
  */
-export function buildDependencyTree(
-  targets: Record<string, DockerBakeTarget>,
-): DependencyTree {
+export function buildDependencyTree(targets: Record<string, DockerBakeTarget>): DependencyTree {
   // For backward compatibility, use the runtime dependency tree for validation
   return buildRuntimeDependencyTree(targets);
 }
 
-export function collectDependencyClosure(
-  tree: DependencyTree,
-  seeds: Iterable<string>,
-): Set<string> {
+export function collectDependencyClosure(tree: DependencyTree, seeds: Iterable<string>): Set<string> {
   const result = new Set<string>();
   const stack: string[] = [];
 

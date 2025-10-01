@@ -1,9 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { execSync } from "node:child_process";
-import {
-  DockerEnvValidator,
-  validateDockerEnvironment,
-} from "./docker-env-validator.js";
+import { DockerEnvValidator, validateDockerEnvironment } from "./docker-env-validator.js";
 
 // Mock node modules
 vi.mock("node:child_process", () => ({
@@ -66,9 +63,7 @@ describe("docker-env-validator", () => {
         expect(result.valid).toBe(false);
         expect(result.errors.length).toBeGreaterThan(0);
         expect(result.environment).toBeUndefined();
-        expect(result.errors[0]).toContain(
-          "Failed to validate Docker environment",
-        );
+        expect(result.errors[0]).toContain("Failed to validate Docker environment");
       });
 
       it("should handle Docker version command failure", async () => {
@@ -123,12 +118,8 @@ describe("docker-env-validator", () => {
 
         const result = await validator.validateEnvironment();
 
-        const commands = mockExecSync.mock.calls.map((call) =>
-          call[0].toString(),
-        );
-        expect(commands).toContain(
-          'docker buildx version --format "{{json .}}"',
-        );
+        const commands = mockExecSync.mock.calls.map((call) => call[0].toString());
+        expect(commands).toContain('docker buildx version --format "{{json .}}"');
         expect(result.environment?.buildx).toBeDefined();
         expect(result.errors).toEqual([]);
         expect(result.valid).toBe(true);
@@ -150,10 +141,7 @@ describe("docker-env-validator", () => {
             (error as any).code = 1;
             throw error;
           }
-          if (
-            cmd.includes("docker buildx version") &&
-            !cmd.includes("--format")
-          ) {
+          if (cmd.includes("docker buildx version") && !cmd.includes("--format")) {
             return "github.com/docker/buildx buildx 0.18.0 cafebabe\n";
           }
           if (cmd.includes("containerd --version")) {
@@ -164,12 +152,8 @@ describe("docker-env-validator", () => {
 
         const result = await validator.validateEnvironment();
 
-        const commands = mockExecSync.mock.calls.map((call) =>
-          call[0].toString(),
-        );
-        expect(commands).toContain(
-          'docker buildx version --format "{{json .}}"',
-        );
+        const commands = mockExecSync.mock.calls.map((call) => call[0].toString());
+        expect(commands).toContain('docker buildx version --format "{{json .}}"');
         expect(commands).toContain("docker buildx version");
         expect(result.environment?.buildx).toBeDefined();
         expect(result.errors).toEqual([]);

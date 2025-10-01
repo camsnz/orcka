@@ -6,10 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type {
-  DockerShaCalculateOnConfig,
-  DockerShaConfig,
-} from "../../types.js";
+import type { DockerShaCalculateOnConfig, DockerShaConfig } from "../../types.js";
 import type { DependencyTree } from "../../core/dependencies/dependency-calculator.js";
 import {
   buildDependencyMap,
@@ -101,9 +98,7 @@ describe("dot-file-generator", () => {
     });
 
     it("should format object periods with number", () => {
-      expect(formatPeriodCriteria({ unit: "hours", number: 2 })).toBe(
-        "2 hours",
-      );
+      expect(formatPeriodCriteria({ unit: "hours", number: 2 })).toBe("2 hours");
       expect(formatPeriodCriteria({ unit: "days", number: 7 })).toBe("7 days");
     });
 
@@ -125,9 +120,7 @@ describe("dot-file-generator", () => {
     it("should generate node with always rebuild", () => {
       const calculateOn: DockerShaCalculateOnConfig = { always: true };
       const result = generateNodeDefinition("web", calculateOn);
-      expect(result).toBe(
-        '  "web" [label="web\\n(always)", fillcolor=lightcoral];',
-      );
+      expect(result).toBe('  "web" [label="web\\n(always)", fillcolor=lightcoral];');
     });
 
     it("should generate node with multiple criteria", () => {
@@ -136,9 +129,7 @@ describe("dot-file-generator", () => {
         files: ["package.json"],
       };
       const result = generateNodeDefinition("web", calculateOn);
-      expect(result).toBe(
-        '  "web" [label="web\\n(hourly, 1 files)", fillcolor=lightblue];',
-      );
+      expect(result).toBe('  "web" [label="web\\n(hourly, 1 files)", fillcolor=lightblue];');
     });
 
     it("should use custom config", () => {
@@ -163,11 +154,7 @@ describe("dot-file-generator", () => {
       };
 
       const result = generateDependencyEdges(dependencyTree);
-      expect(result).toEqual([
-        '  "api" -> "web";',
-        '  "database" -> "web";',
-        '  "database" -> "api";',
-      ]);
+      expect(result).toEqual(['  "api" -> "web";', '  "database" -> "web";', '  "database" -> "api";']);
     });
 
     it("should handle empty dependency tree", () => {
@@ -224,9 +211,7 @@ describe("dot-file-generator", () => {
     });
 
     it("should reject invalid rank directions", () => {
-      expect(validateDotConfig({ rankDirection: "INVALID" as any })).toBe(
-        false,
-      );
+      expect(validateDotConfig({ rankDirection: "INVALID" as any })).toBe(false);
       expect(validateDotConfig({ rankDirection: "lr" as any })).toBe(false);
     });
 
@@ -301,15 +286,9 @@ describe("dot-file-generator", () => {
       expect(content).toContain("}");
 
       // Check nodes
-      expect(content).toContain(
-        '"web" [label="web\\n(always)", fillcolor=lightcoral];',
-      );
-      expect(content).toContain(
-        '"api" [label="api\\n(hourly)", fillcolor=lightblue];',
-      );
-      expect(content).toContain(
-        '"database" [label="database", fillcolor=lightblue];',
-      );
+      expect(content).toContain('"web" [label="web\\n(always)", fillcolor=lightcoral];');
+      expect(content).toContain('"api" [label="api\\n(hourly)", fillcolor=lightblue];');
+      expect(content).toContain('"database" [label="database", fillcolor=lightblue];');
 
       // Check edges
       expect(content).toContain('"api" -> "web";');
@@ -400,9 +379,7 @@ describe("dot-file-generator", () => {
       generateDotFile(config, dependencyTree, testFilePath);
 
       const content = readFileSync(testFilePath, "utf8");
-      expect(content).toContain(
-        '"complex" [label="complex\\n(6 hours, 3 files, jq)", fillcolor=lightblue];',
-      );
+      expect(content).toContain('"complex" [label="complex\\n(6 hours, 3 files, jq)", fillcolor=lightblue];');
     });
   });
 

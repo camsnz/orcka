@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validateSchema } from "./schema-validator.js";
-import {
-  createConfig,
-  createProject,
-} from "./test-utils/schema-test-helpers.js";
+import { createConfig, createProject } from "./test-utils/schema-test-helpers.js";
 
 describe("schema-validator", () => {
   describe("project validation", () => {

@@ -22,19 +22,13 @@ export function setupOrckaTestHarness() {
   const state: HarnessState = {};
 
   beforeEach(() => {
-    state.exitSpy = vi.spyOn(process, "exit").mockImplementation(((
-      code?: number,
-    ) => {
+    state.exitSpy = vi.spyOn(process, "exit").mockImplementation(((code?: number) => {
       throw new ExitError(typeof code === "number" ? code : 0);
     }) as never);
 
     state.consoleLogSpy = vi.spyOn(console, "log").mockImplementation(() => {});
-    state.consoleErrorSpy = vi
-      .spyOn(console, "error")
-      .mockImplementation(() => {});
-    state.consoleWarnSpy = vi
-      .spyOn(console, "warn")
-      .mockImplementation(() => {});
+    state.consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    state.consoleWarnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -54,9 +48,7 @@ export function setupOrckaTestHarness() {
     }));
 
     const parseArgumentsMock = vi.fn();
-    const parseAndValidateCommonOptions = vi
-      .fn()
-      .mockReturnValue({ verbose: false, quiet: false });
+    const parseAndValidateCommonOptions = vi.fn().mockReturnValue({ verbose: false, quiet: false });
     const handleCommandHelp = vi.fn();
 
     const STAT_HELP_TEXT = "help:stat";
@@ -99,25 +91,19 @@ export function setupOrckaTestHarness() {
       modifyDockerCompose,
     }));
 
-    const validateDockerEnvironment = vi
-      .fn()
-      .mockResolvedValue({ valid: true, warnings: [] });
+    const validateDockerEnvironment = vi.fn().mockResolvedValue({ valid: true, warnings: [] });
     vi.doMock("@/docker/environment/docker-env-validator.js", () => ({
       validateDockerEnvironment,
     }));
 
     const executeBake = vi.fn().mockResolvedValue({ success: true });
-    const checkBakeAvailability = vi
-      .fn()
-      .mockResolvedValue({ available: true });
+    const checkBakeAvailability = vi.fn().mockResolvedValue({ available: true });
     vi.doMock("@/docker/bake/docker-bake-executor.js", () => ({
       executeBake,
       DockerBakeExecutor: { checkBakeAvailability },
     }));
 
-    const generateComposeOverridesYaml = vi
-      .fn()
-      .mockReturnValue("services:\n  web:\n    pull_policy: never\n");
+    const generateComposeOverridesYaml = vi.fn().mockReturnValue("services:\n  web:\n    pull_policy: never\n");
     vi.doMock("@/generators/compose/compose-overrides-generator.js", () => ({
       generateComposeOverridesYaml,
     }));
@@ -127,8 +113,7 @@ export function setupOrckaTestHarness() {
       .fn()
       .mockImplementation(
         (filePath: string) =>
-          filePath.endsWith("docker-compose.yml") ||
-          filePath.endsWith("docker-compose.orcka.override.yml"),
+          filePath.endsWith("docker-compose.yml") || filePath.endsWith("docker-compose.orcka.override.yml"),
       );
     const mkdirSync = vi.fn();
 
@@ -138,9 +123,7 @@ export function setupOrckaTestHarness() {
       mkdirSync,
     }));
 
-    const gatherRegistryInfo = vi
-      .fn()
-      .mockReturnValue([{ name: "registry.example.com", authenticated: true }]);
+    const gatherRegistryInfo = vi.fn().mockReturnValue([{ name: "registry.example.com", authenticated: true }]);
     vi.doMock("@/docker/registry/registry-checker.js", () => ({
       gatherRegistryInfo,
     }));
@@ -148,9 +131,7 @@ export function setupOrckaTestHarness() {
     const checkDockerAvailable = vi.fn().mockReturnValue({ available: true });
     const checkImageAvailability = vi
       .fn()
-      .mockReturnValue([
-        { image: "web:web-tag", running: false, local: true, remote: true },
-      ]);
+      .mockReturnValue([{ image: "web:web-tag", running: false, local: true, remote: true }]);
     vi.doMock("@/docker/images/image-checker.js", () => ({
       checkDockerAvailable,
       checkImageAvailability,

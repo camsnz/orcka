@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  setupOrckaTestHarness,
-  ExitError,
-} from "@/test-utils/orcka-cli-test-harness.js";
+import { setupOrckaTestHarness, ExitError } from "@/test-utils/orcka-cli-test-harness.js";
 
 const harness = setupOrckaTestHarness();
 
@@ -25,9 +22,7 @@ describe("orcka CLI main - workflow command", () => {
     expect(mocks.checkBakeAvailability).toHaveBeenCalledTimes(1);
     expect(mocks.executeBake).toHaveBeenCalledTimes(1);
     expect(mocks.runComposeUp).toHaveBeenCalledTimes(1);
-    expect(mocks.calculateDockerSha).toHaveBeenCalledWith(
-      expect.objectContaining({ writeOutput: true }),
-    );
+    expect(mocks.calculateDockerSha).toHaveBeenCalledWith(expect.objectContaining({ writeOutput: true }));
   });
 
   it("fails workflow when no compose file is present", async () => {
@@ -64,9 +59,7 @@ describe("orcka CLI main - workflow command", () => {
 
     await expect(main()).resolves.toBeUndefined();
 
-    expect(mocks.calculateDockerSha).toHaveBeenCalledWith(
-      expect.objectContaining({ ascii: true, writeOutput: true }),
-    );
+    expect(mocks.calculateDockerSha).toHaveBeenCalledWith(expect.objectContaining({ ascii: true, writeOutput: true }));
   });
 
   it("skips bake and compose stages when configured", async () => {
@@ -92,8 +85,6 @@ describe("orcka CLI main - workflow command", () => {
     expect(mocks.checkBakeAvailability).not.toHaveBeenCalled();
     expect(mocks.executeBake).not.toHaveBeenCalled();
     expect(mocks.runComposeUp).not.toHaveBeenCalled();
-    expect(mocks.calculateDockerSha).toHaveBeenCalledWith(
-      expect.objectContaining({ writeOutput: true }),
-    );
+    expect(mocks.calculateDockerSha).toHaveBeenCalledWith(expect.objectContaining({ writeOutput: true }));
   });
 });

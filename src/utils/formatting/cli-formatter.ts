@@ -105,11 +105,7 @@ export class CLIFormatter {
   /**
    * Truncate text based on overflow strategy
    */
-  truncate(
-    text: string,
-    maxWidth: number,
-    config: OverflowConfig = DEFAULT_OVERFLOW,
-  ): string {
+  truncate(text: string, maxWidth: number, config: OverflowConfig = DEFAULT_OVERFLOW): string {
     if (text.length <= maxWidth) {
       return text;
     }
@@ -196,21 +192,12 @@ export class CLIFormatter {
   /**
    * Format a table row
    */
-  formatRow(
-    cells: string[],
-    columns: ColumnConfig[],
-    padding = 1,
-    bordered = true,
-  ): string {
+  formatRow(cells: string[], columns: ColumnConfig[], padding = 1, bordered = true): string {
     if (cells.length !== columns.length) {
-      throw new Error(
-        `Cell count (${cells.length}) must match column count (${columns.length})`,
-      );
+      throw new Error(`Cell count (${cells.length}) must match column count (${columns.length})`);
     }
 
-    const formattedCells = cells.map((cell, i) =>
-      this.formatCell(cell, columns[i], padding),
-    );
+    const formattedCells = cells.map((cell, i) => this.formatCell(cell, columns[i], padding));
 
     if (bordered) {
       return "|" + formattedCells.join("|") + "|";
@@ -222,11 +209,7 @@ export class CLIFormatter {
   /**
    * Create a complete table
    */
-  table(
-    headers: string[],
-    rows: string[][],
-    config: Partial<TableConfig> = {},
-  ): string[] {
+  table(headers: string[], rows: string[][], config: Partial<TableConfig> = {}): string[] {
     const defaultConfig: TableConfig = {
       columns: headers.map(() => ({
         width: 20,
@@ -276,9 +259,7 @@ export class CLIFormatter {
     if (partial) {
       return `[${this.symbols.partial}]`;
     }
-    return checked
-      ? `[${this.symbols.checked}]`
-      : `[${this.symbols.unchecked}]`;
+    return checked ? `[${this.symbols.checked}]` : `[${this.symbols.unchecked}]`;
   }
 
   /**
@@ -361,33 +342,18 @@ export class CLIFormatter {
   /**
    * Create a progress indicator
    */
-  progress(
-    current: number,
-    total: number,
-    width = 20,
-    fillChar = "█",
-    emptyChar = "░",
-  ): string {
+  progress(current: number, total: number, width = 20, fillChar = "█", emptyChar = "░"): string {
     const percentage = Math.min(1, Math.max(0, current / total));
     const filled = Math.floor(percentage * width);
     const empty = width - filled;
 
-    return (
-      fillChar.repeat(filled) +
-      emptyChar.repeat(empty) +
-      ` ${Math.round(percentage * 100)}%`
-    );
+    return fillChar.repeat(filled) + emptyChar.repeat(empty) + ` ${Math.round(percentage * 100)}%`;
   }
 
   /**
    * Create a tree structure line
    */
-  tree(
-    text: string,
-    level: number,
-    isLast = false,
-    parentIsLast: boolean[] = [],
-  ): string {
+  tree(text: string, level: number, isLast = false, parentIsLast: boolean[] = []): string {
     if (level === 0) {
       return text;
     }
@@ -413,54 +379,29 @@ export const defaultFormatter = new CLIFormatter();
 /**
  * Convenience functions using the default formatter
  */
-export const truncate = (
-  text: string,
-  maxWidth: number,
-  config?: OverflowConfig,
-) => defaultFormatter.truncate(text, maxWidth, config);
+export const truncate = (text: string, maxWidth: number, config?: OverflowConfig) =>
+  defaultFormatter.truncate(text, maxWidth, config);
 
-export const pad = (text: string, width: number, align?: Alignment) =>
-  defaultFormatter.pad(text, width, align);
+export const pad = (text: string, width: number, align?: Alignment) => defaultFormatter.pad(text, width, align);
 
-export const divider = (width: number, char?: string) =>
-  defaultFormatter.divider(width, char);
+export const divider = (width: number, char?: string) => defaultFormatter.divider(width, char);
 
-export const checkbox = (checked: boolean, partial?: boolean) =>
-  defaultFormatter.checkbox(checked, partial);
+export const checkbox = (checked: boolean, partial?: boolean) => defaultFormatter.checkbox(checked, partial);
 
-export const status = (type: keyof StatusSymbols, label?: string) =>
-  defaultFormatter.status(type, label);
+export const status = (type: keyof StatusSymbols, label?: string) => defaultFormatter.status(type, label);
 
-export const formatTable = (
-  headers: string[],
-  rows: string[][],
-  config?: Partial<TableConfig>,
-) => defaultFormatter.table(headers, rows, config);
+export const formatTable = (headers: string[], rows: string[][], config?: Partial<TableConfig>) =>
+  defaultFormatter.table(headers, rows, config);
 
-export const formatBanner = (text: string, config?: Partial<BannerConfig>) =>
-  defaultFormatter.banner(text, config);
+export const formatBanner = (text: string, config?: Partial<BannerConfig>) => defaultFormatter.banner(text, config);
 
-export const formatList = (items: string[], config?: Partial<ListConfig>) =>
-  defaultFormatter.list(items, config);
+export const formatList = (items: string[], config?: Partial<ListConfig>) => defaultFormatter.list(items, config);
 
-export const keyValue = (
-  key: string,
-  value: string,
-  keyWidth?: number,
-  separator?: string,
-) => defaultFormatter.keyValue(key, value, keyWidth, separator);
+export const keyValue = (key: string, value: string, keyWidth?: number, separator?: string) =>
+  defaultFormatter.keyValue(key, value, keyWidth, separator);
 
-export const progress = (
-  current: number,
-  total: number,
-  width?: number,
-  fillChar?: string,
-  emptyChar?: string,
-) => defaultFormatter.progress(current, total, width, fillChar, emptyChar);
+export const progress = (current: number, total: number, width?: number, fillChar?: string, emptyChar?: string) =>
+  defaultFormatter.progress(current, total, width, fillChar, emptyChar);
 
-export const tree = (
-  text: string,
-  level: number,
-  isLast?: boolean,
-  parentIsLast?: boolean[],
-) => defaultFormatter.tree(text, level, isLast, parentIsLast);
+export const tree = (text: string, level: number, isLast?: boolean, parentIsLast?: boolean[]) =>
+  defaultFormatter.tree(text, level, isLast, parentIsLast);

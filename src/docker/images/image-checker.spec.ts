@@ -25,36 +25,24 @@ describe("image-checker", () => {
     const module = await import("./image-checker.js");
     const results = module.checkImageAvailability(["web:tag", "api:tag"]);
 
-    expect(execSync).toHaveBeenNthCalledWith(
-      1,
-      "docker ps --filter ancestor=web:tag --format '{{.ID}}'",
-      { stdio: "pipe", encoding: "utf-8" },
-    );
-    expect(execSync).toHaveBeenNthCalledWith(
-      2,
-      "docker image inspect web:tag",
-      { stdio: "pipe", encoding: "utf-8" },
-    );
-    expect(execSync).toHaveBeenNthCalledWith(
-      3,
-      "docker manifest inspect web:tag",
-      { stdio: "pipe", encoding: "utf-8" },
-    );
-    expect(execSync).toHaveBeenNthCalledWith(
-      4,
-      "docker ps --filter ancestor=api:tag --format '{{.ID}}'",
-      { stdio: "pipe", encoding: "utf-8" },
-    );
-    expect(execSync).toHaveBeenNthCalledWith(
-      5,
-      "docker image inspect api:tag",
-      { stdio: "pipe", encoding: "utf-8" },
-    );
-    expect(execSync).toHaveBeenNthCalledWith(
-      6,
-      "docker manifest inspect api:tag",
-      { stdio: "pipe", encoding: "utf-8" },
-    );
+    expect(execSync).toHaveBeenNthCalledWith(1, "docker ps --filter ancestor=web:tag --format '{{.ID}}'", {
+      stdio: "pipe",
+      encoding: "utf-8",
+    });
+    expect(execSync).toHaveBeenNthCalledWith(2, "docker image inspect web:tag", { stdio: "pipe", encoding: "utf-8" });
+    expect(execSync).toHaveBeenNthCalledWith(3, "docker manifest inspect web:tag", {
+      stdio: "pipe",
+      encoding: "utf-8",
+    });
+    expect(execSync).toHaveBeenNthCalledWith(4, "docker ps --filter ancestor=api:tag --format '{{.ID}}'", {
+      stdio: "pipe",
+      encoding: "utf-8",
+    });
+    expect(execSync).toHaveBeenNthCalledWith(5, "docker image inspect api:tag", { stdio: "pipe", encoding: "utf-8" });
+    expect(execSync).toHaveBeenNthCalledWith(6, "docker manifest inspect api:tag", {
+      stdio: "pipe",
+      encoding: "utf-8",
+    });
 
     expect(results).toEqual([
       { image: "web:tag", running: true, local: true, remote: true },
@@ -70,9 +58,7 @@ describe("image-checker", () => {
     const module = await import("./image-checker.js");
     const results = module.checkImageAvailability(["web:tag"]);
 
-    expect(results).toEqual([
-      { image: "web:tag", running: false, local: false, remote: false },
-    ]);
+    expect(results).toEqual([{ image: "web:tag", running: false, local: false, remote: false }]);
   });
 
   it("checks if Docker daemon is available", async () => {

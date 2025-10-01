@@ -1,11 +1,5 @@
 import { execSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -79,14 +73,8 @@ target "api" {
 
       writeFileSync(join(testDir, "orcka.yml"), dockerShaYml);
       writeFileSync(join(testDir, "docker-bake.hcl"), dockerBakeHcl);
-      writeFileSync(
-        join(testDir, "web/Dockerfile"),
-        "FROM node:18\nCOPY . .\nRUN corepack enable && pnpm install",
-      );
-      writeFileSync(
-        join(testDir, "api/Dockerfile"),
-        "FROM node:18\nCOPY . .\nRUN corepack enable && pnpm install",
-      );
+      writeFileSync(join(testDir, "web/Dockerfile"), "FROM node:18\nCOPY . .\nRUN corepack enable && pnpm install");
+      writeFileSync(join(testDir, "api/Dockerfile"), "FROM node:18\nCOPY . .\nRUN corepack enable && pnpm install");
       writeFileSync(join(testDir, "web/app.js"), "console.log('web app');");
 
       const result = execSync(`node ${orckaBin} stat --file orcka.yml`, {
@@ -226,11 +214,7 @@ target "api" {
         encoding: "utf8",
       });
 
-      const overridePath = join(
-        testDir,
-        ".orcka",
-        "docker-compose.orcka.override.yml",
-      );
+      const overridePath = join(testDir, ".orcka", "docker-compose.orcka.override.yml");
       expect(existsSync(overridePath)).toBe(true);
 
       const overrideContent = readFileSync(overridePath, "utf-8");
@@ -267,13 +251,10 @@ target "worker" {
       writeFileSync(join(testDir, "docker-bake.hcl"), dockerBakeHcl);
       writeFileSync(join(testDir, "web/Dockerfile"), "FROM node:18");
 
-      execSync(
-        `node ${orckaBin} write --output custom.yml --pull-policy always`,
-        {
-          cwd: testDir,
-          encoding: "utf8",
-        },
-      );
+      execSync(`node ${orckaBin} write --output custom.yml --pull-policy always`, {
+        cwd: testDir,
+        encoding: "utf8",
+      });
 
       const overridePath = join(testDir, "custom.yml");
       expect(existsSync(overridePath)).toBe(true);

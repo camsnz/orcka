@@ -70,26 +70,18 @@ describe("hcl-generator", () => {
     });
 
     it("should handle complex service names", () => {
-      expect(generateHclVariableName("my-long-service-name")).toBe(
-        "MY_LONG_SERVICE_NAME_TAG_VER",
-      );
+      expect(generateHclVariableName("my-long-service-name")).toBe("MY_LONG_SERVICE_NAME_TAG_VER");
     });
   });
 
   describe("generatePullPolicyVariableName", () => {
     it("should replace TAG_VER with PULL_POLICY", () => {
-      expect(generatePullPolicyVariableName("WEB_TAG_VER")).toBe(
-        "WEB_PULL_POLICY",
-      );
-      expect(generatePullPolicyVariableName("API_SERVER_TAG_VER")).toBe(
-        "API_SERVER_PULL_POLICY",
-      );
+      expect(generatePullPolicyVariableName("WEB_TAG_VER")).toBe("WEB_PULL_POLICY");
+      expect(generatePullPolicyVariableName("API_SERVER_TAG_VER")).toBe("API_SERVER_PULL_POLICY");
     });
 
     it("should handle edge cases", () => {
-      expect(generatePullPolicyVariableName("DATABASE_TAG_VER")).toBe(
-        "DATABASE_PULL_POLICY",
-      );
+      expect(generatePullPolicyVariableName("DATABASE_TAG_VER")).toBe("DATABASE_PULL_POLICY");
     });
   });
 
@@ -113,15 +105,9 @@ describe("hcl-generator", () => {
       const result = formatAlignedVariables(variables);
       const lines = result.split("\n");
 
-      expect(lines[0]).toBe(
-        'WEB_TAG_VER        = "20240912_134530_555ec24fbd2901217a9b38"',
-      );
-      expect(lines[1]).toBe(
-        'API_SERVER_TAG_VER = "20240912_134530_97555ec24fbd2901217a9b38"',
-      );
-      expect(lines[2]).toBe(
-        'DB_TAG_VER         = "20240912_134530_c24fbd2901217a9b38555ec2"',
-      );
+      expect(lines[0]).toBe('WEB_TAG_VER        = "20240912_134530_555ec24fbd2901217a9b38"');
+      expect(lines[1]).toBe('API_SERVER_TAG_VER = "20240912_134530_97555ec24fbd2901217a9b38"');
+      expect(lines[2]).toBe('DB_TAG_VER         = "20240912_134530_c24fbd2901217a9b38555ec2"');
     });
 
     it("should handle single variable", () => {
@@ -133,9 +119,7 @@ describe("hcl-generator", () => {
       ];
 
       const result = formatAlignedVariables(variables);
-      expect(result).toBe(
-        'WEB_TAG_VER = "20240912_134530_555ec24fbd2901217a9b38"',
-      );
+      expect(result).toBe('WEB_TAG_VER = "20240912_134530_555ec24fbd2901217a9b38"');
     });
 
     it("should handle empty variables array", () => {
@@ -160,12 +144,8 @@ describe("hcl-generator", () => {
       const result = formatSimpleVariables(variables);
       const lines = result.split("\n");
 
-      expect(lines[0]).toBe(
-        'WEB_TAG_VER = "20240912_134530_555ec24fbd2901217a9b38"',
-      );
-      expect(lines[1]).toBe(
-        'API_SERVER_TAG_VER = "20240912_134530_97555ec24fbd2901217a9b38"',
-      );
+      expect(lines[0]).toBe('WEB_TAG_VER = "20240912_134530_555ec24fbd2901217a9b38"');
+      expect(lines[1]).toBe('API_SERVER_TAG_VER = "20240912_134530_97555ec24fbd2901217a9b38"');
     });
 
     it("should handle empty variables array", () => {
@@ -229,12 +209,8 @@ describe("hcl-generator", () => {
       const lines = result.split("\n");
 
       // Without alignment, shorter names won't have padding
-      expect(lines[0]).toBe(
-        'WEB_TAG_VER = "20240912_134530_555ec24fbd2901217a9b38"',
-      );
-      expect(lines[1]).toBe(
-        'API_TAG_VER = "20240912_134530_97555ec24fbd2901217a9b38"',
-      );
+      expect(lines[0]).toBe('WEB_TAG_VER = "20240912_134530_555ec24fbd2901217a9b38"');
+      expect(lines[1]).toBe('API_TAG_VER = "20240912_134530_97555ec24fbd2901217a9b38"');
     });
   });
 
@@ -362,10 +338,7 @@ describe("hcl-generator", () => {
       );
 
       expect(result.generatedServices).toHaveLength(2);
-      expect(result.generatedServices.map((s) => s.name)).toEqual([
-        "web",
-        "api",
-      ]);
+      expect(result.generatedServices.map((s) => s.name)).toEqual(["web", "api"]);
     });
 
     it("should use custom HCL configuration", async () => {
@@ -430,19 +403,9 @@ describe("hcl-generator", () => {
     });
 
     it("should log service processing", async () => {
-      await generateCalculatedHcl(
-        testConfig,
-        testBakeTargets,
-        ["web"],
-        "/project",
-        mockLogger,
-        mockBuildHashInput,
-      );
+      await generateCalculatedHcl(testConfig, testBakeTargets, ["web"], "/project", mockLogger, mockBuildHashInput);
 
-      expect(mockLogger.logServiceProcessing).toHaveBeenCalledWith(
-        "web",
-        "Processing service",
-      );
+      expect(mockLogger.logServiceProcessing).toHaveBeenCalledWith("web", "Processing service");
       expect(mockLogger.logServiceProcessing).toHaveBeenCalledWith(
         "web",
         "Generated (configured)",
@@ -503,18 +466,10 @@ describe("hcl-generator", () => {
       expect(result.generatedServices[1].varName).toBe("API_BACKEND_TAG_VER");
 
       const lines = result.hclOutput.split("\n");
-      expect(lines.some((line) => line.includes("WEB_FRONTEND_TAG_VER"))).toBe(
-        true,
-      );
-      expect(lines.some((line) => line.includes("API_BACKEND_TAG_VER"))).toBe(
-        true,
-      );
-      expect(
-        lines.some((line) => line.includes("WEB_FRONTEND_PULL_POLICY")),
-      ).toBe(true);
-      expect(
-        lines.some((line) => line.includes("API_BACKEND_PULL_POLICY")),
-      ).toBe(true);
+      expect(lines.some((line) => line.includes("WEB_FRONTEND_TAG_VER"))).toBe(true);
+      expect(lines.some((line) => line.includes("API_BACKEND_TAG_VER"))).toBe(true);
+      expect(lines.some((line) => line.includes("WEB_FRONTEND_PULL_POLICY"))).toBe(true);
+      expect(lines.some((line) => line.includes("API_BACKEND_PULL_POLICY"))).toBe(true);
     });
   });
 });

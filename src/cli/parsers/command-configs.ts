@@ -12,15 +12,13 @@ export const StatCommandConfig: CommandConfig = {
     help: CommonArgs.help,
     dotfile: {
       names: ["--dotfile"],
-      description:
-        "Generate DOT file for visualizing service relationships and rebuild criteria",
+      description: "Generate DOT file for visualizing service relationships and rebuild criteria",
       hasValue: true,
       required: false,
     },
     ascii: {
       names: ["--ascii"],
-      description:
-        "Display ASCII tree visualization of service dependencies and rebuild criteria",
+      description: "Display ASCII tree visualization of service dependencies and rebuild criteria",
       hasValue: false,
       required: false,
     },
@@ -64,10 +62,7 @@ export const ModifyCommandConfig: CommandConfig = {
       required: false,
     },
   },
-  examples: [
-    "orcka modify --file docker-compose.yml",
-    "orcka modify -f docker-compose.yml --verbose",
-  ],
+  examples: ["orcka modify --file docker-compose.yml", "orcka modify -f docker-compose.yml --verbose"],
 };
 
 export const BuildCommandConfig: CommandConfig = {
@@ -77,8 +72,7 @@ export const BuildCommandConfig: CommandConfig = {
     help: CommonArgs.help,
     target: {
       names: ["--target", "-t"],
-      description:
-        "Specific target to build (optional, builds all targets if not specified)",
+      description: "Specific target to build (optional, builds all targets if not specified)",
       hasValue: true,
       required: false,
     },
@@ -153,11 +147,7 @@ export const UpCommandConfig: CommandConfig = {
       required: false,
     },
   },
-  examples: [
-    "orcka up",
-    "orcka up audit-engine",
-    "orcka up --pull-policy always",
-  ],
+  examples: ["orcka up", "orcka up audit-engine", "orcka up --pull-policy always"],
 };
 
 export const WriteCommandConfig: CommandConfig = {
@@ -178,11 +168,7 @@ export const WriteCommandConfig: CommandConfig = {
       required: false,
     },
   },
-  examples: [
-    "orcka write",
-    "orcka write --output compose.override.yml",
-    "orcka write --pull-policy always",
-  ],
+  examples: ["orcka write", "orcka write --output compose.override.yml", "orcka write --pull-policy always"],
 };
 
 export const WorkflowCommandConfig: CommandConfig = {
@@ -227,9 +213,5 @@ export const WorkflowCommandConfig: CommandConfig = {
       required: false,
     },
   },
-  examples: [
-    "orcka workflow",
-    "orcka workflow --ancestry",
-    "orcka workflow --skip-bake --skip-up",
-  ],
+  examples: ["orcka workflow", "orcka workflow --ancestry", "orcka workflow --skip-bake --skip-up"],
 };

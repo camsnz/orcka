@@ -1,10 +1,6 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import type {
-  DockerBakeConfig,
-  DockerShaConfig,
-  ValidationError,
-} from "../../types";
+import type { DockerBakeConfig, DockerShaConfig, ValidationError } from "../../types";
 import { ContextResolver } from "../config/context-resolver.js";
 
 /**
@@ -43,11 +39,7 @@ export function validateFileExistence(
     for (const [targetName, target] of Object.entries(config.targets)) {
       if (target.calculate_on?.files) {
         for (const file of target.calculate_on.files) {
-          const fullPath = contextResolver.resolveFilePath(
-            targetName,
-            target,
-            file,
-          );
+          const fullPath = contextResolver.resolveFilePath(targetName, target, file);
           if (!existsSync(fullPath)) {
             errors.push({
               type: "file",

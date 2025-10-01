@@ -3,18 +3,12 @@
  */
 
 import { parseArguments } from "../parsers/arg-parser.js";
-import {
-  parseBooleanOptions,
-  validateVerboseQuietOptions,
-} from "../utilities/cli-command-utils.js";
+import { parseBooleanOptions, validateVerboseQuietOptions } from "../utilities/cli-command-utils.js";
 
 /**
  * Common command handler pattern for parsing arguments and validating options
  */
-export function parseCommandArguments<T extends Record<string, unknown>>(
-  argv: string[],
-  config: any,
-): T {
+export function parseCommandArguments<T extends Record<string, unknown>>(argv: string[], config: any): T {
   return parseArguments(argv, config) as T;
 }
 
@@ -29,9 +23,7 @@ export function handleCommandHelp(helpText: string): void {
 /**
  * Parse and validate common CLI options (verbose, quiet)
  */
-export function parseAndValidateCommonOptions(
-  result: Record<string, unknown>,
-): {
+export function parseAndValidateCommonOptions(result: Record<string, unknown>): {
   verbose: boolean;
   quiet: boolean;
 } {

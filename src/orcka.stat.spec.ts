@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  setupOrckaTestHarness,
-  ExitError,
-} from "@/test-utils/orcka-cli-test-harness.js";
+import { setupOrckaTestHarness, ExitError } from "@/test-utils/orcka-cli-test-harness.js";
 
 const harness = setupOrckaTestHarness();
 

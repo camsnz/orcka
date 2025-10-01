@@ -1,8 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  displayTargetsSection,
-  formatCalculationCriteria,
-} from "./targets-display.js";
+import { displayTargetsSection, formatCalculationCriteria } from "./targets-display.js";
 
 describe("formatCalculationCriteria", () => {
   it("returns A when no criteria are provided", () => {
@@ -29,9 +26,7 @@ describe("formatCalculationCriteria", () => {
   });
 
   it("maps complex period units to their initial", () => {
-    expect(
-      formatCalculationCriteria({ period: { unit: "days", number: 7 } }),
-    ).toBe("D");
+    expect(formatCalculationCriteria({ period: { unit: "days", number: 7 } })).toBe("D");
   });
 
   it("uses N when period unit is none", () => {

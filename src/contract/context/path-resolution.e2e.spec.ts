@@ -2,10 +2,7 @@ import { execSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import {
-  createPersistentContextWorkspace,
-  orckaBin,
-} from "../helpers/context-test-env";
+import { createPersistentContextWorkspace, orckaBin } from "../helpers/context-test-env";
 
 describe("orcka.yml context handling", () => {
   const workspace = createPersistentContextWorkspace("context-path-test");
@@ -52,14 +49,8 @@ target "web" {
 }
 `,
       );
-      writeFileSync(
-        join(testDir, "project", "build", "web", "Dockerfile"),
-        "FROM node:18",
-      );
-      writeFileSync(
-        join(testDir, "project", "build", "web", "app.js"),
-        "console.log('web');",
-      );
+      writeFileSync(join(testDir, "project", "build", "web", "Dockerfile"), "FROM node:18");
+      writeFileSync(join(testDir, "project", "build", "web", "app.js"), "console.log('web');");
 
       const result = execSync(`node ${orckaBin} stat --file orcka.yml`, {
         cwd: join(testDir, "project"),
@@ -70,13 +61,7 @@ target "web" {
       expect(result).toContain("✅ Would write files:");
       expect(result).toContain("  • build/.orcka/output.hcl");
 
-      const outputPath = join(
-        testDir,
-        "project",
-        "build",
-        ".orcka",
-        "output.hcl",
-      );
+      const outputPath = join(testDir, "project", "build", ".orcka", "output.hcl");
       expect(existsSync(outputPath)).toBe(false);
 
       expect(result).toMatch(/WEB_TAG_VER = "[a-f0-9_]+"/);

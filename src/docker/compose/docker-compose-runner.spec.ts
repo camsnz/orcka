@@ -11,10 +11,7 @@ describe("docker-compose-runner", () => {
     const module = await import("./docker-compose-runner.js");
 
     module.runComposeUp({
-      composeFiles: [
-        "/path/to/docker-compose.yml",
-        "/path/to/docker-compose.orcka.override.yml",
-      ],
+      composeFiles: ["/path/to/docker-compose.yml", "/path/to/docker-compose.orcka.override.yml"],
       quiet: false,
     });
 
@@ -36,13 +33,10 @@ describe("docker-compose-runner", () => {
       quiet: true,
     });
 
-    expect(execSync).toHaveBeenCalledWith(
-      "docker compose --file config.yml --file override.yml up",
-      {
-        stdio: "pipe",
-        env: process.env,
-      },
-    );
+    expect(execSync).toHaveBeenCalledWith("docker compose --file config.yml --file override.yml up", {
+      stdio: "pipe",
+      env: process.env,
+    });
   });
 
   it("supports detached mode and targeted services", async () => {
@@ -56,12 +50,9 @@ describe("docker-compose-runner", () => {
       detached: true,
     });
 
-    expect(execSync).toHaveBeenCalledWith(
-      "docker compose --file compose.yml up -d audit-engine",
-      {
-        stdio: "inherit",
-        env: process.env,
-      },
-    );
+    expect(execSync).toHaveBeenCalledWith("docker compose --file compose.yml up -d audit-engine", {
+      stdio: "inherit",
+      env: process.env,
+    });
   });
 });

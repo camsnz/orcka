@@ -60,14 +60,9 @@ export async function buildVerboseReport({
   };
 
   const targets: VerboseConfigInfo["targets"] = [];
-  for (const [targetName, targetConfig] of Object.entries(
-    config.targets || {},
-  )) {
+  for (const [targetName, targetConfig] of Object.entries(config.targets || {})) {
     const contextOf = targetConfig.context_of ?? "orcka";
-    const resolvedContext = contextResolver.resolveTargetContext(
-      targetName,
-      targetConfig,
-    );
+    const resolvedContext = contextResolver.resolveTargetContext(targetName, targetConfig);
 
     let bakeFileInfo: { path: string; exists: boolean } | undefined;
     let bakeTarget: string | undefined;
@@ -102,11 +97,7 @@ export async function buildVerboseReport({
     const files: Array<{ path: string; exists: boolean }> = [];
     if (targetConfig.calculate_on?.files) {
       for (const file of targetConfig.calculate_on.files) {
-        const resolvedFile = contextResolver.resolveFilePath(
-          targetName,
-          targetConfig,
-          file,
-        );
+        const resolvedFile = contextResolver.resolveFilePath(targetName, targetConfig, file);
         files.push({ path: resolvedFile, exists: existsSync(resolvedFile) });
       }
     }
@@ -117,11 +108,7 @@ export async function buildVerboseReport({
     }> = [];
     if (targetConfig.calculate_on?.jq) {
       const jqConfig = targetConfig.calculate_on.jq;
-      const resolvedJqFile = contextResolver.resolveFilePath(
-        targetName,
-        targetConfig,
-        jqConfig.filename,
-      );
+      const resolvedJqFile = contextResolver.resolveFilePath(targetName, targetConfig, jqConfig.filename);
       jqFiles.push({
         file: {
           path: resolvedJqFile,

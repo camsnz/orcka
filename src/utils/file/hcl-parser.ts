@@ -67,17 +67,11 @@ export class HclParser {
 
     try {
       const content = readFileSync(filePath, "utf-8");
-      return await HclParser.parseHclContent(
-        content,
-        fileName || filePath,
-        options,
-      );
+      return await HclParser.parseHclContent(content, fileName || filePath, options);
     } catch (error) {
       return {
         success: false,
-        error: `Failed to read HCL file: ${
-          error instanceof Error ? error.message : String(error)
-        }`,
+        error: `Failed to read HCL file: ${error instanceof Error ? error.message : String(error)}`,
       };
     }
   }
@@ -115,11 +109,7 @@ export class HclParser {
         // );
       } catch (error) {
         if (!silent) {
-          console.warn(
-            `HCL parsing failed for ${fileName}: ${
-              error instanceof Error ? error.message : String(error)
-            }`,
-          );
+          console.warn(`HCL parsing failed for ${fileName}: ${error instanceof Error ? error.message : String(error)}`);
         }
 
         if (useFallback) {
@@ -128,9 +118,7 @@ export class HclParser {
 
         return {
           success: false,
-          error: `HCL parsing failed: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
+          error: `HCL parsing failed: ${error instanceof Error ? error.message : String(error)}`,
         };
       }
     } else {
@@ -209,25 +197,19 @@ export class HclParser {
    *
    * The HCL parser sometimes returns targets as arrays, this normalizes the structure
    */
-  private static normalizeHclData(
-    parsedHcl: Record<string, unknown>,
-  ): DockerBakeConfig {
+  private static normalizeHclData(parsedHcl: Record<string, unknown>): DockerBakeConfig {
     const bakeConfig: DockerBakeConfig = {};
 
     if (parsedHcl?.target) {
       bakeConfig.target = {}; // Initialize target object once
-      for (const [targetName, targetConfig] of Object.entries(
-        parsedHcl.target,
-      )) {
+      for (const [targetName, targetConfig] of Object.entries(parsedHcl.target)) {
         // Skip invalid target names (HCL parser artifacts)
         if (targetName.includes(")") || targetName.includes("(")) {
           continue;
         }
 
         // Extract target data from array if needed
-        const targetData = Array.isArray(targetConfig)
-          ? targetConfig[0]
-          : targetConfig;
+        const targetData = Array.isArray(targetConfig) ? targetConfig[0] : targetConfig;
         if (targetData && typeof targetData === "object") {
           bakeConfig.target[targetName] = targetData as DockerBakeTarget;
         }
@@ -237,23 +219,16 @@ export class HclParser {
     // Handle variables section
     if (parsedHcl?.variable) {
       bakeConfig.variable = {}; // Initialize variable object
-      for (const [variableName, variableConfig] of Object.entries(
-        parsedHcl.variable,
-      )) {
+      for (const [variableName, variableConfig] of Object.entries(parsedHcl.variable)) {
         // Skip invalid variable names (HCL parser artifacts)
         if (variableName.includes(")") || variableName.includes("(")) {
           continue;
         }
 
         // Extract variable data from array if needed
-        const variableData = Array.isArray(variableConfig)
-          ? variableConfig[0]
-          : variableConfig;
+        const variableData = Array.isArray(variableConfig) ? variableConfig[0] : variableConfig;
         if (variableData && typeof variableData === "object") {
-          bakeConfig.variable[variableName] = variableData as Record<
-            string,
-            unknown
-          >;
+          bakeConfig.variable[variableName] = variableData as Record<string, unknown>;
         }
       }
     }
@@ -264,14 +239,9 @@ export class HclParser {
   /**
    * Provide fallback result when HCL parsing is disabled
    */
-  private static getFallbackResult(
-    fileName: string,
-    silent: boolean,
-  ): HclParseResult {
+  private static getFallbackResult(fileName: string, silent: boolean): HclParseResult {
     if (!silent) {
-      console.warn(
-        `HCL parsing disabled for ${fileName}, using empty fallback`,
-      );
+      console.warn(`HCL parsing disabled for ${fileName}, using empty fallback`);
     }
 
     return {
@@ -284,9 +254,7 @@ export class HclParser {
 /**
  * Legacy compatibility: Extract bake configs from HCL parsing results
  */
-export function extractBakeConfigs(
-  parseResults: Map<string, HclParseResult>,
-): Map<string, DockerBakeConfig> {
+export function extractBakeConfigs(parseResults: Map<string, HclParseResult>): Map<string, DockerBakeConfig> {
   const bakeConfigs = new Map<string, DockerBakeConfig>();
   for (const [fileName, result] of parseResults) {
     if (result.success && result.data) {

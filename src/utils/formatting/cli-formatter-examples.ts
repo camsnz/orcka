@@ -50,16 +50,8 @@ export function exampleOverflowTable(): void {
 
   const headers = ["Image", "SHA", "Status"];
   const rows = [
-    [
-      "registry.io/myorg/audit-engine",
-      "8e117c7a48692bde97555ec24fbd2901217a9b38",
-      "[✓]",
-    ],
-    [
-      "registry.io/myorg/invoice-api",
-      "20250930_5104e08d93fd5592f52f132aabacdd2",
-      "[✗]",
-    ],
+    ["registry.io/myorg/audit-engine", "8e117c7a48692bde97555ec24fbd2901217a9b38", "[✓]"],
+    ["registry.io/myorg/invoice-api", "20250930_5104e08d93fd5592f52f132aabacdd2", "[✗]"],
   ];
 
   const table = formatTable(headers, rows, {
@@ -234,24 +226,9 @@ export function exampleImageAvailabilityTable(): void {
 
   const headers = ["", "R", "L", "S"];
   const rows = [
-    [
-      "audit-engine:8e117c7a48...",
-      formatter.checkbox(false),
-      formatter.checkbox(true),
-      formatter.checkbox(false),
-    ],
-    [
-      "invoice-api:20250930_51...",
-      formatter.checkbox(false),
-      formatter.checkbox(true),
-      formatter.checkbox(false),
-    ],
-    [
-      "ledger-portal:4f23b5787...",
-      formatter.checkbox(true),
-      formatter.checkbox(true),
-      formatter.checkbox(false),
-    ],
+    ["audit-engine:8e117c7a48...", formatter.checkbox(false), formatter.checkbox(true), formatter.checkbox(false)],
+    ["invoice-api:20250930_51...", formatter.checkbox(false), formatter.checkbox(true), formatter.checkbox(false)],
+    ["ledger-portal:4f23b5787...", formatter.checkbox(true), formatter.checkbox(true), formatter.checkbox(false)],
   ];
 
   const table = formatter.table(headers, rows, {

@@ -16,14 +16,11 @@ const BUILD_INFO = {
  * Generate the orcka banner string
  */
 const orckaBanner = () =>
-  Clout.banner(
-    "Orca: orchestrate docker/compose/bake with advanced shasum-tag integration",
-    {
-      dividerChar: "-",
-      align: "center",
-      padding: { top: 0, bottom: 0, left: 1, right: 1 },
-    },
-  );
+  Clout.banner("Orca: orchestrate docker/compose/bake with advanced shasum-tag integration", {
+    dividerChar: "-",
+    align: "center",
+    padding: { top: 0, bottom: 0, left: 1, right: 1 },
+  });
 
 /**
  * Display version information

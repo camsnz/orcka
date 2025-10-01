@@ -32,10 +32,7 @@ interface ModifyResult {
  * 1. Replace static image tags with TAG_VER variables
  * 2. Add pull_policy fields with PULL_POLICY variables
  */
-export async function modifyDockerCompose(
-  filePath: string,
-  logger: Logger,
-): Promise<ModifyResult> {
+export async function modifyDockerCompose(filePath: string, logger: Logger): Promise<ModifyResult> {
   const result: ModifyResult = {
     success: false,
     modifiedServices: [],
@@ -75,9 +72,7 @@ export async function modifyDockerCompose(
       });
 
       writeFileSync(filePath, modifiedContent, "utf-8");
-      logger.info(
-        `✅ Modified ${filePath} - updated ${result.modifiedServices.length} services`,
-      );
+      logger.info(`✅ Modified ${filePath} - updated ${result.modifiedServices.length} services`);
       result.success = true;
     } else {
       logger.info(`ℹ️  No modifications needed for ${filePath}`);
@@ -97,11 +92,7 @@ export async function modifyDockerCompose(
  * Modifies a single service according to orcka requirements
  * Returns true if the service was modified
  */
-function modifyService(
-  serviceName: string,
-  service: DockerComposeService,
-  logger: Logger,
-): boolean {
+function modifyService(serviceName: string, service: DockerComposeService, logger: Logger): boolean {
   let modified = false;
 
   // Process image field
@@ -127,11 +118,7 @@ function modifyService(
  * Modifies the image field to replace static tags with TAG_VER variables
  * Returns true if the image was modified
  */
-function modifyImageField(
-  serviceName: string,
-  service: DockerComposeService,
-  logger: Logger,
-): boolean {
+function modifyImageField(serviceName: string, service: DockerComposeService, logger: Logger): boolean {
   if (!service.image) return false;
 
   const image = service.image;
@@ -175,24 +162,15 @@ function modifyImageField(
  * Adds or updates pull_policy field with PULL_POLICY variable
  * Returns true if pull_policy was added/modified
  */
-function addPullPolicyField(
-  serviceName: string,
-  service: DockerComposeService,
-  logger: Logger,
-): boolean {
+function addPullPolicyField(serviceName: string, service: DockerComposeService, logger: Logger): boolean {
   // Generate PULL_POLICY variable name
   const varName = serviceName.replace(/-/g, "_").toUpperCase();
   const pullPolicyVar = `${varName}_PULL_POLICY`;
   const newPullPolicy = `\${${pullPolicyVar}-missing}`;
 
   // Check if pull_policy already exists and uses variables
-  if (
-    service.pull_policy &&
-    (service.pull_policy.includes("${") || service.pull_policy.includes("$"))
-  ) {
-    logger.verbose(
-      `Skipping ${serviceName}: pull_policy already uses variables`,
-    );
+  if (service.pull_policy && (service.pull_policy.includes("${") || service.pull_policy.includes("$"))) {
+    logger.verbose(`Skipping ${serviceName}: pull_policy already uses variables`);
     return false;
   }
 
@@ -201,9 +179,7 @@ function addPullPolicyField(
   service.pull_policy = newPullPolicy;
 
   if (oldPullPolicy) {
-    logger.verbose(
-      `Modified ${serviceName}: pull_policy ${oldPullPolicy} → ${newPullPolicy}`,
-    );
+    logger.verbose(`Modified ${serviceName}: pull_policy ${oldPullPolicy} → ${newPullPolicy}`);
   } else {
     logger.verbose(`Added ${serviceName}: pull_policy = ${newPullPolicy}`);
   }

@@ -15,14 +15,7 @@ describe("command-configs", () => {
     });
 
     it("should include all stat arguments", () => {
-      const expectedArgs = [
-        "file",
-        "help",
-        "dotfile",
-        "ascii",
-        "verbose",
-        "quiet",
-      ];
+      const expectedArgs = ["file", "help", "dotfile", "ascii", "verbose", "quiet"];
       for (const arg of expectedArgs) {
         expect(StatCommandConfig.args).toHaveProperty(arg);
       }
@@ -48,9 +41,7 @@ describe("command-configs", () => {
       expect(StatCommandConfig.examples).toBeInstanceOf(Array);
       expect(StatCommandConfig.examples!.length).toBeGreaterThanOrEqual(5);
       expect(StatCommandConfig.examples).toContain("orcka stat");
-      expect(StatCommandConfig.examples).toContain(
-        "orcka stat --dotfile services.dot",
-      );
+      expect(StatCommandConfig.examples).toContain("orcka stat --dotfile services.dot");
       expect(StatCommandConfig.examples).toContain("orcka stat --ascii");
     });
   });
@@ -86,9 +77,7 @@ describe("command-configs", () => {
     it("should include helpful examples", () => {
       expect(WriteCommandConfig.examples).toBeInstanceOf(Array);
       expect(WriteCommandConfig.examples).toContain("orcka write");
-      expect(WriteCommandConfig.examples).toContain(
-        "orcka write --pull-policy always",
-      );
+      expect(WriteCommandConfig.examples).toContain("orcka write --pull-policy always");
     });
   });
 
@@ -140,9 +129,7 @@ describe("command-configs", () => {
       expect(skipValidationArg.names).toEqual(["--skip-validation"]);
       expect(skipValidationArg.hasValue).toBe(false);
       expect(skipValidationArg.required).toBe(false);
-      expect(skipValidationArg.description).toContain(
-        "Skip Docker environment",
-      );
+      expect(skipValidationArg.description).toContain("Skip Docker environment");
     });
 
     it("should configure pull-policy argument correctly", () => {
@@ -155,16 +142,8 @@ describe("command-configs", () => {
     it("should include representative examples", () => {
       expect(BuildCommandConfig.examples).toBeInstanceOf(Array);
       expect(BuildCommandConfig.examples).toContain("orcka build");
-      expect(
-        BuildCommandConfig.examples!.some((example) =>
-          example.includes("--target"),
-        ),
-      ).toBe(true);
-      expect(
-        BuildCommandConfig.examples!.some((example) =>
-          example.includes("--pull-policy"),
-        ),
-      ).toBe(true);
+      expect(BuildCommandConfig.examples!.some((example) => example.includes("--target"))).toBe(true);
+      expect(BuildCommandConfig.examples!.some((example) => example.includes("--pull-policy"))).toBe(true);
     });
   });
 
@@ -183,16 +162,7 @@ describe("command-configs", () => {
     });
 
     it("should include orchestrated workflow arguments", () => {
-      const expectedArgs = [
-        "file",
-        "help",
-        "ancestry",
-        "skip-bake",
-        "skip-up",
-        "pull-policy",
-        "verbose",
-        "quiet",
-      ];
+      const expectedArgs = ["file", "help", "ancestry", "skip-bake", "skip-up", "pull-policy", "verbose", "quiet"];
 
       for (const arg of expectedArgs) {
         expect(WorkflowCommandConfig.args).toHaveProperty(arg);

@@ -19,9 +19,7 @@ describe("target-validator", () => {
       expect(generateHclVariableName("web-app")).toBe("WEB_APP");
       expect(generateHclVariableName("api-server")).toBe("API_SERVER");
       expect(generateHclVariableName("database")).toBe("DATABASE");
-      expect(generateHclVariableName("my-long-service-name")).toBe(
-        "MY_LONG_SERVICE_NAME",
-      );
+      expect(generateHclVariableName("my-long-service-name")).toBe("MY_LONG_SERVICE_NAME");
     });
 
     it("should handle already uppercase names", () => {
@@ -51,9 +49,7 @@ describe("target-validator", () => {
         ],
       ]);
 
-      expect(
-        isVariableDeclaredInBakeFiles("WEB_TAG_VER", bakeFileContents),
-      ).toBe(true);
+      expect(isVariableDeclaredInBakeFiles("WEB_TAG_VER", bakeFileContents)).toBe(true);
     });
 
     it("should handle case-insensitive variable matching", () => {
@@ -68,9 +64,7 @@ describe("target-validator", () => {
         ],
       ]);
 
-      expect(
-        isVariableDeclaredInBakeFiles("WEB_TAG_VER", bakeFileContents),
-      ).toBe(true);
+      expect(isVariableDeclaredInBakeFiles("WEB_TAG_VER", bakeFileContents)).toBe(true);
     });
 
     it("should return false when variable is not declared", () => {
@@ -85,9 +79,7 @@ describe("target-validator", () => {
         ],
       ]);
 
-      expect(
-        isVariableDeclaredInBakeFiles("WEB_TAG_VER", bakeFileContents),
-      ).toBe(false);
+      expect(isVariableDeclaredInBakeFiles("WEB_TAG_VER", bakeFileContents)).toBe(false);
     });
 
     it("should search across multiple bake files", () => {
@@ -110,9 +102,7 @@ describe("target-validator", () => {
         ],
       ]);
 
-      expect(
-        isVariableDeclaredInBakeFiles("WEB_TAG_VER", bakeFileContents),
-      ).toBe(true);
+      expect(isVariableDeclaredInBakeFiles("WEB_TAG_VER", bakeFileContents)).toBe(true);
     });
 
     it("should handle whitespace variations in variable declarations", () => {
@@ -127,9 +117,7 @@ describe("target-validator", () => {
         ],
       ]);
 
-      expect(
-        isVariableDeclaredInBakeFiles("WEB_TAG_VER", bakeFileContents),
-      ).toBe(true);
+      expect(isVariableDeclaredInBakeFiles("WEB_TAG_VER", bakeFileContents)).toBe(true);
     });
   });
 
@@ -219,11 +207,7 @@ describe("target-validator", () => {
         ],
       ]);
 
-      const errors = validateTargetsAndVariables(
-        config,
-        allBakeTargets,
-        parsedBakeConfigs,
-      );
+      const errors = validateTargetsAndVariables(config, allBakeTargets, parsedBakeConfigs);
       expect(errors).toHaveLength(0);
     });
 
@@ -256,15 +240,9 @@ describe("target-validator", () => {
         ],
       ]);
 
-      const errors = validateTargetsAndVariables(
-        config,
-        allBakeTargets,
-        parsedBakeConfigs,
-      );
+      const errors = validateTargetsAndVariables(config, allBakeTargets, parsedBakeConfigs);
       expect(errors).toHaveLength(1);
-      expect(errors[0]).toContain(
-        "Target 'missing' not found in any bake file",
-      );
+      expect(errors[0]).toContain("Target 'missing' not found in any bake file");
     });
 
     it("should return errors for missing variable declarations", () => {
@@ -296,11 +274,7 @@ describe("target-validator", () => {
         ],
       ]);
 
-      const errors = validateTargetsAndVariables(
-        config,
-        allBakeTargets,
-        parsedBakeConfigs,
-      );
+      const errors = validateTargetsAndVariables(config, allBakeTargets, parsedBakeConfigs);
       expect(errors).toHaveLength(1);
       expect(errors[0]).toContain("Variable 'WEB_TAG_VER' not found");
       expect(errors[0]).toContain('Please declare: variable "WEB_TAG_VER"');
@@ -337,11 +311,7 @@ describe("target-validator", () => {
         ],
       ]);
 
-      const errors = validateTargetsAndVariables(
-        config,
-        allBakeTargets,
-        parsedBakeConfigs,
-      );
+      const errors = validateTargetsAndVariables(config, allBakeTargets, parsedBakeConfigs);
       expect(errors).toHaveLength(0);
     });
   });

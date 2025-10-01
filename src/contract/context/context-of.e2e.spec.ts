@@ -2,10 +2,7 @@ import { execSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  createEphemeralContextWorkspace,
-  orckaBin,
-} from "../helpers/context-test-env";
+import { createEphemeralContextWorkspace, orckaBin } from "../helpers/context-test-env";
 
 describe("orcka.yml context handling", () => {
   describe("context_of field behavior", () => {
@@ -56,10 +53,7 @@ target "web" {
 
       try {
         mkdirSync(join(workspace.path, "src"));
-        writeFileSync(
-          join(workspace.path, "src", "app.js"),
-          "console.log('test');",
-        );
+        writeFileSync(join(workspace.path, "src", "app.js"), "console.log('test');");
         writeFileSync(join(workspace.path, "Dockerfile"), "FROM node:18");
 
         const validConfigs = [
@@ -114,14 +108,8 @@ target "web" {
 
       try {
         mkdirSync(join(workspace.path, "app", "src"), { recursive: true });
-        writeFileSync(
-          join(workspace.path, "app", "src", "index.js"),
-          "console.log('app');",
-        );
-        writeFileSync(
-          join(workspace.path, "app", "Dockerfile"),
-          "FROM node:18",
-        );
+        writeFileSync(join(workspace.path, "app", "src", "index.js"), "console.log('app');");
+        writeFileSync(join(workspace.path, "app", "Dockerfile"), "FROM node:18");
 
         const config = `
 project:

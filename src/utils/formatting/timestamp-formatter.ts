@@ -127,18 +127,8 @@ export function isValidPeriodConfig(period: unknown): period is PeriodConfig {
       return true;
     }
 
-    const validUnits = [
-      "months",
-      "weeks",
-      "days",
-      "hours",
-      "minutes",
-      "seconds",
-    ];
-    return (
-      validUnits.includes(obj.unit) &&
-      (obj.number === undefined || typeof obj.number === "number")
-    );
+    const validUnits = ["months", "weeks", "days", "hours", "minutes", "seconds"];
+    return validUnits.includes(obj.unit) && (obj.number === undefined || typeof obj.number === "number");
   }
 
   return period === undefined;

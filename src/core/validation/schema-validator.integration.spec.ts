@@ -69,27 +69,11 @@ describe("schema-validator", () => {
       const errors = validateSchema(config);
 
       expect(errors.length).toBeGreaterThan(5);
-      expect(
-        errors.some((error) =>
-          error.message.includes("project.name is required"),
-        ),
-      ).toBe(true);
-      expect(
-        errors.some((error) =>
-          error.message.includes("project.write is required"),
-        ),
-      ).toBe(true);
-      expect(
-        errors.some((error) => error.message.includes("non-empty array")),
-      ).toBe(true);
-      expect(
-        errors.some((error) => error.message.includes("invalid context_of")),
-      ).toBe(true);
-      expect(
-        errors.some((error) =>
-          error.message.includes("at least one valid calculate_on"),
-        ),
-      ).toBe(true);
+      expect(errors.some((error) => error.message.includes("project.name is required"))).toBe(true);
+      expect(errors.some((error) => error.message.includes("project.write is required"))).toBe(true);
+      expect(errors.some((error) => error.message.includes("non-empty array"))).toBe(true);
+      expect(errors.some((error) => error.message.includes("invalid context_of"))).toBe(true);
+      expect(errors.some((error) => error.message.includes("at least one valid calculate_on"))).toBe(true);
     });
   });
 });

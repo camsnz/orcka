@@ -45,9 +45,7 @@ export class ConfigDiscovery {
   findConfigFile(searchDir = "."): ConfigDiscoveryResult {
     const searchedPaths: string[] = [];
 
-    this.logger?.verbose(
-      `🔍 Searching for orcka configuration files in: ${searchDir}`,
-    );
+    this.logger?.verbose(`🔍 Searching for orcka configuration files in: ${searchDir}`);
 
     for (const fileName of CONFIG_FILE_NAMES) {
       const filePath = join(searchDir, fileName);
@@ -68,9 +66,7 @@ export class ConfigDiscovery {
       }
     }
 
-    this.logger?.verbose(
-      `❌ No orcka configuration files found in ${searchDir}`,
-    );
+    this.logger?.verbose(`❌ No orcka configuration files found in ${searchDir}`);
 
     return {
       found: false,
@@ -117,9 +113,7 @@ targets:
 
       // Basic file extension validation
       const supportedExtensions = [".yaml", ".yml", ".hcl"];
-      const hasValidExtension = supportedExtensions.some((ext) =>
-        filePath.endsWith(ext),
-      );
+      const hasValidExtension = supportedExtensions.some((ext) => filePath.endsWith(ext));
 
       if (!hasValidExtension) {
         return {
@@ -141,10 +135,7 @@ targets:
 /**
  * Convenience function for simple config discovery
  */
-export function findOrckaConfig(
-  searchDir = ".",
-  logger?: Logger,
-): ConfigDiscoveryResult {
+export function findOrckaConfig(searchDir = ".", logger?: Logger): ConfigDiscoveryResult {
   const discovery = new ConfigDiscovery(logger);
   return discovery.findConfigFile(searchDir);
 }

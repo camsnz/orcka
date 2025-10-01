@@ -2,8 +2,8 @@
  * Utilities for displaying targets table with calculation criteria and tag_ver
  */
 
-import type { DockerShaCalculateOnConfig } from "../../types.js";
 import { Clout } from "@/cli/utilities/clout.js";
+import type { DockerShaCalculateOnConfig } from "../../types.js";
 
 export interface TargetDisplayData {
   name: string;
@@ -16,9 +16,7 @@ export interface TargetDisplayData {
 /**
  * Format calculation criteria for display
  */
-export function formatCalculationCriteria(
-  calculateOn: DockerShaCalculateOnConfig | undefined,
-): string {
+export function formatCalculationCriteria(calculateOn: DockerShaCalculateOnConfig | undefined): string {
   const flags: string[] = [];
 
   if (!calculateOn) {

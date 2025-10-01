@@ -117,9 +117,7 @@ describe("Clout - Command Line OUT", () => {
       const lines = result.split("\n");
 
       // Find content line (not divider)
-      const contentLine = lines.find(
-        (line) => line.includes("Centered") && !line.startsWith("-"),
-      );
+      const contentLine = lines.find((line) => line.includes("Centered") && !line.startsWith("-"));
       expect(contentLine).toBeDefined();
     });
 
@@ -328,7 +326,13 @@ describe("Clout - Command Line OUT", () => {
 
   describe("table", () => {
     it("creates a basic table", () => {
-      const result = Clout.table(["Name", "Age"], [["Alice", "30"], ["Bob", "25"]]);
+      const result = Clout.table(
+        ["Name", "Age"],
+        [
+          ["Alice", "30"],
+          ["Bob", "25"],
+        ],
+      );
 
       expect(result).toContain("Name");
       expect(result).toContain("Alice");

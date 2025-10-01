@@ -1,10 +1,4 @@
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -174,10 +168,7 @@ target "api" {
 `;
       writeFileSync(bakePath, bakeHclContent);
       writeFileSync(join(testDir, "web/app.js"), "console.log('preview web');");
-      writeFileSync(
-        join(testDir, "api/server.js"),
-        "console.log('preview api');",
-      );
+      writeFileSync(join(testDir, "api/server.js"), "console.log('preview api');");
       writeFileSync(join(testDir, "web/Dockerfile"), "FROM scratch");
       writeFileSync(join(testDir, "api/Dockerfile"), "FROM scratch");
 
@@ -205,10 +196,7 @@ target "api" {
       const bakeFile = join(testDir, "docker-bake.hcl");
       const dotFile = join(testDir, "deps.dot");
       writeFileSync(join(testDir, "web/app.js"), "console.log('web');");
-      writeFileSync(
-        join(testDir, "api/server.js"),
-        "console.log('api server');",
-      );
+      writeFileSync(join(testDir, "api/server.js"), "console.log('api server');");
       writeFileSync(join(testDir, "web/Dockerfile"), "FROM scratch");
       writeFileSync(join(testDir, "api/Dockerfile"), "FROM scratch");
 
@@ -238,12 +226,8 @@ target "api" {
       expect(existsSync(dotFile)).toBe(true);
       const dotContent = readFileSync(dotFile, "utf-8");
       expect(dotContent).toContain("digraph ServiceDependencies");
-      expect(dotContent).toContain(
-        '"web" [label="web\\n(1 files)", fillcolor=lightblue];',
-      );
-      expect(dotContent).toContain(
-        '"api" [label="api\\n(1 files)", fillcolor=lightblue];',
-      );
+      expect(dotContent).toContain('"web" [label="web\\n(1 files)", fillcolor=lightblue];');
+      expect(dotContent).toContain('"api" [label="api\\n(1 files)", fillcolor=lightblue];');
       // Note: Dependency edges are not currently generated from bake file contexts
       // This is expected behavior until dependency detection is properly implemented
     });
@@ -258,9 +242,7 @@ target "api" {
       expect(result.success).toBe(false);
       expect(result.errors).toBeDefined();
       if (result.errors) {
-        expect(result.errors[0]).toContain(
-          "Missing required 'project' section",
-        );
+        expect(result.errors[0]).toContain("Missing required 'project' section");
       }
     });
   });

@@ -44,10 +44,7 @@ export function displayValidationSuccess(warnings: ValidationWarning[]): void {
 /**
  * Display generic error messages from command results
  */
-export function displayCommandErrors(
-  errors: string[],
-  commandName: string,
-): void {
+export function displayCommandErrors(errors: string[], commandName: string): void {
   console.error(`❌ ${commandName} failed:`);
   if (errors) {
     for (const error of errors) {
@@ -59,11 +56,7 @@ export function displayCommandErrors(
 /**
  * Display success message for commands with service lists
  */
-export function displayCommandSuccess(
-  message: string,
-  services?: string[],
-  details?: string,
-): void {
+export function displayCommandSuccess(message: string, services?: string[], details?: string): void {
   console.log(Clout.statusLine("success", message));
 
   if (services && services.length > 0) {
@@ -80,11 +73,7 @@ export function displayCommandSuccess(
 /**
  * Handle conflicting CLI options
  */
-export function handleConflictingOptions(
-  option1: string,
-  option2: string,
-  message?: string,
-): void {
+export function handleConflictingOptions(option1: string, option2: string, message?: string): void {
   const defaultMessage = `Error: Cannot use ${option1} and ${option2} options together`;
   console.error(message || defaultMessage);
   process.exit(1);
@@ -93,10 +82,7 @@ export function handleConflictingOptions(
 /**
  * Handle missing configuration file scenarios
  */
-export function handleMissingConfig(
-  errorMessage: string,
-  suggestions?: string[],
-): void {
+export function handleMissingConfig(errorMessage: string, suggestions?: string[]): void {
   console.error(errorMessage);
 
   if (suggestions && suggestions.length > 0) {

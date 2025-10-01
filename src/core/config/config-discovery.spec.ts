@@ -2,13 +2,7 @@
  * Tests for Configuration Discovery functionality
  */
 
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -64,14 +58,8 @@ describe("ConfigDiscovery", () => {
   describe("findConfigFile", () => {
     it("should find orcka.yaml with highest priority", () => {
       // Create multiple config files
-      copyFileSync(
-        join(fixturesDir, "orcka.yaml"),
-        join(testDir, "orcka.yaml"),
-      );
-      copyFileSync(
-        join(fixturesDir, "docker-orcka.yaml"),
-        join(testDir, "docker-orcka.yaml"),
-      );
+      copyFileSync(join(fixturesDir, "orcka.yaml"), join(testDir, "orcka.yaml"));
+      copyFileSync(join(fixturesDir, "docker-orcka.yaml"), join(testDir, "docker-orcka.yaml"));
 
       const result = discovery.findConfigFile(testDir);
 
@@ -84,10 +72,7 @@ describe("ConfigDiscovery", () => {
     it("should find orcka.yml when orcka.yaml doesn't exist", () => {
       // Create only orcka.yml and docker-orcka.yaml
       copyFileSync(join(fixturesDir, "orcka.yml"), join(testDir, "orcka.yml"));
-      copyFileSync(
-        join(fixturesDir, "docker-orcka.yaml"),
-        join(testDir, "docker-orcka.yaml"),
-      );
+      copyFileSync(join(fixturesDir, "docker-orcka.yaml"), join(testDir, "docker-orcka.yaml"));
 
       const result = discovery.findConfigFile(testDir);
 
@@ -98,10 +83,7 @@ describe("ConfigDiscovery", () => {
 
     it("should find docker-orcka.yaml when no orcka files exist", () => {
       // Create only docker-orcka files
-      copyFileSync(
-        join(fixturesDir, "docker-orcka.yaml"),
-        join(testDir, "docker-orcka.yaml"),
-      );
+      copyFileSync(join(fixturesDir, "docker-orcka.yaml"), join(testDir, "docker-orcka.yaml"));
 
       const result = discovery.findConfigFile(testDir);
 
@@ -165,9 +147,7 @@ describe("ConfigDiscovery", () => {
     it("should provide helpful error message with file list", () => {
       const message = discovery.getNotFoundMessage(testDir);
 
-      expect(message).toContain(
-        `No orcka configuration file found in ${testDir}`,
-      );
+      expect(message).toContain(`No orcka configuration file found in ${testDir}`);
       expect(message).toContain("Searched for:");
       expect(message).toContain("- orcka.yaml");
       expect(message).toContain("- orcka.yml");
@@ -188,10 +168,7 @@ describe("ConfigDiscovery", () => {
 
   describe("validateConfigFile", () => {
     it("should validate existing YAML file", () => {
-      copyFileSync(
-        join(fixturesDir, "orcka.yaml"),
-        join(testDir, "orcka.yaml"),
-      );
+      copyFileSync(join(fixturesDir, "orcka.yaml"), join(testDir, "orcka.yaml"));
 
       const result = discovery.validateConfigFile(join(testDir, "orcka.yaml"));
 
@@ -209,9 +186,7 @@ describe("ConfigDiscovery", () => {
     });
 
     it("should reject non-existent file", () => {
-      const result = discovery.validateConfigFile(
-        join(testDir, "nonexistent.yaml"),
-      );
+      const result = discovery.validateConfigFile(join(testDir, "nonexistent.yaml"));
 
       expect(result.valid).toBe(false);
       expect(result.error).toContain("File does not exist");
@@ -232,9 +207,7 @@ describe("ConfigDiscovery", () => {
       // Since directories pass existsSync but fail extension check, let's test that
       mkdirSync(join(testDir, "invalid.yaml"));
 
-      const result = discovery.validateConfigFile(
-        join(testDir, "invalid.yaml"),
-      );
+      const result = discovery.validateConfigFile(join(testDir, "invalid.yaml"));
 
       // The validation should pass existsSync but fail on extension validation
       // since directories can have .yaml extension but aren't valid files
@@ -251,19 +224,12 @@ describe("ConfigDiscovery", () => {
     it("should log search process", () => {
       const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
 
-      copyFileSync(
-        join(fixturesDir, "orcka.yaml"),
-        join(testDir, "orcka.yaml"),
-      );
+      copyFileSync(join(fixturesDir, "orcka.yaml"), join(testDir, "orcka.yaml"));
 
       discovery.findConfigFile(testDir);
 
-      expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining("🔍 Searching for orcka configuration files"),
-      );
-      expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining("✅ Found: orcka.yaml"),
-      );
+      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("🔍 Searching for orcka configuration files"));
+      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("✅ Found: orcka.yaml"));
 
       consoleSpy.mockRestore();
     });
@@ -328,10 +294,7 @@ describe("findDockerShaFile legacy function", () => {
 
   it("should maintain backward compatibility", () => {
     // Test that it finds docker-orcka.yaml when no orcka files exist
-    copyFileSync(
-      join(fixturesDir, "docker-orcka.yaml"),
-      join(testDir, "docker-orcka.yaml"),
-    );
+    copyFileSync(join(fixturesDir, "docker-orcka.yaml"), join(testDir, "docker-orcka.yaml"));
 
     const result = findDockerShaFile(testDir);
 

@@ -1,23 +1,13 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import type {
-  DockerBakeTarget,
-  DockerShaConfig,
-  ValidationError,
-} from "../../types";
+import type { DockerBakeTarget, DockerShaConfig, ValidationError } from "../../types";
 import { parseHclForValidation } from "../../utils/file/file-utils.js";
-import {
-  buildDependencyTree,
-  CyclicDependencyError,
-} from "../dependencies/dependency-calculator.js";
+import { buildDependencyTree, CyclicDependencyError } from "../dependencies/dependency-calculator.js";
 
 /**
  * Validates bake file dependencies and target existence
  */
-export function validateBakeFileDependencies(
-  config: DockerShaConfig,
-  projectDir: string,
-): ValidationError[] {
+export function validateBakeFileDependencies(config: DockerShaConfig, projectDir: string): ValidationError[] {
   const errors: ValidationError[] = [];
   const allBakeTargets: Record<string, DockerBakeTarget> = {};
 
@@ -54,9 +44,7 @@ export function validateBakeFileDependencies(
 
       // Extract targets from bake file
       if (bakeConfig.target) {
-        for (const [targetName, targetConfig] of Object.entries(
-          bakeConfig.target,
-        )) {
+        for (const [targetName, targetConfig] of Object.entries(bakeConfig.target)) {
           if (allBakeTargets[targetName]) {
             errors.push({
               type: "dependency",
@@ -68,8 +56,7 @@ export function validateBakeFileDependencies(
         }
       }
     } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error ? error.message : String(error);
+      const errorMessage = error instanceof Error ? error.message : String(error);
       errors.push({
         type: "file",
         message: `Failed to read or parse bake file ${bakeFile}: ${errorMessage}`,

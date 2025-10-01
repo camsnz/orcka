@@ -3,11 +3,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import {
-  showVersion,
-  showMainUsage,
-  BUILD_INFO_CONFIG,
-} from "./cli-utilities.js";
+import { showVersion, showMainUsage, BUILD_INFO_CONFIG } from "./cli-utilities.js";
 
 describe("cli-utilities", () => {
   let consoleSpy: ReturnType<typeof vi.spyOn>;
@@ -24,21 +20,11 @@ describe("cli-utilities", () => {
     it("should display version information", () => {
       showVersion();
 
-      expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining("Orca: orchestrate"),
-      );
-      expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining("Version"),
-      );
-      expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining("Built"),
-      );
-      expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining("Branch"),
-      );
-      expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining("Source"),
-      );
+      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("Orca: orchestrate"));
+      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("Version"));
+      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("Built"));
+      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("Branch"));
+      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("Source"));
     });
 
     it("should include build info placeholders", () => {
@@ -61,12 +47,8 @@ describe("cli-utilities", () => {
     it("should display main usage information", () => {
       showMainUsage();
 
-      expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining("Orca: orchestrate"),
-      );
-      expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining("Usage: orcka [command] [options]"),
-      );
+      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("Orca: orchestrate"));
+      expect(consoleSpy).toHaveBeenCalledWith(expect.stringContaining("Usage: orcka [command] [options]"));
     });
 
     it("should include all main commands", () => {

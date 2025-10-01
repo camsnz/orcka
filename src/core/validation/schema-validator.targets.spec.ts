@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { validateSchema } from "./schema-validator.js";
-import {
-  createConfig,
-  createTarget,
-} from "./test-utils/schema-test-helpers.js";
+import { createConfig, createTarget } from "./test-utils/schema-test-helpers.js";
 import type { DockerShaTarget } from "../../types.js";
 
 describe("schema-validator", () => {
@@ -31,8 +28,7 @@ describe("schema-validator", () => {
       expect(errors).toContainEqual({
         type: "schema",
         target: "web",
-        message:
-          "Target 'web' must have at least one valid calculate_on criteria (always, period, files, or jq)",
+        message: "Target 'web' must have at least one valid calculate_on criteria (always, period, files, or jq)",
       });
     });
 
@@ -98,8 +94,7 @@ describe("schema-validator", () => {
       expect(errors).toContainEqual({
         type: "schema",
         target: "web",
-        message:
-          "Target 'web' has invalid period format. Valid string periods are: hourly, weekly, monthly, yearly",
+        message: "Target 'web' has invalid period format. Valid string periods are: hourly, weekly, monthly, yearly",
       });
     });
 
@@ -192,8 +187,7 @@ describe("schema-validator", () => {
       expect(errors).toContainEqual({
         type: "schema",
         target: "web",
-        message:
-          "Target 'web' period must have a positive number when unit is not 'none'",
+        message: "Target 'web' period must have a positive number when unit is not 'none'",
       });
     });
 
@@ -213,8 +207,7 @@ describe("schema-validator", () => {
       expect(errors).toContainEqual({
         type: "schema",
         target: "web",
-        message:
-          "Target 'web' period must have a positive number when unit is not 'none'",
+        message: "Target 'web' period must have a positive number when unit is not 'none'",
       });
     });
   });

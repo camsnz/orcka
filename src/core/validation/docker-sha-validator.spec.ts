@@ -3,10 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dump } from "js-yaml";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import {
-  findDockerShaFile,
-  validateDockerShaFile,
-} from "./docker-sha-validator.js";
+import { findDockerShaFile, validateDockerShaFile } from "./docker-sha-validator.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -105,9 +102,7 @@ describe("docker-sha-validator", () => {
       writeYamlFile(configPath, { targets: {} }); // Missing project
       const result = await validateDockerShaFile(configPath);
       expect(result.valid).toBe(false);
-      expect(result.errors[0].message).toContain(
-        "Missing required 'project' section",
-      );
+      expect(result.errors[0].message).toContain("Missing required 'project' section");
     });
 
     it("should detect missing targets section", async () => {
@@ -118,9 +113,7 @@ describe("docker-sha-validator", () => {
       writeYamlFile(configPath, config);
       const result = await validateDockerShaFile(configPath);
       expect(result.valid).toBe(false);
-      expect(result.errors[0].message).toContain(
-        "Missing required 'targets' section",
-      );
+      expect(result.errors[0].message).toContain("Missing required 'targets' section");
     });
 
     it("should detect invalid period configuration", async () => {
@@ -168,9 +161,7 @@ describe("docker-sha-validator", () => {
       writeFileSync(join(testDir, "extra.js"), "console.log('extra');");
       const result = await validateDockerShaFile(configPath);
       expect(result.valid).toBe(false);
-      expect(result.errors[0].message).toContain(
-        "Target 'extra-target' not found",
-      );
+      expect(result.errors[0].message).toContain("Target 'extra-target' not found");
     });
 
     it("should detect cyclic dependencies in bake files", async () => {

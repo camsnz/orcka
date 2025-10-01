@@ -1,17 +1,7 @@
-import {
-  BUILD_HELP_TEXT,
-  handleCommandHelp,
-  parseAndValidateCommonOptions,
-} from "@/cli/handlers/command-handlers.js";
+import { BUILD_HELP_TEXT, handleCommandHelp, parseAndValidateCommonOptions } from "@/cli/handlers/command-handlers.js";
 import { BuildCommandConfig } from "@/cli/parsers/command-configs.js";
-import {
-  buildImageAncestryTree,
-  collectDependencyClosure,
-} from "@/core/dependencies/dependency-calculator.js";
-import {
-  DockerBakeExecutor,
-  executeBake,
-} from "@/docker/bake/docker-bake-executor.js";
+import { buildImageAncestryTree, collectDependencyClosure } from "@/core/dependencies/dependency-calculator.js";
+import { DockerBakeExecutor, executeBake } from "@/docker/bake/docker-bake-executor.js";
 import { runComposeUp } from "@/docker/compose/docker-compose-runner.js";
 import { validateDockerEnvironment } from "@/docker/environment/docker-env-validator.js";
 import { Logger } from "@/utils/logging/logger.js";
@@ -26,10 +16,7 @@ import {
 
 export async function handleBuildCommand(argv: string[]): Promise<void> {
   try {
-    const { parsed, positionals } = parseWithPositionals(
-      argv,
-      BuildCommandConfig,
-    );
+    const { parsed, positionals } = parseWithPositionals(argv, BuildCommandConfig);
 
     if (parsed.help) {
       handleCommandHelp(BUILD_HELP_TEXT);
@@ -61,10 +48,7 @@ export async function handleBuildCommand(argv: string[]): Promise<void> {
     }
 
     const fileArg = typeof parsed.file === "string" ? parsed.file : undefined;
-    const pullPolicy =
-      typeof parsed["pull-policy"] === "string"
-        ? parsed["pull-policy"]
-        : "never";
+    const pullPolicy = typeof parsed["pull-policy"] === "string" ? parsed["pull-policy"] : "never";
 
     const resolved = resolveConfigFile(fileArg, quiet);
     if (!quiet) {
@@ -86,8 +70,7 @@ export async function handleBuildCommand(argv: string[]): Promise<void> {
       selectedServices.add(parsed.target);
     }
 
-    const serviceFilter =
-      selectedServices.size > 0 ? Array.from(selectedServices) : undefined;
+    const serviceFilter = selectedServices.size > 0 ? Array.from(selectedServices) : undefined;
 
     const statResult = await runStatCalculation({
       inputFile: resolved.path,
@@ -104,8 +87,7 @@ export async function handleBuildCommand(argv: string[]): Promise<void> {
     ).sort();
 
     let overridePath: string | undefined;
-    const shouldWriteOverride =
-      statResult.project.buildtime?.apply_compose_tags === true || shouldRunUp;
+    const shouldWriteOverride = statResult.project.buildtime?.apply_compose_tags === true || shouldRunUp;
 
     if (shouldWriteOverride) {
       overridePath = writeComposeOverrideFile({
@@ -130,9 +112,7 @@ export async function handleBuildCommand(argv: string[]): Promise<void> {
         return undefined;
       }
       const ancestryTree = buildImageAncestryTree(statResult.bakeTargets);
-      return Array.from(
-        collectDependencyClosure(ancestryTree, selectedServices),
-      ).sort();
+      return Array.from(collectDependencyClosure(ancestryTree, selectedServices)).sort();
     })();
 
     logger.info("🚀 Executing docker buildx bake...");
@@ -140,14 +120,8 @@ export async function handleBuildCommand(argv: string[]): Promise<void> {
       {
         configFile: resolved.path,
         targets: buildTargets,
-        extraBakeFiles:
-          typeof parsed["extra-bake"] === "string"
-            ? [parsed["extra-bake"]]
-            : undefined,
-        extraComposeFiles:
-          typeof parsed["extra-compose"] === "string"
-            ? [parsed["extra-compose"]]
-            : undefined,
+        extraBakeFiles: typeof parsed["extra-bake"] === "string" ? [parsed["extra-bake"]] : undefined,
+        extraComposeFiles: typeof parsed["extra-compose"] === "string" ? [parsed["extra-compose"]] : undefined,
         verbose,
         quiet,
       },
@@ -182,8 +156,7 @@ export async function handleBuildCommand(argv: string[]): Promise<void> {
         quiet,
       });
 
-      const servicesToStart =
-        selectedServices.size > 0 ? Array.from(selectedServices) : undefined;
+      const servicesToStart = selectedServices.size > 0 ? Array.from(selectedServices) : undefined;
 
       runComposeUp({
         composeFiles: [...composeFiles, ensuredOverridePath],

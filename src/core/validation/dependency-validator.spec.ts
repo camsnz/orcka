@@ -90,8 +90,7 @@ describe("dependency-validator", () => {
       expect(errors).toEqual([
         {
           type: "dependency",
-          message:
-            "jq command not found. Install jq to use jq-based calculate_on criteria.",
+          message: "jq command not found. Install jq to use jq-based calculate_on criteria.",
         },
       ]);
       expect(mockExecSync).toHaveBeenCalledWith("which jq", {
@@ -130,8 +129,7 @@ describe("dependency-validator", () => {
       expect(errors).toEqual([
         {
           type: "dependency",
-          message:
-            "jq command not found. Install jq to use jq-based calculate_on criteria.",
+          message: "jq command not found. Install jq to use jq-based calculate_on criteria.",
         },
       ]);
       expect(mockExecSync).toHaveBeenCalledWith("which jq", {

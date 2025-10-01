@@ -3,10 +3,7 @@
  * Handles HCL variable generation, alignment, and formatting
  */
 
-import {
-  generateServiceTags,
-  type GeneratedService,
-} from "../../core/calculation/tag-builder.js";
+import { generateServiceTags, type GeneratedService } from "../../core/calculation/tag-builder.js";
 import type { DockerBakeTarget, DockerShaConfig } from "../../types.js";
 import type { Logger } from "../../utils/logging/logger.js";
 export {
@@ -55,9 +52,7 @@ export async function generateCalculatedHcl(
   logger: Logger,
   buildHashInputFn: (
     bakeTarget: DockerBakeTarget,
-    calculateOn:
-      | import("../../types.js").DockerShaCalculateOnConfig
-      | undefined,
+    calculateOn: import("../../types.js").DockerShaCalculateOnConfig | undefined,
     resolvedTags: Map<string, string>,
     projectDir: string,
     logger: Logger,
@@ -65,15 +60,14 @@ export async function generateCalculatedHcl(
   ) => Promise<string>,
   hclConfig: HclGenerationConfig = DEFAULT_HCL_CONFIG,
 ): Promise<HclGenerationResult> {
-  const { services: generatedServices, resolvedTags } =
-    await generateServiceTags({
-      config,
-      bakeTargets,
-      servicesInOrder,
-      projectDir,
-      logger,
-      buildHashInput: buildHashInputFn,
-    });
+  const { services: generatedServices, resolvedTags } = await generateServiceTags({
+    config,
+    bakeTargets,
+    servicesInOrder,
+    projectDir,
+    logger,
+    buildHashInput: buildHashInputFn,
+  });
 
   const hclOutput = formatHclOutput(generatedServices, hclConfig);
 
@@ -125,13 +119,9 @@ export function formatHclOutput(
 /**
  * Formats variables with proper alignment
  */
-export function formatAlignedVariables(
-  variables: Array<{ name: string; value: string }>,
-): string {
+export function formatAlignedVariables(variables: Array<{ name: string; value: string }>): string {
   // Calculate maximum variable name length for alignment
-  const maxVarNameLength = Math.max(
-    ...variables.map((variable) => variable.name.length),
-  );
+  const maxVarNameLength = Math.max(...variables.map((variable) => variable.name.length));
 
   // Format HCL lines with proper alignment
   const alignedHclLines = variables.map((variable) => {
@@ -145,22 +135,15 @@ export function formatAlignedVariables(
 /**
  * Formats variables without alignment (simple format)
  */
-export function formatSimpleVariables(
-  variables: Array<{ name: string; value: string }>,
-): string {
-  return variables
-    .map((variable) => `${variable.name} = "${variable.value}"`)
-    .join("\n");
+export function formatSimpleVariables(variables: Array<{ name: string; value: string }>): string {
+  return variables.map((variable) => `${variable.name} = "${variable.value}"`).join("\n");
 }
 
 /**
  * Validates HCL generation configuration
  */
 export function validateHclConfig(config: HclGenerationConfig): boolean {
-  if (
-    config.defaultPullPolicy &&
-    typeof config.defaultPullPolicy !== "string"
-  ) {
+  if (config.defaultPullPolicy && typeof config.defaultPullPolicy !== "string") {
     return false;
   }
 
@@ -170,9 +153,7 @@ export function validateHclConfig(config: HclGenerationConfig): boolean {
 /**
  * Creates HCL generation configuration with defaults
  */
-export function createHclConfig(
-  overrides: Partial<HclGenerationConfig> = {},
-): HclGenerationConfig {
+export function createHclConfig(overrides: Partial<HclGenerationConfig> = {}): HclGenerationConfig {
   return {
     ...DEFAULT_HCL_CONFIG,
     ...overrides,

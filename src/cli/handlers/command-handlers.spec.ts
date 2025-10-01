@@ -46,10 +46,7 @@ describe("command-handlers", () => {
       const mockConfig = { file: { type: "string" } };
       const result = parseCommandArguments(["--file", "test.yml"], mockConfig);
 
-      expect(parseArguments).toHaveBeenCalledWith(
-        ["--file", "test.yml"],
-        mockConfig,
-      );
+      expect(parseArguments).toHaveBeenCalledWith(["--file", "test.yml"], mockConfig);
       expect(result).toEqual({ file: "test.yml", verbose: true });
     });
 
@@ -83,9 +80,7 @@ describe("command-handlers", () => {
 
   describe("parseAndValidateCommonOptions", () => {
     it("should parse and validate common options", async () => {
-      const { parseBooleanOptions, validateVerboseQuietOptions } = await import(
-        "../utilities/cli-command-utils.js"
-      );
+      const { parseBooleanOptions, validateVerboseQuietOptions } = await import("../utilities/cli-command-utils.js");
 
       vi.mocked(parseBooleanOptions).mockReturnValue({
         verbose: true,
@@ -107,9 +102,7 @@ describe("command-handlers", () => {
     });
 
     it("should call validation with parsed options", async () => {
-      const { parseBooleanOptions, validateVerboseQuietOptions } = await import(
-        "../utilities/cli-command-utils.js"
-      );
+      const { parseBooleanOptions, validateVerboseQuietOptions } = await import("../utilities/cli-command-utils.js");
 
       vi.mocked(parseBooleanOptions).mockReturnValue({
         verbose: false,
@@ -169,13 +162,7 @@ describe("command-handlers", () => {
     });
 
     it("should have consistent help text format", () => {
-      const helpTexts = [
-        STAT_HELP_TEXT,
-        MODIFY_HELP_TEXT,
-        BUILD_HELP_TEXT,
-        WRITE_HELP_TEXT,
-        WORKFLOW_HELP_TEXT,
-      ];
+      const helpTexts = [STAT_HELP_TEXT, MODIFY_HELP_TEXT, BUILD_HELP_TEXT, WRITE_HELP_TEXT, WORKFLOW_HELP_TEXT];
 
       helpTexts.forEach((helpText) => {
         expect(helpText).toMatch(/Usage: orcka \w+/);
@@ -197,9 +184,7 @@ describe("command-handlers", () => {
     });
 
     it("should handle complete option parsing flow", async () => {
-      const { parseBooleanOptions, validateVerboseQuietOptions } = await import(
-        "../utilities/cli-command-utils.js"
-      );
+      const { parseBooleanOptions, validateVerboseQuietOptions } = await import("../utilities/cli-command-utils.js");
       const { parseArguments } = await import("../parsers/arg-parser.js");
 
       vi.mocked(parseArguments).mockReturnValue({

@@ -1,9 +1,5 @@
 import { createHash } from "node:crypto";
-import type {
-  DockerBakeTarget,
-  DockerShaCalculateOnConfig,
-  DockerShaConfig,
-} from "../../types.js";
+import type { DockerBakeTarget, DockerShaCalculateOnConfig, DockerShaConfig } from "../../types.js";
 import { formatTimestamp } from "../../utils/formatting/timestamp-formatter.js";
 import type { Logger } from "../../utils/logging/logger.js";
 
@@ -107,9 +103,7 @@ async function processService({
   const shaTarget = config.targets[serviceName];
 
   if (shaTarget?.skip_calculate === true) {
-    logger.verbose(
-      `Skipping calculation for ${serviceName} (skip_calculate: true)`,
-    );
+    logger.verbose(`Skipping calculation for ${serviceName} (skip_calculate: true)`);
     return null;
   }
 
@@ -126,11 +120,7 @@ async function processService({
 
   const hash = createHash("sha1").update(hashInput).digest("hex");
 
-  const tagVersion = generateTagVersion(
-    currentTime,
-    shaTarget?.calculate_on?.period,
-    hash,
-  );
+  const tagVersion = generateTagVersion(currentTime, shaTarget?.calculate_on?.period, hash);
 
   const baseTag = bakeTarget.tags?.[0] ?? serviceName;
   const imageName = baseTag.split(":")[0];
@@ -140,11 +130,7 @@ async function processService({
   const varName = generateHclVariableName(serviceName);
 
   const targetType = shaTarget?.calculate_on ? "configured" : "default";
-  logger.logServiceProcessing(
-    serviceName,
-    `Generated (${targetType})`,
-    `${varName} = "${tagVersion}"`,
-  );
+  logger.logServiceProcessing(serviceName, `Generated (${targetType})`, `${varName} = "${tagVersion}"`);
 
   return {
     name: serviceName,

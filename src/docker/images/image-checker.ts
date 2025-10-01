@@ -40,8 +40,7 @@ export function checkDockerAvailable(): DockerAvailability {
   } catch (error) {
     return {
       available: false,
-      error:
-        error instanceof Error ? error.message : "Docker daemon unavailable",
+      error: error instanceof Error ? error.message : "Docker daemon unavailable",
     };
   }
 }
@@ -49,9 +48,7 @@ export function checkDockerAvailable(): DockerAvailability {
 export function checkImageAvailability(images: string[]): ImageAvailability[] {
   return images.map((image) => {
     // Check if image is running as a container
-    const psOutput = getDockerCommandOutput(
-      `docker ps --filter ancestor=${image} --format '{{.ID}}'`,
-    );
+    const psOutput = getDockerCommandOutput(`docker ps --filter ancestor=${image} --format '{{.ID}}'`);
     const running = psOutput !== null && psOutput.trim().length > 0;
 
     // Check if image exists locally

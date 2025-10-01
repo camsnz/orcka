@@ -1,12 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { execSync } from "node:child_process";
-import {
-  mkdtempSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { parse as yamlParse } from "yaml";
@@ -159,22 +153,13 @@ describe("docker-bake-executor", () => {
         "utf-8",
       );
       writeFileSync(bakePath, 'target "demo" {}\n', "utf-8");
-      writeFileSync(
-        tagsPath,
-        'variable "DEMO_TAG_VER" { default = "" }\n',
-        "utf-8",
-      );
+      writeFileSync(tagsPath, 'variable "DEMO_TAG_VER" { default = "" }\n', "utf-8");
 
       try {
-        const config = yamlParse(
-          readFileSync(configPath, "utf-8"),
-        ) as DockerShaConfig;
+        const config = yamlParse(readFileSync(configPath, "utf-8")) as DockerShaConfig;
         const command = (
           executor as unknown as {
-            buildBakeCommand(
-              parsed: DockerShaConfig,
-              options: { configFile: string },
-            ): string[];
+            buildBakeCommand(parsed: DockerShaConfig, options: { configFile: string }): string[];
           }
         ).buildBakeCommand(config, { configFile: configPath });
 

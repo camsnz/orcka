@@ -1,9 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  collectCalculationFiles,
-  displayFilesSection,
-  type FilesSectionData,
-} from "./files-display.js";
+import { collectCalculationFiles, displayFilesSection, type FilesSectionData } from "./files-display.js";
 
 describe("files-display", () => {
   let logSpy: ReturnType<typeof vi.spyOn>;
@@ -17,11 +13,7 @@ describe("files-display", () => {
   });
 
   it("collectCalculationFiles returns structured data", () => {
-    const result = collectCalculationFiles(
-      "docker-sha.yml",
-      ["docker-bake.hcl"],
-      ["compose.yml"],
-    );
+    const result = collectCalculationFiles("docker-sha.yml", ["docker-bake.hcl"], ["compose.yml"]);
 
     expect(result).toEqual<FilesSectionData>({
       orcka: ["docker-sha.yml"],

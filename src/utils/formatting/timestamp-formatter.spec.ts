@@ -38,9 +38,7 @@ describe("timestamp-formatter", () => {
       });
 
       it("should throw error for unknown string period", () => {
-        expect(() => formatTimestamp(testDate, "invalid" as any)).toThrow(
-          "Unknown string period format: invalid",
-        );
+        expect(() => formatTimestamp(testDate, "invalid" as any)).toThrow("Unknown string period format: invalid");
       });
     });
 
@@ -87,9 +85,9 @@ describe("timestamp-formatter", () => {
       });
 
       it("should throw error for unknown object period unit", () => {
-        expect(() =>
-          formatTimestamp(testDate, { unit: "invalid" as any, number: 1 }),
-        ).toThrow("Unknown object period unit: invalid");
+        expect(() => formatTimestamp(testDate, { unit: "invalid" as any, number: 1 })).toThrow(
+          "Unknown object period unit: invalid",
+        );
       });
     });
 
@@ -196,9 +194,7 @@ describe("timestamp-formatter", () => {
       });
 
       it("should reject objects with invalid number types", () => {
-        expect(isValidPeriodConfig({ unit: "hours", number: "invalid" })).toBe(
-          false,
-        );
+        expect(isValidPeriodConfig({ unit: "hours", number: "invalid" })).toBe(false);
       });
     });
   });
@@ -233,15 +229,9 @@ describe("timestamp-formatter", () => {
 
     it("should allow granularity comparison", () => {
       // More granular periods should have higher numbers
-      expect(getPeriodGranularity("yearly")).toBeLessThan(
-        getPeriodGranularity("monthly"),
-      );
-      expect(getPeriodGranularity("monthly")).toBeLessThan(
-        getPeriodGranularity("weekly"),
-      );
-      expect(getPeriodGranularity("weekly")).toBeLessThan(
-        getPeriodGranularity("hourly"),
-      );
+      expect(getPeriodGranularity("yearly")).toBeLessThan(getPeriodGranularity("monthly"));
+      expect(getPeriodGranularity("monthly")).toBeLessThan(getPeriodGranularity("weekly"));
+      expect(getPeriodGranularity("weekly")).toBeLessThan(getPeriodGranularity("hourly"));
       expect(getPeriodGranularity({ unit: "hours", number: 1 })).toBeLessThan(
         getPeriodGranularity({ unit: "minutes", number: 1 }),
       );
@@ -282,13 +272,7 @@ describe("timestamp-formatter", () => {
     });
 
     it("should work with period validation in pipeline", () => {
-      const periods: unknown[] = [
-        "hourly",
-        { unit: "days", number: 1 },
-        { unit: "none" },
-        "invalid",
-        null,
-      ];
+      const periods: unknown[] = ["hourly", { unit: "days", number: 1 }, { unit: "none" }, "invalid", null];
 
       const validPeriods = periods.filter(isValidPeriodConfig);
       expect(validPeriods).toHaveLength(3);

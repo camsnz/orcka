@@ -77,30 +77,20 @@ describe("docker-compose-modifier", () => {
       mockParse.mockReturnValue(mockConfig);
       mockStringify.mockReturnValue("modified content");
 
-      const result = await modifyDockerCompose(
-        "/test/docker-compose.yml",
-        mockLogger,
-      );
+      const result = await modifyDockerCompose("/test/docker-compose.yml", mockLogger);
 
       expect(result.success).toBe(true);
       expect(result.modifiedServices).toEqual(["web", "api"]);
       expect(result.errors).toEqual([]);
       expect(result.warnings).toEqual([]);
 
-      expect(mockReadFileSync).toHaveBeenCalledWith(
-        "/test/docker-compose.yml",
-        "utf-8",
-      );
+      expect(mockReadFileSync).toHaveBeenCalledWith("/test/docker-compose.yml", "utf-8");
       expect(mockParse).toHaveBeenCalledWith("mock file content");
       expect(mockStringify).toHaveBeenCalledWith(expectedModifiedConfig, {
         indent: 2,
         lineWidth: -1,
       });
-      expect(mockWriteFileSync).toHaveBeenCalledWith(
-        "/test/docker-compose.yml",
-        "modified content",
-        "utf-8",
-      );
+      expect(mockWriteFileSync).toHaveBeenCalledWith("/test/docker-compose.yml", "modified content", "utf-8");
     });
 
     it("should handle services without image field", async () => {
@@ -120,19 +110,12 @@ describe("docker-compose-modifier", () => {
       mockParse.mockReturnValue(mockConfig);
       mockStringify.mockReturnValue("modified content");
 
-      const result = await modifyDockerCompose(
-        "/test/docker-compose.yml",
-        mockLogger,
-      );
+      const result = await modifyDockerCompose("/test/docker-compose.yml", mockLogger);
 
       expect(result.success).toBe(true);
       expect(result.modifiedServices).toEqual(["web"]);
-      expect(mockLogger.verbose).toHaveBeenCalledWith(
-        "Processing service: database",
-      );
-      expect(mockLogger.verbose).toHaveBeenCalledWith(
-        "Processing service: web",
-      );
+      expect(mockLogger.verbose).toHaveBeenCalledWith("Processing service: database");
+      expect(mockLogger.verbose).toHaveBeenCalledWith("Processing service: web");
     });
 
     it("should skip images that already use variables but still add pull_policy", async () => {
@@ -152,25 +135,14 @@ describe("docker-compose-modifier", () => {
       mockParse.mockReturnValue(mockConfig);
       mockStringify.mockReturnValue("modified content");
 
-      const result = await modifyDockerCompose(
-        "/test/docker-compose.yml",
-        mockLogger,
-      );
+      const result = await modifyDockerCompose("/test/docker-compose.yml", mockLogger);
 
       expect(result.success).toBe(true);
       expect(result.modifiedServices).toEqual(["web", "api"]);
-      expect(mockLogger.verbose).toHaveBeenCalledWith(
-        "Skipping web: image already uses variables",
-      );
-      expect(mockLogger.verbose).toHaveBeenCalledWith(
-        "Skipping api: image already uses variables",
-      );
-      expect(mockLogger.verbose).toHaveBeenCalledWith(
-        "Added web: pull_policy = ${WEB_PULL_POLICY-missing}",
-      );
-      expect(mockLogger.verbose).toHaveBeenCalledWith(
-        "Added api: pull_policy = ${API_PULL_POLICY-missing}",
-      );
+      expect(mockLogger.verbose).toHaveBeenCalledWith("Skipping web: image already uses variables");
+      expect(mockLogger.verbose).toHaveBeenCalledWith("Skipping api: image already uses variables");
+      expect(mockLogger.verbose).toHaveBeenCalledWith("Added web: pull_policy = ${WEB_PULL_POLICY-missing}");
+      expect(mockLogger.verbose).toHaveBeenCalledWith("Added api: pull_policy = ${API_PULL_POLICY-missing}");
     });
 
     it("should skip images without tags but still add pull_policy", async () => {
@@ -187,19 +159,12 @@ describe("docker-compose-modifier", () => {
       mockParse.mockReturnValue(mockConfig);
       mockStringify.mockReturnValue("modified content");
 
-      const result = await modifyDockerCompose(
-        "/test/docker-compose.yml",
-        mockLogger,
-      );
+      const result = await modifyDockerCompose("/test/docker-compose.yml", mockLogger);
 
       expect(result.success).toBe(true);
       expect(result.modifiedServices).toEqual(["web"]);
-      expect(mockLogger.verbose).toHaveBeenCalledWith(
-        "Skipping web: no tag specified in image",
-      );
-      expect(mockLogger.verbose).toHaveBeenCalledWith(
-        "Added web: pull_policy = ${WEB_PULL_POLICY-missing}",
-      );
+      expect(mockLogger.verbose).toHaveBeenCalledWith("Skipping web: no tag specified in image");
+      expect(mockLogger.verbose).toHaveBeenCalledWith("Added web: pull_policy = ${WEB_PULL_POLICY-missing}");
     });
 
     it("should skip images with port numbers as tags but still add pull_policy", async () => {
@@ -216,19 +181,12 @@ describe("docker-compose-modifier", () => {
       mockParse.mockReturnValue(mockConfig);
       mockStringify.mockReturnValue("modified content");
 
-      const result = await modifyDockerCompose(
-        "/test/docker-compose.yml",
-        mockLogger,
-      );
+      const result = await modifyDockerCompose("/test/docker-compose.yml", mockLogger);
 
       expect(result.success).toBe(true);
       expect(result.modifiedServices).toEqual(["database"]);
-      expect(mockLogger.verbose).toHaveBeenCalledWith(
-        "Skipping database: tag appears to be a port number",
-      );
-      expect(mockLogger.verbose).toHaveBeenCalledWith(
-        "Added database: pull_policy = ${DATABASE_PULL_POLICY-missing}",
-      );
+      expect(mockLogger.verbose).toHaveBeenCalledWith("Skipping database: tag appears to be a port number");
+      expect(mockLogger.verbose).toHaveBeenCalledWith("Added database: pull_policy = ${DATABASE_PULL_POLICY-missing}");
     });
 
     it("should handle services with existing pull_policy that uses variables", async () => {
@@ -246,16 +204,11 @@ describe("docker-compose-modifier", () => {
       mockParse.mockReturnValue(mockConfig);
       mockStringify.mockReturnValue("modified content");
 
-      const result = await modifyDockerCompose(
-        "/test/docker-compose.yml",
-        mockLogger,
-      );
+      const result = await modifyDockerCompose("/test/docker-compose.yml", mockLogger);
 
       expect(result.success).toBe(true);
       expect(result.modifiedServices).toEqual(["web"]);
-      expect(mockLogger.verbose).toHaveBeenCalledWith(
-        "Skipping web: pull_policy already uses variables",
-      );
+      expect(mockLogger.verbose).toHaveBeenCalledWith("Skipping web: pull_policy already uses variables");
     });
 
     it("should handle service names with hyphens", async () => {
@@ -281,26 +234,16 @@ describe("docker-compose-modifier", () => {
       mockParse.mockReturnValue(mockConfig);
       mockStringify.mockReturnValue("modified content");
 
-      const result = await modifyDockerCompose(
-        "/test/docker-compose.yml",
-        mockLogger,
-      );
+      const result = await modifyDockerCompose("/test/docker-compose.yml", mockLogger);
 
       expect(result.success).toBe(true);
       expect(result.modifiedServices).toEqual(["web-frontend", "api-backend"]);
       // Verify the config was modified correctly
       expect(mockConfig.services["web-frontend"].image).toBe(expectedImage1);
-      expect((mockConfig.services["web-frontend"] as any).pull_policy).toBe(
-        expectedPullPolicy1,
-      );
+      expect((mockConfig.services["web-frontend"] as any).pull_policy).toBe(expectedPullPolicy1);
       expect(mockConfig.services["api-backend"].image).toBe(expectedImage2);
-      expect((mockConfig.services["api-backend"] as any).pull_policy).toBe(
-        expectedPullPolicy2,
-      );
-      expect(mockStringify).toHaveBeenCalledWith(
-        mockConfig,
-        expect.any(Object),
-      );
+      expect((mockConfig.services["api-backend"] as any).pull_policy).toBe(expectedPullPolicy2);
+      expect(mockStringify).toHaveBeenCalledWith(mockConfig, expect.any(Object));
     });
 
     it("should handle services with existing pull_policy (non-variable)", async () => {
@@ -318,16 +261,11 @@ describe("docker-compose-modifier", () => {
       mockParse.mockReturnValue(mockConfig);
       mockStringify.mockReturnValue("modified content");
 
-      const result = await modifyDockerCompose(
-        "/test/docker-compose.yml",
-        mockLogger,
-      );
+      const result = await modifyDockerCompose("/test/docker-compose.yml", mockLogger);
 
       expect(result.success).toBe(true);
       expect(result.modifiedServices).toEqual(["web"]);
-      expect(mockLogger.verbose).toHaveBeenCalledWith(
-        "Modified web: pull_policy always → ${WEB_PULL_POLICY-missing}",
-      );
+      expect(mockLogger.verbose).toHaveBeenCalledWith("Modified web: pull_policy always → ${WEB_PULL_POLICY-missing}");
     });
 
     it("should return error when no services section exists", async () => {
@@ -338,15 +276,10 @@ describe("docker-compose-modifier", () => {
       mockReadFileSync.mockReturnValue("mock file content");
       mockParse.mockReturnValue(mockConfig);
 
-      const result = await modifyDockerCompose(
-        "/test/docker-compose.yml",
-        mockLogger,
-      );
+      const result = await modifyDockerCompose("/test/docker-compose.yml", mockLogger);
 
       expect(result.success).toBe(false);
-      expect(result.errors).toEqual([
-        "No services section found in docker-compose file",
-      ]);
+      expect(result.errors).toEqual(["No services section found in docker-compose file"]);
       expect(result.modifiedServices).toEqual([]);
     });
 
@@ -356,17 +289,12 @@ describe("docker-compose-modifier", () => {
         throw error;
       });
 
-      const result = await modifyDockerCompose(
-        "/test/docker-compose.yml",
-        mockLogger,
-      );
+      const result = await modifyDockerCompose("/test/docker-compose.yml", mockLogger);
 
       expect(result.success).toBe(false);
       expect(result.errors).toEqual(["File not found"]);
       expect(result.modifiedServices).toEqual([]);
-      expect(mockLogger.error).toHaveBeenCalledWith(
-        "Failed to modify docker-compose file: File not found",
-      );
+      expect(mockLogger.error).toHaveBeenCalledWith("Failed to modify docker-compose file: File not found");
     });
 
     it("should handle YAML parse errors", async () => {
@@ -376,16 +304,11 @@ describe("docker-compose-modifier", () => {
         throw error;
       });
 
-      const result = await modifyDockerCompose(
-        "/test/docker-compose.yml",
-        mockLogger,
-      );
+      const result = await modifyDockerCompose("/test/docker-compose.yml", mockLogger);
 
       expect(result.success).toBe(false);
       expect(result.errors).toEqual(["Invalid YAML"]);
-      expect(mockLogger.error).toHaveBeenCalledWith(
-        "Failed to modify docker-compose file: Invalid YAML",
-      );
+      expect(mockLogger.error).toHaveBeenCalledWith("Failed to modify docker-compose file: Invalid YAML");
     });
 
     it("should handle file write errors", async () => {
@@ -406,16 +329,11 @@ describe("docker-compose-modifier", () => {
         throw writeError;
       });
 
-      const result = await modifyDockerCompose(
-        "/test/docker-compose.yml",
-        mockLogger,
-      );
+      const result = await modifyDockerCompose("/test/docker-compose.yml", mockLogger);
 
       expect(result.success).toBe(false);
       expect(result.errors).toEqual(["Permission denied"]);
-      expect(mockLogger.error).toHaveBeenCalledWith(
-        "Failed to modify docker-compose file: Permission denied",
-      );
+      expect(mockLogger.error).toHaveBeenCalledWith("Failed to modify docker-compose file: Permission denied");
     });
 
     it("should handle non-Error exceptions", async () => {
@@ -423,16 +341,11 @@ describe("docker-compose-modifier", () => {
         throw "String error";
       });
 
-      const result = await modifyDockerCompose(
-        "/test/docker-compose.yml",
-        mockLogger,
-      );
+      const result = await modifyDockerCompose("/test/docker-compose.yml", mockLogger);
 
       expect(result.success).toBe(false);
       expect(result.errors).toEqual(["String error"]);
-      expect(mockLogger.error).toHaveBeenCalledWith(
-        "Failed to modify docker-compose file: String error",
-      );
+      expect(mockLogger.error).toHaveBeenCalledWith("Failed to modify docker-compose file: String error");
     });
   });
 
@@ -468,37 +381,20 @@ describe("docker-compose-modifier", () => {
       mockParse.mockReturnValue(mockConfig);
       mockStringify.mockReturnValue("modified content");
 
-      const result = await modifyDockerCompose(
-        "/test/docker-compose.yml",
-        mockLogger,
-      );
+      const result = await modifyDockerCompose("/test/docker-compose.yml", mockLogger);
 
       expect(result.success).toBe(true);
-      expect(result.modifiedServices).toEqual([
-        "web",
-        "api-service",
-        "database",
-        "redis",
-        "worker",
-      ]);
+      expect(result.modifiedServices).toEqual(["web", "api-service", "database", "redis", "worker"]);
       expect(result.errors).toEqual([]);
 
       // Verify specific modifications
       expect(mockConfig.services.web.image).toBe("nginx:${WEB_TAG_VER-1.21}");
-      expect((mockConfig.services.web as any).pull_policy).toBe(
-        "${WEB_PULL_POLICY-missing}",
-      );
-      expect(mockConfig.services.worker.image).toBe(
-        "myapp:${WORKER_TAG_VER-v1.2.3}",
-      );
-      expect((mockConfig.services.worker as any).pull_policy).toBe(
-        "${WORKER_PULL_POLICY-missing}",
-      );
+      expect((mockConfig.services.web as any).pull_policy).toBe("${WEB_PULL_POLICY-missing}");
+      expect(mockConfig.services.worker.image).toBe("myapp:${WORKER_TAG_VER-v1.2.3}");
+      expect((mockConfig.services.worker as any).pull_policy).toBe("${WORKER_PULL_POLICY-missing}");
 
       // Verify skipped services
-      expect(mockConfig.services["api-service"].image).toBe(
-        "node:${NODE_VERSION}",
-      );
+      expect(mockConfig.services["api-service"].image).toBe("node:${NODE_VERSION}");
       expect(mockConfig.services.database.image).toBe("postgres:5432");
       expect(mockConfig.services.redis.image).toBe("redis");
     });
@@ -524,19 +420,14 @@ describe("docker-compose-modifier", () => {
       mockParse.mockReturnValue(mockConfig);
       mockStringify.mockReturnValue("modified content");
 
-      const result = await modifyDockerCompose(
-        "/test/docker-compose.yml",
-        mockLogger,
-      );
+      const result = await modifyDockerCompose("/test/docker-compose.yml", mockLogger);
 
       expect(result.success).toBe(true);
       expect(result.modifiedServices).toEqual(["web"]);
 
       // Verify image and pull_policy were modified
       expect(mockConfig.services.web.image).toBe("nginx:${WEB_TAG_VER-1.21}");
-      expect((mockConfig.services.web as any).pull_policy).toBe(
-        "${WEB_PULL_POLICY-missing}",
-      );
+      expect((mockConfig.services.web as any).pull_policy).toBe("${WEB_PULL_POLICY-missing}");
 
       // Verify all other properties are preserved
       expect(mockConfig.services.web.ports).toEqual(["80:80"]);
