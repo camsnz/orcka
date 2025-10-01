@@ -1,11 +1,13 @@
 import { defineConfig } from "vitest/config";
 import { alias } from "./vite.config";
+import { vitestParallelism } from "./vitest.config";
 
 export default defineConfig({
   resolve: {
     alias,
   },
   test: {
+    ...vitestParallelism,
     // Coverage disabled for contract tests to avoid overwriting unit test coverage
     coverage: {
       enabled: false,
@@ -14,13 +16,6 @@ export default defineConfig({
     environment: "node",
     include: ["src/contract/**/*.spec.ts"],
     setupFiles: ["src/test-utils/setup.ts"],
-    pool: "threads",
-    poolOptions: {
-      threads: {
-        maxThreads: 1,
-        minThreads: 1,
-      },
-    },
     reporters: [
       "verbose",
       [

@@ -2,18 +2,22 @@ import { defineConfig } from "vitest/config";
 import tsconfig from "./tsconfig.json";
 import { alias } from "./vite.config";
 
+export const vitestParallelism = {
+  pool: "threads",
+  poolOptions: {
+    threads: {
+      maxThreads: 4, // 4 is enough
+      minThreads: 1,
+    },
+  },
+} as const;
+
 export default defineConfig({
   resolve: {
     alias,
   },
   test: {
-    pool: "threads",
-    poolOptions: {
-      threads: {
-        maxThreads: 6, // 4 is enough
-        minThreads: 1,
-      },
-    },
+    ...vitestParallelism,
     coverage: {
       provider: "istanbul",
       reporter: ["text", "text-summary", "json", "json-summary", "html"],
