@@ -3,6 +3,7 @@
  */
 
 import type { ValidationError, ValidationWarning } from "../../types.js";
+import { Clout } from "../utilities/clout.js";
 
 /**
  * Display validation errors in a consistent format
@@ -63,11 +64,11 @@ export function displayCommandSuccess(
   services?: string[],
   details?: string,
 ): void {
-  console.log(`✅ ${message}`);
+  console.log(Clout.statusLine("success", message));
 
   if (services && services.length > 0) {
     for (const service of services) {
-      console.log(`  - ${service}`);
+      console.log(Clout.bullet(service));
     }
   }
 

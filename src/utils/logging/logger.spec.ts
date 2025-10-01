@@ -28,7 +28,8 @@ describe("Logger", () => {
     it("should log info messages with emoji when not quiet", () => {
       const logger = new Logger({ verbose: false, quiet: false });
       logger.info("test message");
-      expect(consoleSpy.log).toHaveBeenCalledWith("ℹ️  test message");
+      expect(consoleSpy.log).toHaveBeenCalledWith(expect.stringContaining("test message"));
+      expect(consoleSpy.log).toHaveBeenCalledWith(expect.stringContaining("ℹ️"));
     });
 
     it("should not log info messages when quiet", () => {
@@ -56,7 +57,8 @@ describe("Logger", () => {
     it("should log warn messages with emoji when not quiet", () => {
       const logger = new Logger({ verbose: false, quiet: false });
       logger.warn("warn message");
-      expect(consoleSpy.warn).toHaveBeenCalledWith("⚠️  warn message");
+      expect(consoleSpy.warn).toHaveBeenCalledWith(expect.stringContaining("warn message"));
+      expect(consoleSpy.warn).toHaveBeenCalledWith(expect.stringContaining("⚠️"));
     });
 
     it("should not log warn messages when quiet", () => {
@@ -110,9 +112,9 @@ describe("Logger", () => {
 
       logger.logServiceSummary(services);
 
-      expect(consoleSpy.log).toHaveBeenCalledWith(
-        "ℹ️  Generated 2 service tags:",
-      );
+      // Check that info message was logged
+      const calls = consoleSpy.log.mock.calls;
+      expect(calls[0][0]).toContain("Generated 2 service tags");
       expect(consoleSpy.log).toHaveBeenCalledWith(
         ` API_TAG_VER: "api:456_def"`,
       );
@@ -125,7 +127,7 @@ describe("Logger", () => {
       const logger = new Logger({ verbose: false, quiet: false });
       logger.logServiceSummary([]);
       expect(consoleSpy.log).toHaveBeenCalledWith(
-        "ℹ️  No services with calculate_on criteria found",
+        expect.stringContaining("No services with calculate_on criteria found"),
       );
     });
 
@@ -172,7 +174,7 @@ describe("Logger", () => {
       const logger = new Logger({ verbose: false, quiet: false });
 
       logger.info("before");
-      expect(consoleSpy.log).toHaveBeenCalledWith("ℹ️  before");
+      expect(consoleSpy.log).toHaveBeenCalledWith(expect.stringContaining("before"));
 
       logger.updateOptions({ quiet: true });
       logger.info("after");

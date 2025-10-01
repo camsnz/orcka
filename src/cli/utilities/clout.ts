@@ -390,7 +390,16 @@ export function list(
 }
 
 /**
- * Create a table (basic implementation)
+ * Truncate text with ellipsis if it exceeds max length
+ */
+function truncateWithEllipsis(text: string, maxLength: number, ellipsis: string = "..."): string {
+  if (text.length <= maxLength) return text;
+  if (maxLength <= ellipsis.length) return ellipsis.substring(0, maxLength);
+  return text.substring(0, maxLength - ellipsis.length) + ellipsis;
+}
+
+/**
+ * Create a table (basic implementation or use console.table)
  */
 export function table(
   headers: string[],
@@ -399,9 +408,35 @@ export function table(
     columnWidths?: number[];
     align?: Alignment[];
     border?: boolean;
+    useConsoleTable?: boolean;
+    truncate?: boolean;
+    ellipsis?: string;
   } = {},
 ): string {
-  const { columnWidths, align, border = true } = options;
+  const {
+    columnWidths,
+    align,
+    border = true,
+    useConsoleTable = false,
+    truncate = false,
+    ellipsis = "...",
+  } = options;
+
+  // Use console.table if requested and it's available
+  if (useConsoleTable && typeof console.table === "function") {
+    // Convert to object array format for console.table
+    const tableData = rows.map((row) => {
+      const obj: Record<string, string> = {};
+      headers.forEach((header, i) => {
+        obj[header] = row[i] || "";
+      });
+      return obj;
+    });
+
+    // console.table outputs directly, so return a placeholder
+    console.table(tableData);
+    return ""; // console.table has no return value
+  }
 
   // Calculate column widths if not provided
   const widths =
@@ -420,9 +455,17 @@ export function table(
 
   // Format row
   const formatRow = (cells: string[]) => {
-    const formattedCells = cells.map((cell, i) =>
-      padText(` ${cell} `, widths[i] || 10, alignments[i] || "left"),
-    );
+    const formattedCells = cells.map((cell, i) => {
+      let content = cell;
+      const maxWidth = widths[i] || 10;
+
+      // Apply truncation if enabled and content exceeds width (accounting for padding)
+      if (truncate && content.length > maxWidth - 2) {
+        content = truncateWithEllipsis(content, maxWidth - 2, ellipsis);
+      }
+
+      return padText(` ${content} `, maxWidth, alignments[i] || "left");
+    });
     return border ? `|${formattedCells.join("|")}|` : formattedCells.join(" ");
   };
 
@@ -453,6 +496,64 @@ export function table(
 }
 
 /**
+ * Create a status line with icon
+ */
+export function statusLine(
+  type: "success" | "error" | "warning" | "info",
+  message: string,
+): string {
+  const icons = {
+    success: "✅",
+    error: "❌",
+    warning: "⚠️",
+    info: "ℹ️",
+  };
+  return `${icons[type]} ${message}`;
+}
+
+/**
+ * Create a bulleted list item
+ */
+export function bullet(text: string, indent: number = 2): string {
+  return " ".repeat(indent) + "• " + text;
+}
+
+/**
+ * Create a numbered list item
+ */
+export function numbered(text: string, number: number, indent: number = 2): string {
+  return " ".repeat(indent) + `${number}. ` + text;
+}
+
+/**
+ * Create a dash list item
+ */
+export function dash(text: string, indent: number = 4): string {
+  return " ".repeat(indent) + "- " + text;
+}
+
+/**
+ * Create a key-value display line
+ */
+export function keyValue(
+  key: string,
+  value: string,
+  options: { keyWidth?: number; separator?: string; indent?: number } = {},
+): string {
+  const { keyWidth = 20, separator = ":", indent: indentSize = 0 } = options;
+  const paddedKey = padText(key, keyWidth, "left");
+  const indentStr = " ".repeat(indentSize);
+  return `${indentStr}${paddedKey}${separator} ${value}`;
+}
+
+/**
+ * Create a section header
+ */
+export function section(title: string, char: string = "="): string {
+  return `\n${title}\n${line(char, title.length)}`;
+}
+
+/**
  * Main Clout export with all formatting functions
  */
 export const Clout = {
@@ -465,6 +566,14 @@ export const Clout = {
   indent,
   list,
   table,
+
+  // Status and formatting helpers
+  statusLine,
+  bullet,
+  numbered,
+  dash,
+  keyValue,
+  section,
 
   // Text formatting
   formatText,

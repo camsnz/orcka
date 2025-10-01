@@ -75,13 +75,13 @@ describe("displayTargetsSection", () => {
       },
     ]);
 
-    const [firstCall, secondCall] = logSpy.mock.calls.map(
-      (args) => args[0] as string,
-    );
-    expect(firstCall).toContain("❌ not found");
-    expect(firstCall).toContain("...");
-    expect(secondCall).toContain("requires db");
-    expect(secondCall).toContain("worker");
+    // Clout.table outputs a single multi-line string
+    expect(logSpy).toHaveBeenCalledTimes(1);
+    const output = logSpy.mock.calls[0][0] as string;
+    expect(output).toContain("❌ not found");
+    expect(output).toContain("...");
+    expect(output).toContain("requires db");
+    expect(output).toContain("worker");
   });
 
   it("skips logging when no targets", () => {

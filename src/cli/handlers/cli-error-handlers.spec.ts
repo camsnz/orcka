@@ -183,9 +183,9 @@ describe("cli-error-handlers", () => {
       displayCommandSuccess("Services processed", services);
 
       expect(consoleSpy).toHaveBeenCalledWith("✅ Services processed");
-      expect(consoleSpy).toHaveBeenCalledWith("  - web");
-      expect(consoleSpy).toHaveBeenCalledWith("  - api");
-      expect(consoleSpy).toHaveBeenCalledWith("  - database");
+      expect(consoleSpy).toHaveBeenCalledWith("  • web");
+      expect(consoleSpy).toHaveBeenCalledWith("  • api");
+      expect(consoleSpy).toHaveBeenCalledWith("  • database");
     });
 
     it("should display success with details", () => {
@@ -200,7 +200,7 @@ describe("cli-error-handlers", () => {
       displayCommandSuccess("Modified services", services, "Changes saved");
 
       expect(consoleSpy).toHaveBeenCalledWith("✅ Modified services");
-      expect(consoleSpy).toHaveBeenCalledWith("  - web");
+      expect(consoleSpy).toHaveBeenCalledWith("  • web");
       expect(consoleSpy).toHaveBeenCalledWith("Changes saved");
     });
   });

@@ -2,6 +2,8 @@
  * Utilities for displaying files being read by orcka
  */
 
+import { Clout } from "@/cli/utilities/clout.js";
+
 export interface FilesSectionData {
   orcka: string[];
   bake: string[];
@@ -65,16 +67,16 @@ export function displayFilesSection(
         entry,
         options.missingEntries,
       );
-      console.log(`  • ${label}: ${entry}${missingIndicator}`);
+      console.log(Clout.bullet(`${label}: ${entry}${missingIndicator}`));
     } else {
-      console.log(`  • ${label}:`);
+      console.log(Clout.bullet(`${label}:`));
       for (const entry of entries) {
         const missingIndicator = formatMissingIndicator(
           key,
           entry,
           options.missingEntries,
         );
-        console.log(`    - ${entry}${missingIndicator}`);
+        console.log(Clout.dash(`${entry}${missingIndicator}`));
       }
     }
   }

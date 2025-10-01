@@ -28,16 +28,16 @@ describe("cli-utilities", () => {
         expect.stringContaining("Orca: orchestrate"),
       );
       expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining("orcka version"),
+        expect.stringContaining("Version"),
       );
       expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining("Built:"),
+        expect.stringContaining("Built"),
       );
       expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining("Branch:"),
+        expect.stringContaining("Branch"),
       );
       expect(consoleSpy).toHaveBeenCalledWith(
-        expect.stringContaining("Source:"),
+        expect.stringContaining("Source"),
       );
     });
 
@@ -45,10 +45,10 @@ describe("cli-utilities", () => {
       showVersion();
 
       const calls = consoleSpy.mock.calls.flat();
-      const versionCall = calls.find((call) => call.includes("orcka version"));
-      const builtCall = calls.find((call) => call.includes("Built:"));
-      const branchCall = calls.find((call) => call.includes("Branch:"));
-      const sourceCall = calls.find((call) => call.includes("Source:"));
+      const versionCall = calls.find((call) => call.includes("Version"));
+      const builtCall = calls.find((call) => call.includes("Built"));
+      const branchCall = calls.find((call) => call.includes("Branch"));
+      const sourceCall = calls.find((call) => call.includes("Source"));
 
       expect(versionCall).toContain("${GIT_SHA}");
       expect(builtCall).toContain("${BUILD_DATE}");

@@ -8,6 +8,7 @@ import {
   handleConflictingOptions,
   handleMissingConfig,
 } from "../handlers/cli-error-handlers.js";
+import { Clout } from "./clout.js";
 
 /**
  * Configuration for command execution
@@ -87,7 +88,7 @@ export function handleCommandResult(
 ): void {
   if (result.success) {
     if (successMessage) {
-      console.log(`✅ ${successMessage}`);
+      console.log(Clout.statusLine("success", successMessage));
     }
     // Success output is typically handled by the command itself
   } else {

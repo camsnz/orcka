@@ -3,6 +3,7 @@
  */
 
 import type { DockerShaCalculateOnConfig } from "../../types.js";
+import { Clout } from "@/cli/utilities/clout.js";
 
 export interface TargetDisplayData {
   name: string;
@@ -76,15 +77,9 @@ function truncateText(text: string, maxWidth: number): string {
 export function displayTargetsSection(targets: TargetDisplayData[]): void {
   if (targets.length === 0) return;
 
-  // Fixed column widths for 80-char table: 18 + 3 + 15 + 3 + 40 + 1 = 80
-  const nameWidth = 18;
-  const criteriaWidth = 6;
-  const tagVerWidth = 40;
-
-  // Display table
-  for (const target of targets) {
-    const name = truncateText(target.name, nameWidth);
-    const criteria = truncateText(target.calculationCriteria, criteriaWidth);
+  // Prepare table data
+  const headers = ["Target", "Calc", "Tag"];
+  const rows = targets.map((target) => {
     let tagVer = target.tagVer;
 
     // Handle different statuses
@@ -94,13 +89,16 @@ export function displayTargetsSection(targets: TargetDisplayData[]): void {
       tagVer = `requires ${target.requiredTarget || "dependency"}`;
     }
 
-    // Ensure tagVer fits in its column
-    tagVer = truncateText(tagVer, tagVerWidth);
+    return [target.name, target.calculationCriteria, tagVer];
+  });
 
-    const paddedName = name.padEnd(nameWidth);
-    const paddedCriteria = criteria.padEnd(criteriaWidth);
-    const paddedTagVer = tagVer.padEnd(tagVerWidth);
+  // Use Clout.table with custom column widths and truncation
+  const table = Clout.table(headers, rows, {
+    columnWidths: [20, 8, 42],
+    align: ["left", "left", "left"],
+    border: false,
+    truncate: true,
+  });
 
-    console.log(`${paddedName} | ${paddedCriteria} | ${paddedTagVer}`);
-  }
+  console.log(table);
 }

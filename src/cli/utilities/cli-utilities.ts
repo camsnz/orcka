@@ -30,10 +30,11 @@ const orckaBanner = () =>
  */
 export function showVersion(): void {
   console.log(orckaBanner());
-  console.log(`orcka version ${BUILD_INFO.gitSha}`);
-  console.log(`Built: ${BUILD_INFO.buildDate}`);
-  console.log(`Branch: ${BUILD_INFO.gitBranch}`);
-  console.log(`Source: ${BUILD_INFO.repoUrl}`);
+  console.log();
+  console.log(Clout.keyValue("Version", BUILD_INFO.gitSha, { keyWidth: 10 }));
+  console.log(Clout.keyValue("Built", BUILD_INFO.buildDate, { keyWidth: 10 }));
+  console.log(Clout.keyValue("Branch", BUILD_INFO.gitBranch, { keyWidth: 10 }));
+  console.log(Clout.keyValue("Source", BUILD_INFO.repoUrl, { keyWidth: 10 }));
 }
 
 /**

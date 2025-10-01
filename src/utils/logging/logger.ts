@@ -2,6 +2,8 @@
  * Logging utility for orcka CLI with support for verbose and quiet modes
  */
 
+import { Clout } from "@/cli/utilities/clout.js";
+
 interface LoggerOptions {
   verbose: boolean;
   quiet: boolean;
@@ -18,7 +20,7 @@ export class Logger {
    * Log an error message (always shown unless quiet mode conflicts)
    */
   error(message: string): void {
-    console.error(`❌ ${message}`);
+    console.error(Clout.statusLine("error", message));
   }
 
   /**
@@ -26,7 +28,7 @@ export class Logger {
    */
   info(message: string): void {
     if (!this.options.quiet) {
-      console.log(`ℹ️  ${message}`);
+      console.log(Clout.statusLine("info", message));
     }
   }
 
@@ -35,7 +37,7 @@ export class Logger {
    */
   success(message: string): void {
     if (!this.options.quiet) {
-      console.log(`✅ ${message}`);
+      console.log(Clout.statusLine("success", message));
     }
   }
 
@@ -53,7 +55,7 @@ export class Logger {
    */
   warn(message: string): void {
     if (!this.options.quiet) {
-      console.warn(`⚠️  ${message}`);
+      console.warn(Clout.statusLine("warning", message));
     }
   }
 
