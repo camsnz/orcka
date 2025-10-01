@@ -6,6 +6,7 @@
 import { type GeneratedService, generateServiceTags } from "../../core/calculation/tag-builder.js";
 import type { DockerBakeTarget, DockerShaConfig } from "../../types.js";
 import type { Logger } from "../../utils/logging/logger.js";
+import { matchServicesToTargets, resolveComposeTags } from "../../docker/compose/compose-tag-resolver.js";
 
 export {
   generateHclVariableName,
@@ -60,13 +61,42 @@ export async function generateCalculatedHcl(
     serviceName: string,
   ) => Promise<string>,
   hclConfig: HclGenerationConfig = DEFAULT_HCL_CONFIG,
+  composeFiles?: string[],
 ): Promise<HclGenerationResult> {
+  // Resolve compose tags if compose files are provided
+  let composeTagMap: Map<string, string> | undefined;
+  
+  if (composeFiles && composeFiles.length > 0) {
+    logger.verbose("Resolving compose file image tags...");
+    const composeResult = resolveComposeTags(composeFiles, { applyMerging: true });
+    
+    if (composeResult.warnings.length > 0) {
+      for (const warning of composeResult.warnings) {
+        logger.verbose(`Compose tag warning: ${warning}`);
+      }
+    }
+    
+    // Match services to bake targets
+    const serviceMatches = matchServicesToTargets(composeResult.tags, bakeTargets);
+    
+    // Create map of service name → compose tag
+    composeTagMap = new Map();
+    for (const composeTag of composeResult.tags) {
+      const targetName = serviceMatches.get(composeTag.serviceName);
+      if (targetName) {
+        composeTagMap.set(targetName, composeTag.tag);
+        logger.verbose(`Matched compose service '${composeTag.serviceName}' → target '${targetName}' with tag '${composeTag.tag}'`);
+      }
+    }
+  }
+
   const { services: generatedServices, resolvedTags } = await generateServiceTags({
     config,
     bakeTargets,
     servicesInOrder,
     projectDir,
     logger,
+    composeTagMap,
     buildHashInput: buildHashInputFn,
   });
 

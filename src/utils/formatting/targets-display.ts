@@ -9,6 +9,7 @@ export interface TargetDisplayData {
   name: string;
   calculationCriteria: string;
   tagVer: string;
+  composeTag?: string; // NEW: Compose tag for dual tagging
   status?: "success" | "not_found" | "requires_dependency";
   requiredTarget?: string;
 }
@@ -63,12 +64,17 @@ export function formatCalculationCriteria(calculateOn: DockerShaCalculateOnConfi
 /**
  * Display the targets section showing calculation criteria and tag versions
  * Fixed 80-character width table with proper error handling
+ * Supports dual tagging display (orcka + compose tags)
  */
 export function displayTargetsSection(targets: TargetDisplayData[]): void {
   if (targets.length === 0) return;
 
+  // Check if any targets have compose tags
+  const hasComposeTags = targets.some((t) => t.composeTag && t.status === "success");
+
   // Prepare table data
-  const headers = ["Target", "Calc", "Tag"];
+  const headers = hasComposeTags ? ["Target", "Calc", "Orcka Tag", "Compose Tag"] : ["Target", "Calc", "Tag"];
+  
   const rows = targets.map((target) => {
     let tagVer = target.tagVer;
 
@@ -79,16 +85,28 @@ export function displayTargetsSection(targets: TargetDisplayData[]): void {
       tagVer = `requires ${target.requiredTarget || "dependency"}`;
     }
 
-    return [target.name, target.calculationCriteria, tagVer];
+    if (hasComposeTags) {
+      const composeTag = target.composeTag || "-";
+      return [target.name, target.calculationCriteria, tagVer, composeTag];
+    } else {
+      return [target.name, target.calculationCriteria, tagVer];
+    }
   });
 
   // Use Clout.table with custom column widths and truncation
-  const table = Clout.table(headers, rows, {
-    columnWidths: [20, 8, 42],
-    align: ["left", "left", "left"],
-    border: false,
-    truncate: true,
-  });
+  const table = hasComposeTags
+    ? Clout.table(headers, rows, {
+        columnWidths: [16, 6, 24, 24],
+        align: ["left", "left", "left", "left"],
+        border: false,
+        truncate: true,
+      })
+    : Clout.table(headers, rows, {
+        columnWidths: [20, 8, 42],
+        align: ["left", "left", "left"],
+        border: false,
+        truncate: true,
+      });
 
   console.log(table);
 }

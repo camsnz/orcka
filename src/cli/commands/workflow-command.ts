@@ -92,6 +92,7 @@ export async function handleWorkflowCommand(argv: string[]): Promise<void> {
         {
           configFile: resolved.path,
           targets: buildTargets,
+          generatedServices: statResult.generatedServices, // Pass for dual tagging
           verbose,
           quiet,
         },

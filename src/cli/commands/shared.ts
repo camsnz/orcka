@@ -174,23 +174,23 @@ export function reportImageAvailability(
 
   const dockerStatus = checkDockerAvailable();
 
-  console.log(`\n${Clout.statusLine("info", "Images: [R]unning [L]ocal [S]erver")}`);
+  console.log(`\n${Clout.statusLine("info", "Images: [C]ontainer [L]ocal [R]emote")}`);
 
   if (!dockerStatus.available) {
     console.log(Clout.statusLine("error", "Docker Services unavailable. Cannot fetch image info."));
     return;
   }
 
-  // Prepare table data
-  const headers = ["Image", "R", "L", "S"];
+  // Prepare table data (CLR = Container, Local, Remote)
+  const headers = ["Image", "C", "L", "R"];
   const maxImageLength = Math.max(...images.map((img: string) => img.length), 40);
 
   const availability = checkImageAvailability(images as string[]);
   const rows = availability.map((entry) => [
     entry.image,
-    entry.running ? `[${Clout.symbols.star}]` : "[ ]",
-    entry.local ? `[${Clout.symbols.checkmark}]` : "[ ]",
-    entry.remote ? `[${Clout.symbols.checkmark}]` : "[ ]",
+    entry.running ? `[${Clout.symbols.star}]` : "[ ]",  // C = Container (running)
+    entry.local ? `[${Clout.symbols.checkmark}]` : "[ ]",  // L = Local
+    entry.remote ? `[${Clout.symbols.checkmark}]` : "[ ]",  // R = Remote
   ]);
 
   // Format and display table

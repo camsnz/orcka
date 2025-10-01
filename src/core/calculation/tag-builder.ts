@@ -6,8 +6,10 @@ import type { Logger } from "../../utils/logging/logger.js";
 export interface GeneratedService {
   name: string;
   varName: string;
-  imageTag: string;
-  imageReference: string;
+  imageTag: string;           // Orcka calculated tag
+  imageReference: string;     // Full reference with orcka tag
+  composeTag?: string;        // Target tag from compose file
+  composeReference?: string;  // Full reference with compose tag
 }
 
 interface GenerateServiceTagsOptions {
@@ -16,6 +18,7 @@ interface GenerateServiceTagsOptions {
   servicesInOrder: string[];
   projectDir: string;
   logger: Logger;
+  composeTagMap?: Map<string, string>; // NEW: Optional compose tag map
   buildHashInput: (
     bakeTarget: DockerBakeTarget,
     calculateOn: DockerShaCalculateOnConfig | undefined,
@@ -38,6 +41,7 @@ export async function generateServiceTags({
   servicesInOrder,
   projectDir,
   logger,
+  composeTagMap,
   buildHashInput,
   currentTime = new Date(),
 }: GenerateServiceTagsOptions): Promise<GenerateServiceTagsResult> {
@@ -53,6 +57,7 @@ export async function generateServiceTags({
       currentTime,
       projectDir,
       logger,
+      composeTagMap, // Pass compose tag map
       buildHashInput,
     });
 
@@ -72,6 +77,7 @@ interface ProcessServiceOptions {
   currentTime: Date;
   projectDir: string;
   logger: Logger;
+  composeTagMap?: Map<string, string>; // NEW: Map of service name → compose tag
   buildHashInput: (
     bakeTarget: DockerBakeTarget,
     calculateOn: DockerShaCalculateOnConfig | undefined,
@@ -90,6 +96,7 @@ async function processService({
   currentTime,
   projectDir,
   logger,
+  composeTagMap,
   buildHashInput,
 }: ProcessServiceOptions): Promise<GeneratedService | null> {
   const bakeTarget = bakeTargets[serviceName];
@@ -132,11 +139,17 @@ async function processService({
   const targetType = shaTarget?.calculate_on ? "configured" : "default";
   logger.logServiceProcessing(serviceName, `Generated (${targetType})`, `${varName} = "${tagVersion}"`);
 
+  // Get compose tag if available
+  const composeTag = composeTagMap?.get(serviceName);
+  const composeReference = composeTag ? `${imageName}:${composeTag}` : undefined;
+
   return {
     name: serviceName,
     varName,
     imageTag: tagVersion,
     imageReference: fullImageTag,
+    composeTag,
+    composeReference,
   };
 }
 

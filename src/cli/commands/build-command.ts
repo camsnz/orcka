@@ -122,6 +122,7 @@ export async function handleBuildCommand(argv: string[]): Promise<void> {
         targets: buildTargets,
         extraBakeFiles: typeof parsed["extra-bake"] === "string" ? [parsed["extra-bake"]] : undefined,
         extraComposeFiles: typeof parsed["extra-compose"] === "string" ? [parsed["extra-compose"]] : undefined,
+        generatedServices: statResult.generatedServices, // Pass for dual tagging
         verbose,
         quiet,
       },

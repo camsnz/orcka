@@ -9,6 +9,7 @@ import { dirname, resolve } from "node:path";
 import { resolveTagsOutputPath } from "@/utils/orcka-output-paths.js";
 import type { DockerShaConfig } from "../../types.js";
 import type { Logger } from "../../utils/logging/logger.js";
+import type { GeneratedServiceResult } from "@/core/calculation/docker-sha/types.js";
 
 interface BakeExecutionOptions {
   configFile: string;
@@ -16,6 +17,7 @@ interface BakeExecutionOptions {
   targets?: string[];
   extraBakeFiles?: string[];
   extraComposeFiles?: string[];
+  generatedServices?: GeneratedServiceResult[]; // NEW: For dual tagging
   verbose?: boolean;
   quiet?: boolean;
 }
@@ -142,6 +144,22 @@ export class DockerBakeExecutor {
 
     const targets =
       options.targets && options.targets.length > 0 ? options.targets : options.target ? [options.target] : [];
+
+    // Add dual tagging via --set flags
+    if (options.generatedServices) {
+      const servicesWithComposeTags = options.generatedServices.filter((s) => s.composeTag && s.composeReference);
+      
+      for (const service of servicesWithComposeTags) {
+        // Format: --set target.tags=image:orcka-tag,image:compose-tag
+        const tagsValue = `${service.imageReference},${service.composeReference}`;
+        command.push("--set", `${service.name}.tags=${tagsValue}`);
+        this.logger.verbose(`🏷️  Dual tagging ${service.name}: ${service.imageReference}, ${service.composeReference}`);
+      }
+      
+      if (servicesWithComposeTags.length > 0) {
+        this.logger.verbose(`📝 Applied dual tagging to ${servicesWithComposeTags.length} services`);
+      }
+    }
 
     if (targets.length > 0) {
       for (const target of targets) {

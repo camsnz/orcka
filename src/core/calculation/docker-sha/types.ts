@@ -13,8 +13,10 @@ export interface CalculateDockerShaOptions {
 export interface GeneratedServiceResult {
   name: string;
   varName: string;
-  imageTag: string;
-  imageReference: string;
+  imageTag: string;           // Orcka calculated tag
+  imageReference: string;     // Full reference with orcka tag
+  composeTag?: string;        // Target tag from compose file
+  composeReference?: string;  // Full reference with compose tag
 }
 
 export interface CalculateDockerShaResult {

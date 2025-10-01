@@ -304,6 +304,8 @@ export async function calculateDockerSha(options: CalculateDockerShaOptions): Pr
 
     // 6. Generate the HCL output content
     logger.verbose("Generating calculated HCL content...");
+    // Resolve compose file paths relative to context directory
+    const absoluteComposeFiles = composeFiles.map((file) => join(contextDir, file));
     const { hclOutput, generatedServices, resolvedTags } = await generateHcl(
       config,
       allBakeTargets,
@@ -311,15 +313,18 @@ export async function calculateDockerSha(options: CalculateDockerShaOptions): Pr
       contextDir,
       logger,
       buildHashInput,
+      undefined, // Use default HCL config
+      absoluteComposeFiles, // Pass compose files for tag resolution
     );
 
     // Update targets display data with successful calculations and display table
     if (!options.quiet) {
-      // Update the display data with calculated tag versions
+      // Update the display data with calculated tag versions and compose tags
       for (const service of generatedServices) {
         const targetData = targetsDisplayData.find((t) => t.name === service.name);
         if (targetData) {
           targetData.tagVer = service.imageTag;
+          targetData.composeTag = service.composeTag; // Add compose tag for dual display
           targetData.status = "success";
         }
       }
