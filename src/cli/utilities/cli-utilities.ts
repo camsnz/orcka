@@ -49,6 +49,7 @@ Commands:
   build              Build docker images using calculated tags
   up                 Start services using docker compose
   down               Stop and remove services, networks, and volumes
+  run                Assess, auto-build missing images, and start services
   workflow           Run stat, checks, bake, and compose up as a single pipeline
 
 Global Options:
@@ -62,6 +63,7 @@ Examples:
   orcka build --target web       # Build specific target with calculated tags
   orcka up                       # Start all services
   orcka down --volumes           # Stop services and remove volumes
+  orcka run                      # Smart run: assess, build if needed, start
   orcka workflow                 # Execute the cached-build workflow
 
 For command-specific help, use: orcka [command] --help

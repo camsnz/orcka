@@ -3,6 +3,7 @@
 import { handleBuildCommand } from "@/cli/commands/build-command.js";
 import { handleDownCommand } from "@/cli/commands/down-command.js";
 import { handleModifyCommand } from "@/cli/commands/modify-command.js";
+import { handleRunCommand } from "@/cli/commands/run-command.js";
 import { handleStatCommand } from "@/cli/commands/stat-command.js";
 import { handleUpCommand } from "@/cli/commands/up-command.js";
 import { handleWorkflowCommand } from "@/cli/commands/workflow-command.js";
@@ -18,6 +19,7 @@ const COMMAND_REGISTRY: Record<string, CommandHandler> = {
   build: handleBuildCommand,
   up: handleUpCommand,
   down: handleDownCommand,
+  run: handleRunCommand,
   workflow: handleWorkflowCommand,
 };
 

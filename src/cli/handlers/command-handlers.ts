@@ -166,3 +166,32 @@ Examples:
   orcka workflow --ancestry
   orcka workflow --skip-bake --skip-up
 `;
+
+/**
+ * Standard help text for run command
+ */
+export const RUN_HELP_TEXT = `
+Usage: orcka run [services...] [options]
+
+Intelligent workflow that assesses image availability and auto-builds missing images before starting services.
+Performs: stat → assess → build (if needed) → up.
+
+Positional Arguments:
+  services                             List of services to run (optional, runs all services if not specified).
+
+Options:
+  --file <path>                        Path to orcka configuration file (optional, auto-detected if not provided).
+  --target <name>                      Specific target to include (optional).
+  --skip-build                         Skip automatic image building even if images are missing.
+  --detached, -d                       Run services in detached mode (background).
+  --pull-policy <value>                pull_policy value to use in the generated compose override (default: never).
+  --verbose, -v                        Output detailed information about each step.
+  --quiet, -q                          Suppress all output except errors.
+  --help                               Show this help message.
+
+Examples:
+  orcka run                            # Assess, build if needed, and start all services
+  orcka run web api                    # Run specific services
+  orcka run --skip-build               # Run without building (fail if images missing)
+  orcka run --detached                 # Run in background
+`;

@@ -215,3 +215,53 @@ export const WorkflowCommandConfig: CommandConfig = {
   },
   examples: ["orcka workflow", "orcka workflow --ancestry", "orcka workflow --skip-bake --skip-up"],
 };
+
+export const RunCommandConfig: CommandConfig = {
+  name: "run",
+  args: {
+    file: CommonArgs.file,
+    help: CommonArgs.help,
+    target: {
+      names: ["--target"],
+      description: "Specific target to include",
+      hasValue: true,
+      required: false,
+    },
+    "pull-policy": {
+      names: ["--pull-policy"],
+      description: "Override pull_policy when generating compose overrides",
+      hasValue: true,
+      required: false,
+    },
+    "skip-build": {
+      names: ["--skip-build"],
+      description: "Skip automatic image building even if images are missing",
+      hasValue: false,
+      required: false,
+    },
+    detached: {
+      names: ["--detached", "-d"],
+      description: "Run services in detached mode (background)",
+      hasValue: false,
+      required: false,
+    },
+    verbose: {
+      names: ["--verbose", "-v"],
+      description: "Output detailed information",
+      hasValue: false,
+      required: false,
+    },
+    quiet: {
+      names: ["--quiet", "-q"],
+      description: "Suppress informational output",
+      hasValue: false,
+      required: false,
+    },
+  },
+  examples: [
+    "orcka run",
+    "orcka run web api",
+    "orcka run --skip-build",
+    "orcka run --detached",
+  ],
+};
