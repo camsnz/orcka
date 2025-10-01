@@ -16,7 +16,7 @@
     "rules": {
       "recommended": true,
       "style": {
-        "noInferrableTypes": "warn"
+        "noInferrableTypes": "off"
       },
       "suspicious": {
         "noExplicitAny": "warn",
@@ -43,6 +43,7 @@
   ],
   "javascript": {
     "formatter": {
+      "lineWidth": 120,
       "quoteStyle": "double"
     }
   }

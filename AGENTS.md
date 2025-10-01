@@ -88,11 +88,47 @@ When addressing code quality issues, follow this precedence order:
 4. **Incremental changes**: Make small, focused changes that can be easily validated
 5. **Post-refactoring validation**: Run full test suite and CI to confirm stability
 
+#### Refactoring Strategies
+
+##### Code Consolidation
+- **Identify repeated patterns**: Use codebase search to find similar code patterns that could be consolidated
+- **Extract shared functions**: Move common code into reusable functions, especially if the pattern appears in multiple files
+- **Validate reuse potential**: Before extracting, verify the pattern is truly reusable and not just coincidentally similar
+- **Name for reusability**: Choose function names that encourage reuse (e.g., `formatTimestamp` vs `getLogTime`)
+
+##### Type Optimization
+- **Trust type inference**: Let TypeScript infer types where obvious; explicit types add noise
+- **Remove redundant types**: Avoid specifying types that TypeScript can infer from context
+- **Preserve critical types**: Keep explicit types for public APIs and complex interfaces
+- **Format efficiently**: Use compact type formatting where readability isn't compromised
+
+##### Domain-Based Organization
+When a file is logically cohesive but too large:
+1. **Create domain subdirectory**: Use the original filename as the directory name
+2. **Split by sub-domain**: Divide into files based on sub-responsibilities
+3. **Maintain context**: Keep related code together in the subdirectory
+4. **Index file**: Use index.ts to re-export, preserving the original module interface
+
+Example:
+```
+Before:
+  src/utils/formatter.ts (400 lines)
+
+After:
+  src/utils/formatter/
+    ├── index.ts         (re-exports)
+    ├── text.ts         (text formatting)
+    ├── number.ts       (number formatting)
+    └── date.ts         (date formatting)
+```
+
 ### File Size Management
 - **Token limits awareness**: Keep files within LLM context limits (~300-400 lines)
 - **Automatic monitoring**: `task health` reports BAD/WARN file sizes; treat anything flagged as a must-fix
-- **Proactive refactoring**: Address oversized files before they become problematic
-- **Extract patterns**: Large files often indicate missing abstractions or reusable components
+- **Smart refactoring**: Don't split files just for size - ensure logical separation exists
+- **Cohesion over size**: A cohesive file that slightly exceeds limits is better than poorly separated files
+- **Extract patterns**: Look for opportunities to consolidate repeated code or optimize type declarations first
+- **Domain directories**: Use subdirectories to organize related files when splitting is necessary
 
 ### Dead Code Management
 - **Detection**: Use automated dead code analysis to identify potentially unused files
@@ -122,6 +158,8 @@ When addressing code quality issues, follow this precedence order:
 - **Abstract common operations**: File I/O, validation, formatting, and error handling should use shared utilities
 
 ### Refactoring Opportunities
+
+#### Code Patterns to Extract
 Look for these patterns that indicate helper methods should be extracted:
 - **Repeated conditional logic**: Extract into `isValidCondition()` or `shouldProcessItem()` helpers
 - **Complex data transformations**: Create `transformData()` or `mapToFormat()` functions
@@ -129,6 +167,39 @@ Look for these patterns that indicate helper methods should be extracted:
 - **Error handling**: Use `handleError()` or `createErrorResponse()` utilities
 - **String/path manipulation**: Extract into `buildPath()` or `formatMessage()` helpers
 - **Configuration parsing**: Create `parseConfig()` or `loadSettings()` functions
+
+#### Type Declaration Optimization
+Look for these opportunities to reduce type noise:
+- **Inferred return types**: Remove explicit return types when TypeScript can infer them
+- **Object literals**: Let TypeScript infer types from well-structured objects
+- **Array types**: Use inference for arrays with consistent element types
+- **Generic constraints**: Remove redundant constraints that match the usage
+- **Intermediate variables**: Let TypeScript infer types for internal transformations
+
+Example:
+```typescript
+// Before - explicit everything
+const processItems = <T extends Record<string, any>>(items: T[]): Array<Partial<T>> => {
+  const results: Array<Partial<T>> = items.map((item: T): Partial<T> => {
+    const processed: Partial<T> = { id: item.id };
+    return processed;
+  });
+  return results;
+};
+
+// After - leveraging inference
+const processItems = (items) => {
+  return items.map(item => ({ id: item.id }));
+};
+```
+
+#### File Organization Patterns
+When splitting files, look for these natural boundaries:
+- **By lifecycle**: Initialization vs runtime vs cleanup
+- **By responsibility**: Data transformation vs validation vs I/O
+- **By abstraction level**: Low-level utilities vs high-level operations
+- **By feature area**: Different aspects of the same domain
+- **By visibility**: Internal helpers vs public API
 
 ## Quality Gates
 
