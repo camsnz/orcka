@@ -50,19 +50,28 @@ For debugging or custom integration:
 
 ```bash
 # Start a new session (returns session ID)
-./cmd/health-check/session-tracker.sh start
+pnpm exec tsx cmd/health-check/session-tracker.ts start
 
 # Start a segment
-./cmd/health-check/session-tracker.sh start-segment "dependencies"
+pnpm exec tsx cmd/health-check/session-tracker.ts start-segment "dependencies"
 
 # End a segment
-./cmd/health-check/session-tracker.sh end-segment "dependencies"
+pnpm exec tsx cmd/health-check/session-tracker.ts end-segment "dependencies"
 
 # End session with exit code
-./cmd/health-check/session-tracker.sh end 0
+pnpm exec tsx cmd/health-check/session-tracker.ts end 0
 
 # Check if expensive tests should run (exit code 0 = yes, 1 = no)
-./cmd/health-check/session-tracker.sh should-run-expensive
+pnpm exec tsx cmd/health-check/session-tracker.ts should-run-expensive
+
+# View recent session history (last 10 by default)
+pnpm exec tsx cmd/health-check/session-tracker.ts history 10
+
+# Get session analytics
+pnpm exec tsx cmd/health-check/session-tracker.ts analytics
+
+# Cleanup old sessions (older than 30 days by default)
+pnpm exec tsx cmd/health-check/session-tracker.ts cleanup 30
 ```
 
 ## Database Schema

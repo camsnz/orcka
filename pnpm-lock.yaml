@@ -37,18 +37,24 @@ devDependencies:
   organize-imports-cli:
     specifier: ^0.10.0
     version: 0.10.0
+  sql.js:
+    specifier: ^1.12.0
+    version: 1.13.0
   ts-morph:
     specifier: ^27.0.0
     version: 27.0.0
+  tsx:
+    specifier: ^4.19.2
+    version: 4.20.6
   typescript:
     specifier: ^5.9.2
     version: 5.9.2
   vite:
     specifier: ^7.1.7
-    version: 7.1.7(@types/node@24.6.0)(yaml@2.8.1)
+    version: 7.1.7(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
   vitest:
     specifier: ^3.2.4
-    version: 3.2.4(@types/node@24.6.0)(yaml@2.8.1)
+    version: 3.2.4(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
 
 packages:
 
@@ -1075,7 +1081,7 @@ packages:
       magicast: 0.3.5
       test-exclude: 7.0.1
       tinyrainbow: 2.0.0
-      vitest: 3.2.4(@types/node@24.6.0)(yaml@2.8.1)
+      vitest: 3.2.4(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
     transitivePeerDependencies:
       - supports-color
     dev: true
@@ -1102,7 +1108,7 @@ packages:
       std-env: 3.9.0
       test-exclude: 7.0.1
       tinyrainbow: 2.0.0
-      vitest: 3.2.4(@types/node@24.6.0)(yaml@2.8.1)
+      vitest: 3.2.4(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
     transitivePeerDependencies:
       - supports-color
     dev: true
@@ -1131,7 +1137,7 @@ packages:
       '@vitest/spy': 3.2.4
       estree-walker: 3.0.3
       magic-string: 0.30.19
-      vite: 7.1.7(@types/node@24.6.0)(yaml@2.8.1)
+      vite: 7.1.7(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
     dev: true
 
   /@vitest/pretty-format@3.2.4:
@@ -1668,6 +1674,12 @@ packages:
   /get-stream@6.0.1:
     resolution: {integrity: sha512-ts6Wi+2j3jQjqi70w5AlN8DFnkSwC+MqmxEzdEALB2qXZYV3X/b1CTfgPLGJNMeAWxdPfU8FO1ms3NUfaHCPYg==}
     engines: {node: '>=10'}
+    dev: true
+
+  /get-tsconfig@4.10.1:
+    resolution: {integrity: sha512-auHyJ4AgMz7vgS8Hp3N6HXSmlMdUyhSUrfBF16w153rxtLIEOE+HGqaBppczZvnHLqQJfiHotCYpNhl0lUROFQ==}
+    dependencies:
+      resolve-pkg-maps: 1.0.0
     dev: true
 
   /glob-parent@5.1.2:
@@ -2399,6 +2411,10 @@ packages:
       strip-indent: 4.1.0
     dev: true
 
+  /resolve-pkg-maps@1.0.0:
+    resolution: {integrity: sha512-seS2Tj26TBVOC2NIc2rOe2y2ZO7efxITtLZcGSOnHHNOQ7CkiUBfw0Iw2ck6xkIhPwLhKNLS8BO+hEpngQlqzw==}
+    dev: true
+
   /reusify@1.1.0:
     resolution: {integrity: sha512-g6QUff04oZpHs0eG5p83rFLhHeV00ug/Yf9nZM6fLeUrPguBTkTQOdpAWWspMh55TZfVQDPaN3NQJfbVRAxdIw==}
     engines: {iojs: '>=1.0.0', node: '>=0.10.0'}
@@ -2528,6 +2544,10 @@ packages:
 
   /spdx-license-ids@3.0.22:
     resolution: {integrity: sha512-4PRT4nh1EImPbt2jASOKHX7PB7I+e4IWNLvkKFDxNhJlfjbYlleYQh285Z/3mPTHSAK/AvdMmw5BNNuYH8ShgQ==}
+    dev: true
+
+  /sql.js@1.13.0:
+    resolution: {integrity: sha512-RJbVP1HRDlUUXahJ7VMTcu9Rm1Nzw+EBpoPr94vnbD4LwR715F3CcxE2G2k45PewcaZ57pjetYa+LoSJLAASgA==}
     dev: true
 
   /stackback@0.0.2:
@@ -2736,6 +2756,17 @@ packages:
     dev: true
     optional: true
 
+  /tsx@4.20.6:
+    resolution: {integrity: sha512-ytQKuwgmrrkDTFP4LjR0ToE2nqgy886GpvRSpU0JAnrdBYppuY5rLkRUYPU1yCryb24SsKBTL/hlDQAEFVwtZg==}
+    engines: {node: '>=18.0.0'}
+    hasBin: true
+    dependencies:
+      esbuild: 0.25.10
+      get-tsconfig: 4.10.1
+    optionalDependencies:
+      fsevents: 2.3.3
+    dev: true
+
   /type-fest@1.4.0:
     resolution: {integrity: sha512-yGSza74xk0UG8k+pLh5oeoYirvIiWo5t0/o3zHHAO2tRDiZcxWP7fywNlXhqb6/r6sWvwi+RsyQMWhVLe4BVuA==}
     engines: {node: '>=10'}
@@ -2796,7 +2827,7 @@ packages:
       spdx-expression-parse: 3.0.1
     dev: true
 
-  /vite-node@3.2.4(@types/node@24.6.0)(yaml@2.8.1):
+  /vite-node@3.2.4(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1):
     resolution: {integrity: sha512-EbKSKh+bh1E1IFxeO0pg1n4dvoOTt0UDiXMd/qn++r98+jPO1xtJilvXldeuQ8giIB5IkpjCgMleHMNEsGH6pg==}
     engines: {node: ^18.0.0 || ^20.0.0 || >=22.0.0}
     hasBin: true
@@ -2805,7 +2836,7 @@ packages:
       debug: 4.4.3
       es-module-lexer: 1.7.0
       pathe: 2.0.3
-      vite: 7.1.7(@types/node@24.6.0)(yaml@2.8.1)
+      vite: 7.1.7(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
     transitivePeerDependencies:
       - '@types/node'
       - jiti
@@ -2821,7 +2852,7 @@ packages:
       - yaml
     dev: true
 
-  /vite@7.1.7(@types/node@24.6.0)(yaml@2.8.1):
+  /vite@7.1.7(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1):
     resolution: {integrity: sha512-VbA8ScMvAISJNJVbRDTJdCwqQoAareR/wutevKanhR2/1EkoXVZVkkORaYm/tNVCjP/UDTKtcw3bAkwOUdedmA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
@@ -2868,12 +2899,13 @@ packages:
       postcss: 8.5.6
       rollup: 4.52.2
       tinyglobby: 0.2.15
+      tsx: 4.20.6
       yaml: 2.8.1
     optionalDependencies:
       fsevents: 2.3.3
     dev: true
 
-  /vitest@3.2.4(@types/node@24.6.0)(yaml@2.8.1):
+  /vitest@3.2.4(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1):
     resolution: {integrity: sha512-LUCP5ev3GURDysTWiP47wRRUpLKMOfPh+yKTx3kVIEiu5KOMeqzpnYNsKyOoVrULivR8tLcks4+lga33Whn90A==}
     engines: {node: ^18.0.0 || ^20.0.0 || >=22.0.0}
     hasBin: true
@@ -2922,8 +2954,8 @@ packages:
       tinyglobby: 0.2.15
       tinypool: 1.1.1
       tinyrainbow: 2.0.0
-      vite: 7.1.7(@types/node@24.6.0)(yaml@2.8.1)
-      vite-node: 3.2.4(@types/node@24.6.0)(yaml@2.8.1)
+      vite: 7.1.7(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
+      vite-node: 3.2.4(@types/node@24.6.0)(tsx@4.20.6)(yaml@2.8.1)
       why-is-node-running: 2.3.0
     transitivePeerDependencies:
       - jiti
