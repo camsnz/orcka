@@ -46,11 +46,9 @@ export const Clout = {
 // Re-export commonly used formatting functions
 export { banner, box, formatText, heading, list, paragraph } from "./formatters";
 export { symbol, symbols } from "./symbols";
-export { getTerminalWidth, line } from "./utils";
-
 // Internal utilities (bullet, child, dash, keyValue, numbered, section, statusLine, indent, table)
 // are available via the Clout namespace but not exported individually
 // to reduce API surface area. Use Clout.bullet(), Clout.statusLine(), etc.
-
 // Export types
 export * from "./types";
+export { getTerminalWidth, line } from "./utils";
