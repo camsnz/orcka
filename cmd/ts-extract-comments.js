@@ -10,8 +10,8 @@
  *   node cmd/ts-extract-comments.js [--file src/path/to/file.ts] [--min-lines 3]
  */
 
-import { Project, SyntaxKind } from 'ts-morph';
 import { resolve } from 'path';
+import { Project, SyntaxKind } from 'ts-morph';
 
 const args = process.argv.slice(2);
 const fileFlag = args.indexOf('--file');

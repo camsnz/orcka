@@ -1,7 +1,7 @@
-import type { DockerBakeTarget, DockerShaCalculateOnConfig } from "@/types.js";
-import type { Logger } from "@/utils/logging/logger.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import type { DockerBakeTarget, DockerShaCalculateOnConfig } from "@/types.js";
+import type { Logger } from "@/utils/logging/logger.js";
 
 /**
  * Builds the string input for hashing based on various criteria.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { validateRequiredTopLevelFields } from "./schema-validator.js";
 import type { ValidationError } from "../../types.js";
+import { validateRequiredTopLevelFields } from "./schema-validator.js";
 
 describe("schema-validator", () => {
   describe("validateRequiredTopLevelFields", () => {

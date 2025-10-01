@@ -213,10 +213,7 @@ export class DockerEnvValidator {
           return { version: parsed, available: true };
         }
         fallbackOutput = output;
-      } catch {
-        // Ignore errors and try the next strategy
-        continue;
-      }
+      } catch {}
     }
 
     if (fallbackOutput && fallbackOutput.trim().length > 0) {

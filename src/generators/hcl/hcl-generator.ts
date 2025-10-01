@@ -3,9 +3,10 @@
  * Handles HCL variable generation, alignment, and formatting
  */
 
-import { generateServiceTags, type GeneratedService } from "../../core/calculation/tag-builder.js";
+import { type GeneratedService, generateServiceTags } from "../../core/calculation/tag-builder.js";
 import type { DockerBakeTarget, DockerShaConfig } from "../../types.js";
 import type { Logger } from "../../utils/logging/logger.js";
+
 export {
   generateHclVariableName,
   generateTagVersion,

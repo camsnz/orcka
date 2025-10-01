@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { validateSchema } from "./schema-validator.js";
 import type { DockerShaConfig } from "../../types.js";
+import { validateSchema } from "./schema-validator.js";
 
 describe("schema-validator", () => {
   describe("integration scenarios", () => {

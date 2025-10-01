@@ -3,10 +3,10 @@
  * Executes docker buildx bake commands with orcka integration
  */
 
-import { resolveTagsOutputPath } from "@/utils/orcka-output-paths.js";
 import { execSync, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { resolveTagsOutputPath } from "@/utils/orcka-output-paths.js";
 import type { DockerShaConfig } from "../../types.js";
 import type { Logger } from "../../utils/logging/logger.js";
 

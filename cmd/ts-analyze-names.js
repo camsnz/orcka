@@ -13,8 +13,8 @@
  *   node cmd/ts-analyze-names.js [--file src/path/to/file.ts] [--suggest-renames]
  */
 
-import { Project, SyntaxKind } from 'ts-morph';
 import { resolve } from 'path';
+import { Project, SyntaxKind } from 'ts-morph';
 
 const args = process.argv.slice(2);
 const fileFlag = args.indexOf('--file');

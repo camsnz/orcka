@@ -34,7 +34,7 @@ function formatMissingIndicator(
   }
 
   const missingSet = missingEntries[key];
-  if (missingSet && missingSet.has(value)) {
+  if (missingSet?.has(value)) {
     return " ❌";
   }
 

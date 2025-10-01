@@ -7,10 +7,9 @@ import type { DockerBakeTarget, DockerShaConfig } from "../../types.js";
 import {
   generateHclVariableName,
   isVariableDeclaredInBakeFiles,
-  isVariableDeclaredInBakeConfigs,
+  type ParsedBakeConfig,
   validateTargetExistence,
   validateTargetsAndVariables,
-  type ParsedBakeConfig,
 } from "./target-validator.js";
 
 describe("target-validator", () => {

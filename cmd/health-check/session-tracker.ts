@@ -9,10 +9,10 @@
  * - Provides session correlation IDs for debugging
  */
 
-import initSqlJs, { Database } from "sql.js";
 import { execSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import initSqlJs, { Database } from "sql.js";
 
 interface SessionStart {
   gitSha: string;

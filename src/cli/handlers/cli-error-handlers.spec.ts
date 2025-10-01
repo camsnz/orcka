@@ -2,21 +2,21 @@
  * Tests for CLI error handling utilities
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ValidationError, ValidationWarning } from "../../types.js";
 import {
-  displayValidationErrors,
-  displayValidationWarnings,
-  displayValidationSuccess,
+  DEFAULT_ERROR_CONFIG,
   displayCommandErrors,
   displayCommandSuccess,
-  handleConflictingOptions,
-  handleMissingConfig,
+  displayValidationErrors,
+  displayValidationSuccess,
+  displayValidationWarnings,
+  type ErrorDisplayConfig,
   formatValidationError,
   formatValidationWarning,
-  DEFAULT_ERROR_CONFIG,
-  type ErrorDisplayConfig,
+  handleConflictingOptions,
+  handleMissingConfig,
 } from "../handlers/cli-error-handlers.js";
-import type { ValidationError, ValidationWarning } from "../../types.js";
 
 describe("cli-error-handlers", () => {
   let consoleSpy: ReturnType<typeof vi.spyOn>;

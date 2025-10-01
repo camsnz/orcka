@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { VerboseFormatter } from "./verbose-formatter.js";
 import type { VerboseConfigInfo } from "@/core/reports/verbose-report-builder.js";
+import { VerboseFormatter } from "./verbose-formatter.js";
 
 describe("VerboseFormatter", () => {
   it("formats verbose output with file status indicators", () => {

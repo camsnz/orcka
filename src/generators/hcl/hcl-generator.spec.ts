@@ -4,6 +4,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 import type { DockerBakeTarget, DockerShaConfig } from "../../types.js";
+import type { Logger } from "../../utils/logging/logger.js";
 import {
   createHclConfig,
   DEFAULT_HCL_CONFIG,
@@ -18,7 +19,6 @@ import {
   type HclGenerationConfig,
   validateHclConfig,
 } from "./hcl-generator.js";
-import type { Logger } from "../../utils/logging/logger.js";
 
 describe("hcl-generator", () => {
   describe("generateTagVersion", () => {

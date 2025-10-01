@@ -6,8 +6,8 @@ import { existsSync, mkdtempSync, readFileSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { DockerShaCalculateOnConfig, DockerShaConfig } from "../../types.js";
 import type { DependencyTree } from "../../core/dependencies/dependency-calculator.js";
+import type { DockerShaCalculateOnConfig, DockerShaConfig } from "../../types.js";
 import {
   buildDependencyMap,
   createDotConfig,

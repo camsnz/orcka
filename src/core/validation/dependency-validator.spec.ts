@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { execSync } from "node:child_process";
-import { validateDependencies } from "./dependency-validator.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DockerShaConfig } from "../../types.js";
+import { validateDependencies } from "./dependency-validator.js";
 
 // Mock execSync
 vi.mock("node:child_process", () => ({

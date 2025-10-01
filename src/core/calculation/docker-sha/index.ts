@@ -1,12 +1,15 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { parse as yamlParse } from "yaml";
 import {
   buildDependencyTree,
   buildImageAncestryTree,
-  collectDependencyClosure,
   CyclicDependencyError,
+  collectDependencyClosure,
   getServicesInDependencyOrder,
 } from "@/core/dependencies/dependency-calculator.js";
 import { validateDockerShaFile } from "@/core/validation/docker-sha-validator.js";
-import { validateTargetsAndVariables, type ParsedBakeConfig } from "@/core/validation/target-validator.js";
+import { type ParsedBakeConfig, validateTargetsAndVariables } from "@/core/validation/target-validator.js";
 import { buildDependencyMap, generateDotFile } from "@/generators/dot/dot-file-generator.js";
 import { generateCalculatedHcl as generateHcl } from "@/generators/hcl/hcl-generator.js";
 import { AsciiTreeGenerator } from "@/generators/reports/ascii-tree-generator.js";
@@ -20,9 +23,6 @@ import {
 } from "@/utils/formatting/targets-display.js";
 import { Logger } from "@/utils/logging/logger.js";
 import { ensureOrckaDirectory, resolveTagsOutputPath } from "@/utils/orcka-output-paths.js";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
-import { parse as yamlParse } from "yaml";
 import { buildHashInput } from "./hash-builder.js";
 import type { CalculateDockerShaOptions, CalculateDockerShaResult } from "./types.js";
 

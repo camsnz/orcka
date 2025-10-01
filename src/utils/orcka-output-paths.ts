@@ -1,6 +1,6 @@
-import type { DockerShaProjectConfig } from "@/types.js";
 import { existsSync, mkdirSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
+import type { DockerShaProjectConfig } from "@/types.js";
 
 function normaliseBasename(value: string | undefined): string | undefined {
   if (!value) {

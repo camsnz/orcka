@@ -108,7 +108,6 @@ describe("docker-sha-validator", () => {
     it("should detect missing targets section", async () => {
       const configPath = join(testDir, "docker-sha.yml");
       const config = createValidDockerShaConfig();
-      // biome-ignore lint/suspicious/noExplicitAny: Deleting a property for testing purposes
       delete (config as any).targets;
       writeYamlFile(configPath, config);
       const result = await validateDockerShaFile(configPath);
@@ -119,7 +118,6 @@ describe("docker-sha-validator", () => {
     it("should detect invalid period configuration", async () => {
       const configPath = join(testDir, "docker-sha.yml");
       const config = createValidDockerShaConfig();
-      // biome-ignore lint/suspicious/noExplicitAny: Deliberately creating an invalid object for testing
       (config.targets.web.calculate_on as any).period = { unit: "invalid" };
       writeYamlFile(configPath, config);
       const result = await validateDockerShaFile(configPath);

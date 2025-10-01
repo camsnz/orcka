@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { setupOrckaTestHarness } from "@/test-utils/orcka-cli-test-harness.js";
 
 const harness = setupOrckaTestHarness();

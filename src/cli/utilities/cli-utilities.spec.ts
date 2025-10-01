@@ -2,8 +2,8 @@
  * Tests for CLI utilities
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { showVersion, showMainUsage, BUILD_INFO_CONFIG } from "./cli-utilities.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { BUILD_INFO_CONFIG, showMainUsage, showVersion } from "./cli-utilities.js";
 
 describe("cli-utilities", () => {
   let consoleSpy: ReturnType<typeof vi.spyOn>;

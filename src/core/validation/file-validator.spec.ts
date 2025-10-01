@@ -1,8 +1,8 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { existsSync } from "node:fs";
-import { resolve, dirname } from "node:path";
+import { dirname, resolve } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { DockerBakeConfig, DockerShaConfig } from "../../types.js";
 import { validateFileExistence } from "./file-validator.js";
-import type { DockerShaConfig, DockerBakeConfig } from "../../types.js";
 
 // Mock fs and path modules
 vi.mock("node:fs", () => ({
@@ -40,8 +40,6 @@ describe("file-validator", () => {
       for (let i = 1; i < args.length; i++) {
         const segment = args[i];
         if (segment === ".") {
-          // Current directory - no change
-          continue;
         } else if (segment === "..") {
           // Parent directory
           const parts = result.split("/");
@@ -51,7 +49,7 @@ describe("file-validator", () => {
           result = segment;
         } else {
           // Relative path - append
-          result = result.endsWith("/") ? result + segment : result + "/" + segment;
+          result = result.endsWith("/") ? result + segment : `${result}/${segment}`;
         }
       }
       return result;

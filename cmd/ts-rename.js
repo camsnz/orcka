@@ -13,9 +13,9 @@
  *   node cmd/ts-rename.js file old-file.ts new-file.ts
  */
 
-import { Project } from 'ts-morph';
-import { resolve, dirname, basename, extname } from 'path';
 import { existsSync, renameSync } from 'fs';
+import { basename, dirname, extname, resolve } from 'path';
+import { Project } from 'ts-morph';
 
 const args = process.argv.slice(2);
 

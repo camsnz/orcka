@@ -2,16 +2,16 @@
  * Tests for command handler utilities
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  parseCommandArguments,
-  handleCommandHelp,
-  parseAndValidateCommonOptions,
-  STAT_HELP_TEXT,
-  MODIFY_HELP_TEXT,
   BUILD_HELP_TEXT,
-  WRITE_HELP_TEXT,
+  handleCommandHelp,
+  MODIFY_HELP_TEXT,
+  parseAndValidateCommonOptions,
+  parseCommandArguments,
+  STAT_HELP_TEXT,
   WORKFLOW_HELP_TEXT,
+  WRITE_HELP_TEXT,
 } from "./command-handlers.js";
 
 // Mock dependencies

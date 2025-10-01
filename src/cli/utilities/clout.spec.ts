@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { Clout, formatText, line, banner, box, paragraph, heading, list } from "./clout";
+import { banner, box, Clout, formatText, heading, line, list, paragraph } from "./clout";
 
 describe("Clout - Command Line OUT", () => {
   let originalColumns: number;
@@ -73,9 +73,9 @@ describe("Clout - Command Line OUT", () => {
       const text = "First line should have less indent than subsequent lines";
       const lines = formatText(text, { width: 20, indent: 2, hangingIndent: 2 });
 
-      expect(lines[0]).toMatch(/^  /); // 2 spaces
+      expect(lines[0]).toMatch(/^ {2}/); // 2 spaces
       if (lines.length > 1) {
-        expect(lines[1]).toMatch(/^    /); // 4 spaces
+        expect(lines[1]).toMatch(/^ {4}/); // 4 spaces
       }
     });
 
@@ -85,7 +85,7 @@ describe("Clout - Command Line OUT", () => {
       });
 
       expect(lines[0]).toBe(""); // Top margin
-      expect(lines[1]).toMatch(/^  /); // Left margin
+      expect(lines[1]).toMatch(/^ {2}/); // Left margin
       expect(lines[lines.length - 1]).toBe(""); // Bottom margin
     });
 

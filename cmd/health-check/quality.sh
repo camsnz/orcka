@@ -40,9 +40,11 @@ check_linting() {
     local lint_output
     if lint_output=$(pnpm lint:ci 2>&1); then
         local duration=$(get_section_duration)
-        # Check for warnings even on success
-        local warning_count=$(echo "$lint_output" | grep -c "warning" 2>/dev/null || echo "0")
-        if [[ "$warning_count" -gt 0 ]]; then
+        # Check for warnings even on success  
+        local warning_count
+        warning_count=$(echo "$lint_output" | grep -c "warning" 2>/dev/null || echo "0")
+        warning_count=$(echo "$warning_count" | tr -d '[:space:]')  # Remove any whitespace/newlines
+        if [[ ${warning_count:-0} -gt 0 ]]; then
             print_check_result "warning" "$warning_count linting warnings found" "pnpm lint:fix" "$duration"
             return 1  # Warning
         else

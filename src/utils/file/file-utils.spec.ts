@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
-import { existsSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { safeReadFile, parseHclForValidation, type FileResult } from "./file-utils.js";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { type FileResult, parseHclForValidation, safeReadFile } from "./file-utils.js";
 
 describe("file-utils", () => {
   const testDir = join(process.cwd(), "tmp", "file-utils-spec");

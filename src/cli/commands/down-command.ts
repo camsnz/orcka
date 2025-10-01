@@ -1,7 +1,7 @@
+import { execSync } from "node:child_process";
 import { handleCommandHelp, parseAndValidateCommonOptions } from "@/cli/handlers/command-handlers.js";
 import { UpCommandConfig } from "@/cli/parsers/command-configs.js";
 import { Logger } from "@/utils/logging/logger.js";
-import { execSync } from "node:child_process";
 import { parseWithPositionals, resolveComposeFilesPaths, resolveConfigFile, runStatCalculation } from "./shared";
 
 const DOWN_HELP_TEXT = `

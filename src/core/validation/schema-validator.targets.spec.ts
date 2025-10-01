@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { DockerShaTarget } from "../../types.js";
 import { validateSchema } from "./schema-validator.js";
 import { createConfig, createTarget } from "./test-utils/schema-test-helpers.js";
-import type { DockerShaTarget } from "../../types.js";
 
 describe("schema-validator", () => {
   describe("target calculate_on validation", () => {

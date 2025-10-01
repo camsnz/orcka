@@ -1,11 +1,11 @@
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
-  StatCommandConfig,
-  WriteCommandConfig,
-  ModifyCommandConfig,
   BuildCommandConfig,
+  ModifyCommandConfig,
+  StatCommandConfig,
   UpCommandConfig,
   WorkflowCommandConfig,
+  WriteCommandConfig,
 } from "./command-configs.js";
 
 describe("command-configs", () => {

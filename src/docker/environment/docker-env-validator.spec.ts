@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { execSync } from "node:child_process";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DockerEnvValidator, validateDockerEnvironment } from "./docker-env-validator.js";
 
 // Mock node modules
