@@ -51,7 +51,11 @@ check_contract_tests() {
     
     # Check if we should run expensive tests (every 5th successful session)
     local should_run_expensive="true"
-    if "$SCRIPT_DIR/session-tracker.sh" should-run-expensive 2>/dev/null; then
+    
+    # If force-all-tests flag is set, always run
+    if [[ "${FORCE_ALL_TESTS:-false}" == "true" ]]; then
+        should_run_expensive="true"
+    elif "$SCRIPT_DIR/session-tracker.sh" should-run-expensive 2>/dev/null; then
         should_run_expensive="true"
     else
         should_run_expensive="false"

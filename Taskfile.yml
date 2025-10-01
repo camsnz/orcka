@@ -83,9 +83,9 @@ tasks:
     ignore_error: true
 
   health:all-checks:
-    desc: "Comprehensive codebase health assessment (full)"
+    desc: "Comprehensive health assessment with ALL tests (no session optimization)"
     dir: "{{.TASKFILE_DIR}}"
-    cmd: "./cmd/health-check.sh"
+    cmd: "./cmd/health-check.sh --force-all-tests"
     ignore_error: true
 
   health:deps:

@@ -37,13 +37,31 @@ check_build_process() {
 check_linting() {
     local cmd="pnpm lint:ci"
     start_section_timer
-    if pnpm lint:ci >/dev/null 2>&1; then
+    local lint_output
+    if lint_output=$(pnpm lint:ci 2>&1); then
         local duration=$(get_section_duration)
-        print_check_result "success" "No linting errors" "$cmd" "$duration"
-        return 0
+        # Check for warnings even on success
+        local warning_count=$(echo "$lint_output" | grep -c "warning" 2>/dev/null || echo "0")
+        if [[ "$warning_count" -gt 0 ]]; then
+            print_check_result "warning" "$warning_count linting warnings found" "pnpm lint:fix" "$duration"
+            return 1  # Warning
+        else
+            print_check_result "success" "No linting errors" "$cmd" "$duration"
+            return 0
+        fi
     else
         local duration=$(get_section_duration)
-        print_check_result "warning" "Linting issues detected" "pnpm lint" "$duration"
+        # Try to count errors/warnings
+        lint_output=$(pnpm lint:ci 2>&1 || true)
+        local error_count=$(echo "$lint_output" | grep -c "error" 2>/dev/null || echo "0")
+        local warning_count=$(echo "$lint_output" | grep -c "warning" 2>/dev/null || echo "0")
+        local total=$((error_count + warning_count))
+        
+        if [[ $total -gt 0 ]]; then
+            print_check_result "warning" "$total linting issues ($error_count errors, $warning_count warnings)" "pnpm lint:fix" "$duration"
+        else
+            print_check_result "warning" "Linting issues detected" "pnpm lint" "$duration"
+        fi
         return 1  # Warning
     fi
 }

@@ -31,6 +31,7 @@ OPTIONS:
     --summary           Show only summary output (LLM-friendly)
     --detailed          Show commands run and test counts for each check
     --quick             Skip slow checks (contract tests) for faster feedback
+    --force-all-tests   Force all tests to run (override session optimization)
     --buffered          Use buffered output mode (wait for all checks to complete)
     --streaming         Use streaming output mode (show results as they complete) [DEFAULT]
 
@@ -81,6 +82,7 @@ parse_arguments() {
     local summary_mode=false
     local detailed_mode=false
     local quick_mode=false
+    local force_all_tests=false
     local streaming_mode=true  # Default to streaming mode
     
     while [[ $# -gt 0 ]]; do
@@ -103,6 +105,10 @@ parse_arguments() {
                 ;;
             --quick)
                 quick_mode=true
+                shift
+                ;;
+            --force-all-tests)
+                force_all_tests=true
                 shift
                 ;;
             --buffered)
@@ -162,6 +168,7 @@ parse_arguments() {
     export SUMMARY_MODE="$summary_mode"
     export DETAILED_MODE="$detailed_mode"
     export QUICK_MODE="$quick_mode"
+    export FORCE_ALL_TESTS="$force_all_tests"
     export STREAMING_MODE="$streaming_mode"
 }
 
@@ -250,6 +257,7 @@ main() {
     local summary_mode="$SUMMARY_MODE"
     local detailed_mode="$DETAILED_MODE"
     local quick_mode="$QUICK_MODE"
+    local force_all_tests="$FORCE_ALL_TESTS"
     local streaming_mode="$STREAMING_MODE"
     
     # Initialize session tracking
