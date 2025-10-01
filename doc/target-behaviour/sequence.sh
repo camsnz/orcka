@@ -11,6 +11,8 @@
 ./ci/cmd/orcka.cjs calculate --file ci/docker/docker-sha.yaml
 # build all images
 ./ci/cmd/bake-for-target.sh --env local \
-															--options "${BUILD_OPTIONAL} --file docker-bake.sha.hcl --allow=fs.read=../q"
+					        --options "${BUILD_OPTIONAL} \
+							--file docker-bake.sha.hcl \
+							--allow=fs.read=../q"
 # self-describe image inheritance
 ./ci/cmd/print-baked-tree.sh

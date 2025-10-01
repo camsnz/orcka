@@ -85,12 +85,11 @@ has_docker_bake() {
 
 has_containerd_running() {
   # Verify containerd is running.
-  # ps aux | grep containerd | wc -l
-  CONTAINERD_STATUS=$(docker info 2>/dev/null | grep "containerd")
+  CONTAINERD_STATUS=$(docker buildx inspect 2>/dev/null | grep "containerd")
   if echo "$CONTAINERD_STATUS" | grep -q "driver-type\:.*containerd"; then
     echo "containerd is running..."
   else
-    print_error "containerd is not running"
+    print_error "containerd is not running (docker buildx inspect | grep containerd)"
 
     echo """Containerd needs to be enabled manually in Docker Desktop:
   - Navigate to Settings in Docker Desktop.
