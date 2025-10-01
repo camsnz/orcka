@@ -1,29 +1,35 @@
 import {
-  WORKFLOW_HELP_TEXT,
   handleCommandHelp,
   parseAndValidateCommonOptions,
+  WORKFLOW_HELP_TEXT,
 } from "@/cli/handlers/command-handlers.js";
 import { WorkflowCommandConfig } from "@/cli/parsers/command-configs.js";
-import {
-  parseWithPositionals,
-  resolveConfigFile,
-  runStatCalculation,
-  reportImageAvailability,
-  writeComposeOverrideFile,
-  resolveComposeFilesPaths,
-} from "./shared.js";
-import { Logger } from "@/utils/logging/logger.js";
-import { DockerBakeExecutor, executeBake } from "@/docker/bake/docker-bake-executor.js";
 import {
   buildImageAncestryTree,
   collectDependencyClosure,
 } from "@/core/dependencies/dependency-calculator.js";
+import {
+  DockerBakeExecutor,
+  executeBake,
+} from "@/docker/bake/docker-bake-executor.js";
 import { runComposeUp } from "@/docker/compose/docker-compose-runner.js";
 import { gatherRegistryInfo } from "@/docker/registry/registry-checker.js";
+import { Logger } from "@/utils/logging/logger.js";
+import {
+  parseWithPositionals,
+  reportImageAvailability,
+  resolveComposeFilesPaths,
+  resolveConfigFile,
+  runStatCalculation,
+  writeComposeOverrideFile,
+} from "./shared.js";
 
 export async function handleWorkflowCommand(argv: string[]): Promise<void> {
   try {
-    const { parsed, positionals } = parseWithPositionals(argv, WorkflowCommandConfig);
+    const { parsed, positionals } = parseWithPositionals(
+      argv,
+      WorkflowCommandConfig,
+    );
 
     if (parsed.help) {
       handleCommandHelp(WORKFLOW_HELP_TEXT);
@@ -35,7 +41,9 @@ export async function handleWorkflowCommand(argv: string[]): Promise<void> {
 
     const fileArg = typeof parsed.file === "string" ? parsed.file : undefined;
     const pullPolicy =
-      typeof parsed["pull-policy"] === "string" ? parsed["pull-policy"] : "never";
+      typeof parsed["pull-policy"] === "string"
+        ? parsed["pull-policy"]
+        : "never";
     const skipBake = Boolean(parsed["skip-bake"]);
     const skipUp = Boolean(parsed["skip-up"]);
     const showAncestry = Boolean(parsed.ancestry);
@@ -57,7 +65,8 @@ export async function handleWorkflowCommand(argv: string[]): Promise<void> {
       verbose,
       quiet,
       writeOutput: true,
-      serviceFilter: selectedServices.size > 0 ? Array.from(selectedServices) : undefined,
+      serviceFilter:
+        selectedServices.size > 0 ? Array.from(selectedServices) : undefined,
     });
 
     const registrySummaries = gatherRegistryInfo();

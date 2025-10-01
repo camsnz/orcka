@@ -75,32 +75,32 @@ function truncateText(text: string, maxWidth: number): string {
  */
 export function displayTargetsSection(targets: TargetDisplayData[]): void {
   if (targets.length === 0) return;
-  
+
   // Fixed column widths for 80-char table: 18 + 3 + 15 + 3 + 40 + 1 = 80
   const nameWidth = 18;
   const criteriaWidth = 6;
   const tagVerWidth = 40;
-  
+
   // Display table
   for (const target of targets) {
     const name = truncateText(target.name, nameWidth);
     const criteria = truncateText(target.calculationCriteria, criteriaWidth);
     let tagVer = target.tagVer;
-    
+
     // Handle different statuses
     if (target.status === "not_found") {
       tagVer = "❌ not found";
     } else if (target.status === "requires_dependency") {
       tagVer = `requires ${target.requiredTarget || "dependency"}`;
     }
-    
+
     // Ensure tagVer fits in its column
     tagVer = truncateText(tagVer, tagVerWidth);
-    
+
     const paddedName = name.padEnd(nameWidth);
     const paddedCriteria = criteria.padEnd(criteriaWidth);
     const paddedTagVer = tagVer.padEnd(tagVerWidth);
-    
+
     console.log(`${paddedName} | ${paddedCriteria} | ${paddedTagVer}`);
   }
 }

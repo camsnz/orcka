@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { validateSchema } from "./schema-validator.js";
-import { createConfig, createProject } from "./test-utils/schema-test-helpers.js";
+import {
+  createConfig,
+  createProject,
+} from "./test-utils/schema-test-helpers.js";
 
 describe("schema-validator", () => {
   describe("project validation", () => {
@@ -63,7 +66,9 @@ describe("schema-validator", () => {
 
     it("rejects non-array bake values", () => {
       const config = createConfig({
-        project: createProject({ bake: "docker-bake.hcl" as unknown as string[] }),
+        project: createProject({
+          bake: "docker-bake.hcl" as unknown as string[],
+        }),
       });
 
       const errors = validateSchema(config);

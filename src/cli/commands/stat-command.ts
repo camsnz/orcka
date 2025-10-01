@@ -1,11 +1,11 @@
-import { Logger } from "@/utils/logging/logger.js";
 import {
-  STAT_HELP_TEXT,
   handleCommandHelp,
   parseAndValidateCommonOptions,
   parseCommandArguments,
+  STAT_HELP_TEXT,
 } from "@/cli/handlers/command-handlers.js";
 import { StatCommandConfig } from "@/cli/parsers/command-configs.js";
+import { Logger } from "@/utils/logging/logger.js";
 import {
   reportImageAvailability,
   resolveConfigFile,
@@ -25,7 +25,8 @@ export async function handleStatCommand(
     }
 
     const { verbose, quiet } = parseAndValidateCommonOptions(parsed);
-    const dotFile = typeof parsed.dotfile === "string" ? parsed.dotfile : undefined;
+    const dotFile =
+      typeof parsed.dotfile === "string" ? parsed.dotfile : undefined;
     const ascii = Boolean(parsed.ascii);
     const fileArg = typeof parsed.file === "string" ? parsed.file : undefined;
     const logger = new Logger({ verbose, quiet });
@@ -39,7 +40,9 @@ export async function handleStatCommand(
     const resolved = resolveConfigFile(fileArg, quiet);
 
     if (!quiet) {
-      console.log(`Calculating docker-sha configuration from: ${resolved.path}`);
+      console.log(
+        `Calculating docker-sha configuration from: ${resolved.path}`,
+      );
     }
 
     const statResult = await runStatCalculation({

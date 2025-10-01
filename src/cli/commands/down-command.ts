@@ -3,14 +3,14 @@ import {
   parseAndValidateCommonOptions,
 } from "@/cli/handlers/command-handlers.js";
 import { UpCommandConfig } from "@/cli/parsers/command-configs.js";
-import {
-  parseWithPositionals,
-  resolveConfigFile,
-  runStatCalculation,
-  resolveComposeFilesPaths,
-} from "./shared.js";
 import { Logger } from "@/utils/logging/logger.js";
 import { execSync } from "node:child_process";
+import {
+  parseWithPositionals,
+  resolveComposeFilesPaths,
+  resolveConfigFile,
+  runStatCalculation,
+} from "./shared.js";
 
 const DOWN_HELP_TEXT = `
 Usage: orcka down [options] [services...]

@@ -20,7 +20,6 @@ export type FileResult<T> =
       path: string;
     };
 
-
 /**
  * Safely read a file with error handling
  */
@@ -48,7 +47,6 @@ export function safeReadFile(filePath: string): FileResult<string> {
   }
 }
 
-
 /**
  * Parse HCL file synchronously for validation purposes using regex extraction
  */
@@ -65,48 +63,48 @@ export function parseHclForValidation(
     const parsed: Record<string, unknown> = { target: {} };
     const targetRegex = /target\s+"([^"]+)"\s*\{([^}]*)\}/g;
     let match: RegExpExecArray | null;
-    
+
     match = targetRegex.exec(hclContent);
     while (match !== null) {
       const targetName = match[1];
       const targetBody = match[2];
-      
+
       // Parse basic target properties
       const target: Record<string, unknown> = {};
-      
+
       // Extract dockerfile property
       const dockerfileMatch = targetBody.match(/dockerfile\s*=\s*"([^"]+)"/);
       if (dockerfileMatch) {
         target.dockerfile = dockerfileMatch[1];
       }
-      
+
       // Extract context property
       const contextMatch = targetBody.match(/context\s*=\s*"([^"]+)"/);
       if (contextMatch) {
         target.context = contextMatch[1];
       }
-      
+
       // Extract depends_on property
       const dependsOnMatch = targetBody.match(/depends_on\s*=\s*\[([^\]]*)\]/);
       if (dependsOnMatch) {
         const deps = dependsOnMatch[1]
-          .split(',')
-          .map(dep => dep.trim().replace(/"/g, ''))
-          .filter(dep => dep.length > 0);
+          .split(",")
+          .map((dep) => dep.trim().replace(/"/g, ""))
+          .filter((dep) => dep.length > 0);
         target.depends_on = deps;
       }
-      
+
       // Extract contexts property - need to handle nested braces
       // First, find the full target block content including nested braces
       const targetStartIndex = hclContent.indexOf(`target "${targetName}" {`);
       if (targetStartIndex !== -1) {
         let braceCount = 0;
-        const startIndex = hclContent.indexOf('{', targetStartIndex) + 1;
+        const startIndex = hclContent.indexOf("{", targetStartIndex) + 1;
         let endIndex = startIndex;
-        
+
         for (let i = startIndex; i < hclContent.length; i++) {
-          if (hclContent[i] === '{') braceCount++;
-          else if (hclContent[i] === '}') {
+          if (hclContent[i] === "{") braceCount++;
+          else if (hclContent[i] === "}") {
             if (braceCount === 0) {
               endIndex = i;
               break;
@@ -114,13 +112,15 @@ export function parseHclForValidation(
             braceCount--;
           }
         }
-        
+
         const fullTargetBody = hclContent.substring(startIndex, endIndex);
-        const contextsMatch = fullTargetBody.match(/contexts\s*=\s*\{([^}]*)\}/);
+        const contextsMatch = fullTargetBody.match(
+          /contexts\s*=\s*\{([^}]*)\}/,
+        );
         if (contextsMatch) {
           const contextsBody = contextsMatch[1];
           const contexts: Record<string, string> = {};
-          
+
           // Parse key-value pairs in contexts
           const kvRegex = /(\w+)\s*=\s*"([^"]*)"/g;
           let kvMatch: RegExpExecArray | null;
@@ -129,15 +129,15 @@ export function parseHclForValidation(
             contexts[kvMatch[1]] = kvMatch[2];
             kvMatch = kvRegex.exec(contextsBody);
           }
-          
+
           if (Object.keys(contexts).length > 0) {
             target.contexts = contexts;
           }
         }
       }
-      
+
       (parsed.target as Record<string, unknown>)[targetName] = target;
-      
+
       // Continue to next match
       match = targetRegex.exec(hclContent);
     }
@@ -154,8 +154,3 @@ export function parseHclForValidation(
     };
   }
 }
-
-
-
-
-

@@ -26,13 +26,13 @@ describe("dependency-validator", () => {
         targets: {
           web: {
             dockerfile: "Dockerfile",
-            calculate_on: { files: ["package.json"] }
+            calculate_on: { files: ["package.json"] },
           },
           api: {
             dockerfile: "api/Dockerfile",
-            calculate_on: { period: "daily" }
-          }
-        }
+            calculate_on: { period: "daily" },
+          },
+        },
       };
 
       const errors = validateDependencies(config, "/test/docker-sha.yml");
@@ -47,12 +47,12 @@ describe("dependency-validator", () => {
         targets: {
           web: {
             dockerfile: "Dockerfile",
-            calculate_on: { 
+            calculate_on: {
               jq: ".version",
-              files: ["package.json"]
-            }
-          }
-        }
+              files: ["package.json"],
+            },
+          },
+        },
       };
 
       // Mock jq being available
@@ -61,7 +61,9 @@ describe("dependency-validator", () => {
       const errors = validateDependencies(config, "/test/docker-sha.yml");
 
       expect(errors).toEqual([]);
-      expect(mockExecSync).toHaveBeenCalledWith("which jq", { stdio: "ignore" });
+      expect(mockExecSync).toHaveBeenCalledWith("which jq", {
+        stdio: "ignore",
+      });
     });
 
     it("should return error when jq is not available but targets use jq", () => {
@@ -70,12 +72,12 @@ describe("dependency-validator", () => {
         targets: {
           web: {
             dockerfile: "Dockerfile",
-            calculate_on: { 
+            calculate_on: {
               jq: ".version",
-              files: ["package.json"]
-            }
-          }
-        }
+              files: ["package.json"],
+            },
+          },
+        },
       };
 
       // Mock jq not being available
@@ -85,11 +87,16 @@ describe("dependency-validator", () => {
 
       const errors = validateDependencies(config, "/test/docker-sha.yml");
 
-      expect(errors).toEqual([{
-        type: "dependency",
-        message: "jq command not found. Install jq to use jq-based calculate_on criteria."
-      }]);
-      expect(mockExecSync).toHaveBeenCalledWith("which jq", { stdio: "ignore" });
+      expect(errors).toEqual([
+        {
+          type: "dependency",
+          message:
+            "jq command not found. Install jq to use jq-based calculate_on criteria.",
+        },
+      ]);
+      expect(mockExecSync).toHaveBeenCalledWith("which jq", {
+        stdio: "ignore",
+      });
     });
 
     it("should return error when multiple targets use jq but jq is not available", () => {
@@ -98,19 +105,19 @@ describe("dependency-validator", () => {
         targets: {
           web: {
             dockerfile: "Dockerfile",
-            calculate_on: { 
+            calculate_on: {
               jq: ".version",
-              files: ["package.json"]
-            }
+              files: ["package.json"],
+            },
           },
           api: {
             dockerfile: "api/Dockerfile",
-            calculate_on: { 
+            calculate_on: {
               jq: ".dependencies | keys",
-              files: ["package.json"]
-            }
-          }
-        }
+              files: ["package.json"],
+            },
+          },
+        },
       };
 
       // Mock jq not being available
@@ -120,17 +127,22 @@ describe("dependency-validator", () => {
 
       const errors = validateDependencies(config, "/test/docker-sha.yml");
 
-      expect(errors).toEqual([{
-        type: "dependency",
-        message: "jq command not found. Install jq to use jq-based calculate_on criteria."
-      }]);
-      expect(mockExecSync).toHaveBeenCalledWith("which jq", { stdio: "ignore" });
+      expect(errors).toEqual([
+        {
+          type: "dependency",
+          message:
+            "jq command not found. Install jq to use jq-based calculate_on criteria.",
+        },
+      ]);
+      expect(mockExecSync).toHaveBeenCalledWith("which jq", {
+        stdio: "ignore",
+      });
     });
 
     it("should handle config with no targets", () => {
       const config: DockerShaConfig = {
         project: { name: "test" },
-        targets: {}
+        targets: {},
       };
 
       const errors = validateDependencies(config, "/test/docker-sha.yml");
@@ -141,7 +153,7 @@ describe("dependency-validator", () => {
 
     it("should handle config with undefined targets", () => {
       const config: DockerShaConfig = {
-        project: { name: "test" }
+        project: { name: "test" },
         // targets is undefined
       };
 
@@ -156,10 +168,10 @@ describe("dependency-validator", () => {
         project: { name: "test" },
         targets: {
           web: {
-            dockerfile: "Dockerfile"
+            dockerfile: "Dockerfile",
             // No calculate_on
-          }
-        }
+          },
+        },
       };
 
       const errors = validateDependencies(config, "/test/docker-sha.yml");
@@ -176,11 +188,11 @@ describe("dependency-validator", () => {
             dockerfile: "Dockerfile",
             calculate_on: {
               files: ["package.json"],
-              period: "daily"
+              period: "daily",
               // No jq
-            }
-          }
-        }
+            },
+          },
+        },
       };
 
       const errors = validateDependencies(config, "/test/docker-sha.yml");
@@ -195,19 +207,19 @@ describe("dependency-validator", () => {
         targets: {
           web: {
             dockerfile: "Dockerfile",
-            calculate_on: { 
+            calculate_on: {
               jq: ".version",
-              files: ["package.json"]
-            }
+              files: ["package.json"],
+            },
           },
           api: {
             dockerfile: "api/Dockerfile",
-            calculate_on: { 
-              files: ["requirements.txt"]
+            calculate_on: {
+              files: ["requirements.txt"],
               // No jq
-            }
-          }
-        }
+            },
+          },
+        },
       };
 
       // Mock jq being available
@@ -216,33 +228,35 @@ describe("dependency-validator", () => {
       const errors = validateDependencies(config, "/test/docker-sha.yml");
 
       expect(errors).toEqual([]);
-      expect(mockExecSync).toHaveBeenCalledWith("which jq", { stdio: "ignore" });
+      expect(mockExecSync).toHaveBeenCalledWith("which jq", {
+        stdio: "ignore",
+      });
     });
   });
 
   describe("integration scenarios", () => {
     it("should work with real-world configuration", () => {
       const config: DockerShaConfig = {
-        project: { 
+        project: {
           name: "my-app",
-          context: "."
+          context: ".",
         },
         targets: {
           frontend: {
             dockerfile: "frontend/Dockerfile",
             calculate_on: {
               files: ["frontend/package.json"],
-              jq: ".dependencies"
-            }
+              jq: ".dependencies",
+            },
           },
           backend: {
-            dockerfile: "backend/Dockerfile", 
+            dockerfile: "backend/Dockerfile",
             calculate_on: {
               files: ["backend/requirements.txt"],
-              period: "weekly"
-            }
-          }
-        }
+              period: "weekly",
+            },
+          },
+        },
       };
 
       // Mock jq being available
@@ -260,12 +274,12 @@ describe("dependency-validator", () => {
         targets: {
           processor: {
             dockerfile: "Dockerfile",
-            calculate_on: { 
+            calculate_on: {
               jq: ".data | length",
-              files: ["data.json"]
-            }
-          }
-        }
+              files: ["data.json"],
+            },
+          },
+        },
       };
 
       mockExecSync.mockImplementation(() => {

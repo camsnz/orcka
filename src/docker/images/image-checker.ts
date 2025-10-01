@@ -31,12 +31,17 @@ export interface DockerAvailability {
 
 export function checkDockerAvailable(): DockerAvailability {
   try {
-    execSync("docker info", { stdio: "pipe", encoding: "utf-8", timeout: 3000 });
+    execSync("docker info", {
+      stdio: "pipe",
+      encoding: "utf-8",
+      timeout: 3000,
+    });
     return { available: true };
   } catch (error) {
     return {
       available: false,
-      error: error instanceof Error ? error.message : "Docker daemon unavailable",
+      error:
+        error instanceof Error ? error.message : "Docker daemon unavailable",
     };
   }
 }

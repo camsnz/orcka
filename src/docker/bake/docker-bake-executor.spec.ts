@@ -1,6 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { execSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { parse as yamlParse } from "yaml";
@@ -60,8 +66,8 @@ describe("docker-bake-executor", () => {
           "docker buildx bake --help",
           expect.objectContaining({
             stdio: "pipe",
-            timeout: 5000
-          })
+            timeout: 5000,
+          }),
         );
       });
 
@@ -92,7 +98,7 @@ describe("docker-bake-executor", () => {
     describe("executeBake error handling", () => {
       it("should handle config file not found", async () => {
         const result = await executor.executeBake({
-          configFile: "nonexistent.yaml"
+          configFile: "nonexistent.yaml",
         });
 
         expect(result.success).toBe(false);
@@ -102,7 +108,7 @@ describe("docker-bake-executor", () => {
 
       it("should handle HCL config files", async () => {
         const result = await executor.executeBake({
-          configFile: "orcka.hcl"
+          configFile: "orcka.hcl",
         });
 
         expect(result.success).toBe(false);
@@ -113,7 +119,7 @@ describe("docker-bake-executor", () => {
 
       it("should handle general execution errors", async () => {
         const result = await executor.executeBake({
-          configFile: "invalid-path"
+          configFile: "invalid-path",
         });
 
         expect(result.success).toBe(false);
@@ -131,9 +137,9 @@ describe("docker-bake-executor", () => {
 
     it("should handle static method calls", async () => {
       mockExecSync.mockReturnValue(Buffer.from("help text"));
-      
+
       const result = await DockerBakeExecutor.checkBakeAvailability();
-      
+
       expect(result.available).toBe(true);
       expect(mockExecSync).toHaveBeenCalled();
     });
@@ -152,17 +158,25 @@ describe("docker-bake-executor", () => {
         `project:\n  name: demo\n  context: .\n  write: docker-orcka.tags.hcl\n  bake:\n    - docker-bake.hcl\ntargets: {}\n`,
         "utf-8",
       );
-      writeFileSync(bakePath, "target \"demo\" {}\n", "utf-8");
-      writeFileSync(tagsPath, "variable \"DEMO_TAG_VER\" { default = \"\" }\n", "utf-8");
+      writeFileSync(bakePath, 'target "demo" {}\n', "utf-8");
+      writeFileSync(
+        tagsPath,
+        'variable "DEMO_TAG_VER" { default = "" }\n',
+        "utf-8",
+      );
 
       try {
-        const config = yamlParse(readFileSync(configPath, "utf-8")) as DockerShaConfig;
-        const command = (executor as unknown as {
-          buildBakeCommand(
-            parsed: DockerShaConfig,
-            options: { configFile: string },
-          ): string[];
-        }).buildBakeCommand(config, { configFile: configPath });
+        const config = yamlParse(
+          readFileSync(configPath, "utf-8"),
+        ) as DockerShaConfig;
+        const command = (
+          executor as unknown as {
+            buildBakeCommand(
+              parsed: DockerShaConfig,
+              options: { configFile: string },
+            ): string[];
+          }
+        ).buildBakeCommand(config, { configFile: configPath });
 
         expect(command).toContain("--file");
         expect(command).toContain(bakePath);

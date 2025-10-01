@@ -96,26 +96,46 @@ describe("hcl-generator", () => {
   describe("formatAlignedVariables", () => {
     it("should align variables properly", () => {
       const variables = [
-        { name: "WEB_TAG_VER", value: "20240912_134530_555ec24fbd2901217a9b38" },
-        { name: "API_SERVER_TAG_VER", value: "20240912_134530_97555ec24fbd2901217a9b38" },
-        { name: "DB_TAG_VER", value: "20240912_134530_c24fbd2901217a9b38555ec2" },
+        {
+          name: "WEB_TAG_VER",
+          value: "20240912_134530_555ec24fbd2901217a9b38",
+        },
+        {
+          name: "API_SERVER_TAG_VER",
+          value: "20240912_134530_97555ec24fbd2901217a9b38",
+        },
+        {
+          name: "DB_TAG_VER",
+          value: "20240912_134530_c24fbd2901217a9b38555ec2",
+        },
       ];
 
       const result = formatAlignedVariables(variables);
       const lines = result.split("\n");
 
-      expect(lines[0]).toBe('WEB_TAG_VER        = "20240912_134530_555ec24fbd2901217a9b38"');
-      expect(lines[1]).toBe('API_SERVER_TAG_VER = "20240912_134530_97555ec24fbd2901217a9b38"');
-      expect(lines[2]).toBe('DB_TAG_VER         = "20240912_134530_c24fbd2901217a9b38555ec2"');
+      expect(lines[0]).toBe(
+        'WEB_TAG_VER        = "20240912_134530_555ec24fbd2901217a9b38"',
+      );
+      expect(lines[1]).toBe(
+        'API_SERVER_TAG_VER = "20240912_134530_97555ec24fbd2901217a9b38"',
+      );
+      expect(lines[2]).toBe(
+        'DB_TAG_VER         = "20240912_134530_c24fbd2901217a9b38555ec2"',
+      );
     });
 
     it("should handle single variable", () => {
       const variables = [
-        { name: "WEB_TAG_VER", value: "20240912_134530_555ec24fbd2901217a9b38" },
+        {
+          name: "WEB_TAG_VER",
+          value: "20240912_134530_555ec24fbd2901217a9b38",
+        },
       ];
 
       const result = formatAlignedVariables(variables);
-      expect(result).toBe('WEB_TAG_VER = "20240912_134530_555ec24fbd2901217a9b38"');
+      expect(result).toBe(
+        'WEB_TAG_VER = "20240912_134530_555ec24fbd2901217a9b38"',
+      );
     });
 
     it("should handle empty variables array", () => {
@@ -127,15 +147,25 @@ describe("hcl-generator", () => {
   describe("formatSimpleVariables", () => {
     it("should format variables without alignment", () => {
       const variables = [
-        { name: "WEB_TAG_VER", value: "20240912_134530_555ec24fbd2901217a9b38" },
-        { name: "API_SERVER_TAG_VER", value: "20240912_134530_97555ec24fbd2901217a9b38" },
+        {
+          name: "WEB_TAG_VER",
+          value: "20240912_134530_555ec24fbd2901217a9b38",
+        },
+        {
+          name: "API_SERVER_TAG_VER",
+          value: "20240912_134530_97555ec24fbd2901217a9b38",
+        },
       ];
 
       const result = formatSimpleVariables(variables);
       const lines = result.split("\n");
 
-      expect(lines[0]).toBe('WEB_TAG_VER = "20240912_134530_555ec24fbd2901217a9b38"');
-      expect(lines[1]).toBe('API_SERVER_TAG_VER = "20240912_134530_97555ec24fbd2901217a9b38"');
+      expect(lines[0]).toBe(
+        'WEB_TAG_VER = "20240912_134530_555ec24fbd2901217a9b38"',
+      );
+      expect(lines[1]).toBe(
+        'API_SERVER_TAG_VER = "20240912_134530_97555ec24fbd2901217a9b38"',
+      );
     });
 
     it("should handle empty variables array", () => {
@@ -199,8 +229,12 @@ describe("hcl-generator", () => {
       const lines = result.split("\n");
 
       // Without alignment, shorter names won't have padding
-      expect(lines[0]).toBe('WEB_TAG_VER = "20240912_134530_555ec24fbd2901217a9b38"');
-      expect(lines[1]).toBe('API_TAG_VER = "20240912_134530_97555ec24fbd2901217a9b38"');
+      expect(lines[0]).toBe(
+        'WEB_TAG_VER = "20240912_134530_555ec24fbd2901217a9b38"',
+      );
+      expect(lines[1]).toBe(
+        'API_TAG_VER = "20240912_134530_97555ec24fbd2901217a9b38"',
+      );
     });
   });
 

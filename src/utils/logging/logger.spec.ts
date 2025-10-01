@@ -105,25 +105,35 @@ describe("Logger", () => {
       const logger = new Logger({ verbose: false, quiet: false });
       const services = [
         { name: "web", varName: "WEB_TAG_VER", imageTag: "web:123_abc" },
-        { name: "api", varName: "API_TAG_VER", imageTag: "api:456_def" }
+        { name: "api", varName: "API_TAG_VER", imageTag: "api:456_def" },
       ];
-      
+
       logger.logServiceSummary(services);
-      
-      expect(consoleSpy.log).toHaveBeenCalledWith("ℹ️  Generated 2 service tags:");
-      expect(consoleSpy.log).toHaveBeenCalledWith(` API_TAG_VER: "api:456_def"`);
-      expect(consoleSpy.log).toHaveBeenCalledWith(` WEB_TAG_VER: "web:123_abc"`);
+
+      expect(consoleSpy.log).toHaveBeenCalledWith(
+        "ℹ️  Generated 2 service tags:",
+      );
+      expect(consoleSpy.log).toHaveBeenCalledWith(
+        ` API_TAG_VER: "api:456_def"`,
+      );
+      expect(consoleSpy.log).toHaveBeenCalledWith(
+        ` WEB_TAG_VER: "web:123_abc"`,
+      );
     });
 
     it("should handle empty services array", () => {
       const logger = new Logger({ verbose: false, quiet: false });
       logger.logServiceSummary([]);
-      expect(consoleSpy.log).toHaveBeenCalledWith("ℹ️  No services with calculate_on criteria found");
+      expect(consoleSpy.log).toHaveBeenCalledWith(
+        "ℹ️  No services with calculate_on criteria found",
+      );
     });
 
     it("should not log when quiet", () => {
       const logger = new Logger({ verbose: false, quiet: true });
-      const services = [{ name: "web", varName: "WEB_TAG_VER", imageTag: "web:123_abc" }];
+      const services = [
+        { name: "web", varName: "WEB_TAG_VER", imageTag: "web:123_abc" },
+      ];
       logger.logServiceSummary(services);
       expect(consoleSpy.log).not.toHaveBeenCalled();
     });
@@ -133,7 +143,9 @@ describe("Logger", () => {
     it("should log service processing when verbose and not quiet", () => {
       const logger = new Logger({ verbose: true, quiet: false });
       logger.logServiceProcessing("web", "Building", "Dockerfile.web");
-      expect(consoleSpy.log).toHaveBeenCalledWith("🔍 [web] Building: Dockerfile.web");
+      expect(consoleSpy.log).toHaveBeenCalledWith(
+        "🔍 [web] Building: Dockerfile.web",
+      );
     });
 
     it("should log service processing without details", () => {
@@ -158,10 +170,10 @@ describe("Logger", () => {
   describe("updateOptions", () => {
     it("should update logger options", () => {
       const logger = new Logger({ verbose: false, quiet: false });
-      
+
       logger.info("before");
       expect(consoleSpy.log).toHaveBeenCalledWith("ℹ️  before");
-      
+
       logger.updateOptions({ quiet: true });
       logger.info("after");
       expect(consoleSpy.log).toHaveBeenCalledTimes(1); // Only the first call
@@ -169,11 +181,11 @@ describe("Logger", () => {
 
     it("should partially update options", () => {
       const logger = new Logger({ verbose: false, quiet: true });
-      
+
       logger.updateOptions({ verbose: true });
       logger.verbose("verbose message");
       expect(consoleSpy.log).not.toHaveBeenCalled(); // Still quiet
-      
+
       logger.updateOptions({ quiet: false });
       logger.verbose("verbose message 2");
       expect(consoleSpy.log).toHaveBeenCalledWith("🔍 verbose message 2");

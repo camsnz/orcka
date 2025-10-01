@@ -1,19 +1,19 @@
 import {
-  UP_HELP_TEXT,
   handleCommandHelp,
   parseAndValidateCommonOptions,
+  UP_HELP_TEXT,
 } from "@/cli/handlers/command-handlers.js";
 import { UpCommandConfig } from "@/cli/parsers/command-configs.js";
+import { runComposeUp } from "@/docker/compose/docker-compose-runner.js";
+import { Logger } from "@/utils/logging/logger.js";
 import {
   parseWithPositionals,
+  reportImageAvailability,
+  resolveComposeFilesPaths,
   resolveConfigFile,
   runStatCalculation,
-  reportImageAvailability,
   writeComposeOverrideFile,
-  resolveComposeFilesPaths,
 } from "./shared.js";
-import { Logger } from "@/utils/logging/logger.js";
-import { runComposeUp } from "@/docker/compose/docker-compose-runner.js";
 
 export async function handleUpCommand(argv: string[]): Promise<void> {
   try {
@@ -27,7 +27,9 @@ export async function handleUpCommand(argv: string[]): Promise<void> {
     const { verbose, quiet } = parseAndValidateCommonOptions(parsed);
     const fileArg = typeof parsed.file === "string" ? parsed.file : undefined;
     const pullPolicy =
-      typeof parsed["pull-policy"] === "string" ? parsed["pull-policy"] : "never";
+      typeof parsed["pull-policy"] === "string"
+        ? parsed["pull-policy"]
+        : "never";
 
     const logger = new Logger({ verbose, quiet });
     const resolved = resolveConfigFile(fileArg, quiet);

@@ -349,7 +349,9 @@ export class DockerEnvValidator {
             continue;
           }
           if (inContainerdSection && line.includes("Version:")) {
-            const versionMatch = line.match(/Version:\s+(\d+\.\d+\.\d+(?:-\w+)?)/);
+            const versionMatch = line.match(
+              /Version:\s+(\d+\.\d+\.\d+(?:-\w+)?)/,
+            );
             if (versionMatch) {
               return {
                 version: versionMatch[1],

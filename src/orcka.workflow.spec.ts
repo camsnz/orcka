@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { setupOrckaTestHarness, ExitError } from "@/test-utils/orcka-cli-test-harness.js";
+import {
+  setupOrckaTestHarness,
+  ExitError,
+} from "@/test-utils/orcka-cli-test-harness.js";
 
 const harness = setupOrckaTestHarness();
 
@@ -68,13 +71,7 @@ describe("orcka CLI main - workflow command", () => {
 
   it("skips bake and compose stages when configured", async () => {
     const { main, mocks } = await harness.loadCli();
-    process.argv = [
-      "node",
-      "orcka",
-      "workflow",
-      "--skip-bake",
-      "--skip-up",
-    ];
+    process.argv = ["node", "orcka", "workflow", "--skip-bake", "--skip-up"];
 
     mocks.parseArgumentsMock.mockReturnValue({
       help: false,

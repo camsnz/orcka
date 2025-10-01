@@ -1,17 +1,20 @@
-import { existsSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
 import { parseCommandArguments } from "@/cli/handlers/command-handlers.js";
 import type { CommandConfig } from "@/cli/parsers/arg-parser.js";
-import { ConfigDiscovery } from "@/core/config/config-discovery.js";
 import { calculateDockerSha } from "@/core/calculation/docker-sha-calculator.js";
-import { ensureOrckaDirectory, resolveComposeOverridePath } from "@/utils/orcka-output-paths.js";
-import { Logger } from "@/utils/logging/logger.js";
-import { generateComposeOverridesYaml } from "@/generators/compose/compose-overrides-generator.js";
+import { ConfigDiscovery } from "@/core/config/config-discovery.js";
 import {
   checkDockerAvailable,
   checkImageAvailability,
 } from "@/docker/images/image-checker.js";
+import { generateComposeOverridesYaml } from "@/generators/compose/compose-overrides-generator.js";
 import { CLIFormatter } from "@/utils/formatting/cli-formatter.js";
+import { Logger } from "@/utils/logging/logger.js";
+import {
+  ensureOrckaDirectory,
+  resolveComposeOverridePath,
+} from "@/utils/orcka-output-paths.js";
+import { existsSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 
 const COMPOSE_FILE_CANDIDATES = [
   "docker-compose.yml",
@@ -51,7 +54,10 @@ export function parseWithPositionals<T extends Record<string, unknown>>(
   const optionArgs: string[] = [];
   const positionals: string[] = [];
 
-  const argMap = new Map<string, { key: string; def: (typeof config.args)[string] }>();
+  const argMap = new Map<
+    string,
+    { key: string; def: (typeof config.args)[string] }
+  >();
   for (const [key, def] of Object.entries(config.args)) {
     for (const name of def.names) {
       argMap.set(name, { key, def });
@@ -130,7 +136,9 @@ export function resolveComposeFilesPaths({
   quiet: boolean;
 }): string[] {
   const baseDir = statResult.projectContext;
-  const configured = statResult.composeFiles.map((file) => resolve(baseDir, file));
+  const configured = statResult.composeFiles.map((file) =>
+    resolve(baseDir, file),
+  );
   const existing = configured.filter((file) => existsSync(file));
   const missing = configured.filter((file) => !existsSync(file));
 
@@ -149,9 +157,14 @@ export function resolveComposeFilesPaths({
     return existing;
   }
 
-  const { composeFile, checked } = locateComposeFile(configPath, statResult.projectContext);
+  const { composeFile, checked } = locateComposeFile(
+    configPath,
+    statResult.projectContext,
+  );
   if (!composeFile) {
-    console.error(`❌ Could not find a docker compose file. Checked: ${checked.join(", ")}`);
+    console.error(
+      `❌ Could not find a docker compose file. Checked: ${checked.join(", ")}`,
+    );
     process.exit(1);
   }
 

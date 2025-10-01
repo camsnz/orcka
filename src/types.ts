@@ -51,7 +51,6 @@ export interface DockerShaTarget {
   skip_calculate?: boolean; // Optional, defaults to false. When true, calculation is skipped
 }
 
-
 /**
  * Docker Bake configuration interfaces
  */

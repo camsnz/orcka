@@ -5,25 +5,31 @@ import {
 } from "@/cli/handlers/command-handlers.js";
 import { BuildCommandConfig } from "@/cli/parsers/command-configs.js";
 import {
-  parseWithPositionals,
-  resolveConfigFile,
-  runStatCalculation,
-  reportImageAvailability,
-  writeComposeOverrideFile,
-  resolveComposeFilesPaths,
-} from "./shared.js";
-import { Logger } from "@/utils/logging/logger.js";
-import { validateDockerEnvironment } from "@/docker/environment/docker-env-validator.js";
-import { DockerBakeExecutor, executeBake } from "@/docker/bake/docker-bake-executor.js";
-import {
   buildImageAncestryTree,
   collectDependencyClosure,
 } from "@/core/dependencies/dependency-calculator.js";
+import {
+  DockerBakeExecutor,
+  executeBake,
+} from "@/docker/bake/docker-bake-executor.js";
 import { runComposeUp } from "@/docker/compose/docker-compose-runner.js";
+import { validateDockerEnvironment } from "@/docker/environment/docker-env-validator.js";
+import { Logger } from "@/utils/logging/logger.js";
+import {
+  parseWithPositionals,
+  reportImageAvailability,
+  resolveComposeFilesPaths,
+  resolveConfigFile,
+  runStatCalculation,
+  writeComposeOverrideFile,
+} from "./shared.js";
 
 export async function handleBuildCommand(argv: string[]): Promise<void> {
   try {
-    const { parsed, positionals } = parseWithPositionals(argv, BuildCommandConfig);
+    const { parsed, positionals } = parseWithPositionals(
+      argv,
+      BuildCommandConfig,
+    );
 
     if (parsed.help) {
       handleCommandHelp(BUILD_HELP_TEXT);
@@ -56,7 +62,9 @@ export async function handleBuildCommand(argv: string[]): Promise<void> {
 
     const fileArg = typeof parsed.file === "string" ? parsed.file : undefined;
     const pullPolicy =
-      typeof parsed["pull-policy"] === "string" ? parsed["pull-policy"] : "never";
+      typeof parsed["pull-policy"] === "string"
+        ? parsed["pull-policy"]
+        : "never";
 
     const resolved = resolveConfigFile(fileArg, quiet);
     if (!quiet) {

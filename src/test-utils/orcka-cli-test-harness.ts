@@ -22,15 +22,19 @@ export function setupOrckaTestHarness() {
   const state: HarnessState = {};
 
   beforeEach(() => {
-    state.exitSpy = vi
-      .spyOn(process, "exit")
-      .mockImplementation(((code?: number) => {
-        throw new ExitError(typeof code === "number" ? code : 0);
-      }) as never);
+    state.exitSpy = vi.spyOn(process, "exit").mockImplementation(((
+      code?: number,
+    ) => {
+      throw new ExitError(typeof code === "number" ? code : 0);
+    }) as never);
 
     state.consoleLogSpy = vi.spyOn(console, "log").mockImplementation(() => {});
-    state.consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    state.consoleWarnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    state.consoleErrorSpy = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    state.consoleWarnSpy = vi
+      .spyOn(console, "warn")
+      .mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -119,10 +123,13 @@ export function setupOrckaTestHarness() {
     }));
 
     const writeFileSync = vi.fn();
-    const existsSync = vi.fn().mockImplementation((filePath: string) =>
-      filePath.endsWith("docker-compose.yml") ||
-      filePath.endsWith("docker-compose.orcka.override.yml"),
-    );
+    const existsSync = vi
+      .fn()
+      .mockImplementation(
+        (filePath: string) =>
+          filePath.endsWith("docker-compose.yml") ||
+          filePath.endsWith("docker-compose.orcka.override.yml"),
+      );
     const mkdirSync = vi.fn();
 
     vi.doMock("node:fs", () => ({
@@ -139,9 +146,11 @@ export function setupOrckaTestHarness() {
     }));
 
     const checkDockerAvailable = vi.fn().mockReturnValue({ available: true });
-    const checkImageAvailability = vi.fn().mockReturnValue([
-      { image: "web:web-tag", running: false, local: true, remote: true },
-    ]);
+    const checkImageAvailability = vi
+      .fn()
+      .mockReturnValue([
+        { image: "web:web-tag", running: false, local: true, remote: true },
+      ]);
     vi.doMock("@/docker/images/image-checker.js", () => ({
       checkDockerAvailable,
       checkImageAvailability,

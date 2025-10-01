@@ -16,11 +16,10 @@ export function runComposeUp({
   }
 
   const stdio = quiet ? "pipe" : "inherit";
-  const fileArgs = composeFiles
-    .map((file) => `--file ${file}`)
-    .join(" ");
+  const fileArgs = composeFiles.map((file) => `--file ${file}`).join(" ");
   const detachedFlag = detached ? " -d" : "";
-  const servicesArgs = services && services.length > 0 ? ` ${services.join(" ")}` : "";
+  const servicesArgs =
+    services && services.length > 0 ? ` ${services.join(" ")}` : "";
 
   execSync(`docker compose ${fileArgs} up${detachedFlag}${servicesArgs}`, {
     stdio,

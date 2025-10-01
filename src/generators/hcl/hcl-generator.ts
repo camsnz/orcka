@@ -3,15 +3,15 @@
  * Handles HCL variable generation, alignment, and formatting
  */
 
-import type { DockerBakeTarget, DockerShaConfig } from "../../types.js";
-import type { Logger } from "../../utils/logging/logger.js";
 import {
   generateServiceTags,
   type GeneratedService,
 } from "../../core/calculation/tag-builder.js";
+import type { DockerBakeTarget, DockerShaConfig } from "../../types.js";
+import type { Logger } from "../../utils/logging/logger.js";
 export {
-  generateTagVersion,
   generateHclVariableName,
+  generateTagVersion,
 } from "../../core/calculation/tag-builder.js";
 
 /**
@@ -55,7 +55,9 @@ export async function generateCalculatedHcl(
   logger: Logger,
   buildHashInputFn: (
     bakeTarget: DockerBakeTarget,
-    calculateOn: import("../../types.js").DockerShaCalculateOnConfig | undefined,
+    calculateOn:
+      | import("../../types.js").DockerShaCalculateOnConfig
+      | undefined,
     resolvedTags: Map<string, string>,
     projectDir: string,
     logger: Logger,
@@ -63,14 +65,15 @@ export async function generateCalculatedHcl(
   ) => Promise<string>,
   hclConfig: HclGenerationConfig = DEFAULT_HCL_CONFIG,
 ): Promise<HclGenerationResult> {
-  const { services: generatedServices, resolvedTags } = await generateServiceTags({
-    config,
-    bakeTargets,
-    servicesInOrder,
-    projectDir,
-    logger,
-    buildHashInput: buildHashInputFn,
-  });
+  const { services: generatedServices, resolvedTags } =
+    await generateServiceTags({
+      config,
+      bakeTargets,
+      servicesInOrder,
+      projectDir,
+      logger,
+      buildHashInput: buildHashInputFn,
+    });
 
   const hclOutput = formatHclOutput(generatedServices, hclConfig);
 

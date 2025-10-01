@@ -3,12 +3,12 @@
  * Executes docker buildx bake commands with orcka integration
  */
 
+import { resolveTagsOutputPath } from "@/utils/orcka-output-paths.js";
 import { execSync, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import type { DockerShaConfig } from "../../types.js";
 import type { Logger } from "../../utils/logging/logger.js";
-import { resolveTagsOutputPath } from "@/utils/orcka-output-paths.js";
 
 interface BakeExecutionOptions {
   configFile: string;
@@ -78,8 +78,10 @@ export class DockerBakeExecutor {
 
     // Support both YAML and HCL formats
     if (configFile.endsWith(".hcl")) {
-// health-checks: ignore TODO until 2025-10-04      // TODO: Re-enable HCL parsing when async handling is implemented
-      throw new Error("HCL config files are temporarily not supported. Please use YAML format.");
+      // health-checks: ignore TODO until 2025-10-04      // TODO: Re-enable HCL parsing when async handling is implemented
+      throw new Error(
+        "HCL config files are temporarily not supported. Please use YAML format.",
+      );
     } else {
       return yamlParse(content) as DockerShaConfig;
     }
@@ -95,10 +97,7 @@ export class DockerBakeExecutor {
     const command = ["docker", "buildx", "bake"];
     const configDir = dirname(options.configFile);
     const projectConfig = config.project ?? { name: "orcka", bake: [] };
-    const projectContext = resolve(
-      configDir,
-      projectConfig.context ?? ".",
-    );
+    const projectContext = resolve(configDir, projectConfig.context ?? ".");
 
     // Add bake files from orcka configuration
     if (projectConfig.bake) {
@@ -140,7 +139,10 @@ export class DockerBakeExecutor {
     }
 
     // Add generated HCL file with calculated tags
-    const generatedHclPath = resolveTagsOutputPath(projectContext, projectConfig);
+    const generatedHclPath = resolveTagsOutputPath(
+      projectContext,
+      projectConfig,
+    );
     if (existsSync(generatedHclPath)) {
       command.push("--file", generatedHclPath);
       this.logger.verbose(`📄 Using generated HCL: ${generatedHclPath}`);
@@ -148,11 +150,12 @@ export class DockerBakeExecutor {
       this.logger.warn(`⚠️  Generated HCL file not found: ${generatedHclPath}`);
     }
 
-    const targets = options.targets && options.targets.length > 0
-      ? options.targets
-      : options.target
-        ? [options.target]
-        : [];
+    const targets =
+      options.targets && options.targets.length > 0
+        ? options.targets
+        : options.target
+          ? [options.target]
+          : [];
 
     if (targets.length > 0) {
       for (const target of targets) {

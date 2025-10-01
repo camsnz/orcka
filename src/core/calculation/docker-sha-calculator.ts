@@ -1,3 +1,7 @@
+import {
+  ensureOrckaDirectory,
+  resolveTagsOutputPath,
+} from "@/utils/orcka-output-paths.js";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { parse as yamlParse } from "yaml";
@@ -14,19 +18,6 @@ import type {
   DockerShaProjectConfig,
 } from "../../types.js";
 import { HclParser } from "../../utils/file/hcl-parser.js";
-import { Logger } from "../../utils/logging/logger.js";
-import {
-  buildDependencyTree,
-  buildImageAncestryTree,
-  CyclicDependencyError,
-  collectDependencyClosure,
-  getServicesInDependencyOrder,
-} from "../dependencies/dependency-calculator.js";
-import { validateDockerShaFile } from "../validation/docker-sha-validator.js";
-import {
-  validateTargetsAndVariables,
-  type ParsedBakeConfig,
-} from "../validation/target-validator.js";
 import {
   collectCalculationFiles,
   displayFilesSection,
@@ -36,10 +27,19 @@ import {
   formatCalculationCriteria,
   type TargetDisplayData,
 } from "../../utils/formatting/targets-display.js";
+import { Logger } from "../../utils/logging/logger.js";
 import {
-  ensureOrckaDirectory,
-  resolveTagsOutputPath,
-} from "@/utils/orcka-output-paths.js";
+  buildDependencyTree,
+  buildImageAncestryTree,
+  collectDependencyClosure,
+  CyclicDependencyError,
+  getServicesInDependencyOrder,
+} from "../dependencies/dependency-calculator.js";
+import { validateDockerShaFile } from "../validation/docker-sha-validator.js";
+import {
+  validateTargetsAndVariables,
+  type ParsedBakeConfig,
+} from "../validation/target-validator.js";
 
 /**
  * Main calculate function that processes docker-sha.yml and generates the HCL output file.
@@ -75,7 +75,7 @@ interface CalculateDockerShaResult {
 }
 
 export async function calculateDockerSha(
-  options: CalculateDockerShaOptions
+  options: CalculateDockerShaOptions,
 ): Promise<CalculateDockerShaResult> {
   const logger = new Logger({
     verbose: options.verbose ?? false,
@@ -141,7 +141,7 @@ export async function calculateDockerSha(
       const filesData = collectCalculationFiles(
         options.inputFile,
         projectConfig.bake,
-        composeFiles
+        composeFiles,
       );
 
       const missingEntries: Partial<
@@ -235,12 +235,12 @@ export async function calculateDockerSha(
           {
             useFallback: false,
             silent: false,
-          }
+          },
         );
 
         if (!parseResult.success) {
           logger.error(
-            `HCL parsing failed for ${bakeFile}: ${parseResult.error}`
+            `HCL parsing failed for ${bakeFile}: ${parseResult.error}`,
           );
         }
 
@@ -258,13 +258,13 @@ export async function calculateDockerSha(
 
           // Only add entries that are actually targets (have dockerfile or other target properties)
           for (const [targetName, targetConfig] of Object.entries(
-            bakeConfig.target
+            bakeConfig.target,
           )) {
             // Filter out invalid target names that contain parentheses or other invalid characters
             // This handles HCL parser bugs where variable references get incorrectly parsed as targets
             if (targetName.includes(")") || targetName.includes("(")) {
               logger.verbose(
-                `Skipping invalid target name with parentheses: ${targetName}`
+                `Skipping invalid target name with parentheses: ${targetName}`,
               );
               continue;
             }
@@ -287,7 +287,7 @@ export async function calculateDockerSha(
     const validationErrors = validateTargetsAndVariables(
       config,
       allBakeTargets,
-      parsedBakeConfigs
+      parsedBakeConfigs,
     );
 
     // Build comprehensive targets table data (unless quiet mode) - show even if validation fails
@@ -319,7 +319,7 @@ export async function calculateDockerSha(
         targetsDisplayData.push({
           name: targetName,
           calculationCriteria: formatCalculationCriteria(
-            targetConfig?.calculate_on
+            targetConfig?.calculate_on,
           ),
           tagVer: "", // Filled later if calculation succeeds
           status: isInBake ? "success" : "not_found",
@@ -331,7 +331,7 @@ export async function calculateDockerSha(
       // Display targets table with errors
       if (!options.quiet && targetsDisplayData.length > 0) {
         const hasErrors = targetsDisplayData.some(
-          (t) => t.status === "not_found"
+          (t) => t.status === "not_found",
         );
         const headerEmoji = hasErrors ? "🔴" : "✅";
         console.log("");
@@ -364,31 +364,31 @@ export async function calculateDockerSha(
     const dependencyTree = buildDependencyTree(allBakeTargets);
     let servicesInOrder = getServicesInDependencyOrder(dependencyTree);
     logger.verbose(
-      `Services in dependency order: ${servicesInOrder.join(", ")}`
+      `Services in dependency order: ${servicesInOrder.join(", ")}`,
     );
 
     let effectiveServiceFilter: Set<string> | undefined;
     if (serviceFilterSet && serviceFilterSet.size > 0) {
       effectiveServiceFilter = collectDependencyClosure(
         dependencyTree,
-        serviceFilterSet
+        serviceFilterSet,
       );
 
       const imageAncestryTree = buildImageAncestryTree(allBakeTargets);
       const buildDependencies = collectDependencyClosure(
         imageAncestryTree,
-        serviceFilterSet
+        serviceFilterSet,
       );
       for (const service of buildDependencies) {
         effectiveServiceFilter.add(service);
       }
 
       servicesInOrder = servicesInOrder.filter((service) =>
-        effectiveServiceFilter!.has(service)
+        effectiveServiceFilter!.has(service),
       );
 
       logger.verbose(
-        `Filtered services for calculation: ${servicesInOrder.join(", ")}`
+        `Filtered services for calculation: ${servicesInOrder.join(", ")}`,
       );
     }
 
@@ -400,7 +400,7 @@ export async function calculateDockerSha(
       servicesInOrder,
       contextDir,
       logger,
-      buildHashInput
+      buildHashInput,
     );
 
     // Update targets display data with successful calculations and display table
@@ -408,7 +408,7 @@ export async function calculateDockerSha(
       // Update the display data with calculated tag versions
       for (const service of generatedServices) {
         const targetData = targetsDisplayData.find(
-          (t) => t.name === service.name
+          (t) => t.name === service.name,
         );
         if (targetData) {
           targetData.tagVer = service.imageTag;
@@ -418,7 +418,7 @@ export async function calculateDockerSha(
 
       // Display targets table
       const hasErrors = targetsDisplayData.some(
-        (t) => t.status === "not_found"
+        (t) => t.status === "not_found",
       );
       const headerEmoji = hasErrors ? "🔴" : "✅";
       console.log("");
@@ -454,7 +454,7 @@ export async function calculateDockerSha(
       if (generatedServices.length > 0) {
         console.log("  • TAG_VER values:");
         const varNameWidth = Math.max(
-          ...generatedServices.map((service) => service.varName.length)
+          ...generatedServices.map((service) => service.varName.length),
         );
         for (const service of generatedServices) {
           const paddedVarName = service.varName.padEnd(varNameWidth);
@@ -481,7 +481,7 @@ export async function calculateDockerSha(
         allBakeTargets,
         dependencyMap,
         options.inputFile,
-        projectConfig.bake || []
+        projectConfig.bake || [],
       );
       console.log(asciiTree);
     }
@@ -549,7 +549,7 @@ async function buildHashInput(
   resolvedTags: Map<string, string>,
   projectDir: string,
   logger: Logger,
-  serviceName: string
+  serviceName: string,
 ): Promise<string> {
   const hashParts: string[] = [];
 
@@ -558,22 +558,22 @@ async function buildHashInput(
     try {
       const dockerfilePath = join(
         bakeTarget.context ?? ".",
-        bakeTarget.dockerfile
+        bakeTarget.dockerfile,
       );
       const dockerfileContent = readFileSync(
         join(projectDir, dockerfilePath),
-        "utf-8"
+        "utf-8",
       );
       hashParts.push(`dockerfile:${dockerfileContent}`);
       logger.logServiceProcessing(
         serviceName,
-        "Added dockerfile content to hash"
+        "Added dockerfile content to hash",
       );
     } catch {
       hashParts.push(`dockerfile-path:${bakeTarget.dockerfile}`);
       logger.logServiceProcessing(
         serviceName,
-        "Added dockerfile path to hash (content not readable)"
+        "Added dockerfile path to hash (content not readable)",
       );
     }
   }
@@ -608,7 +608,7 @@ async function buildHashInput(
         hashParts.push(`context:${contextKey}=${resolvedContextTag}`);
         logger.logServiceProcessing(
           serviceName,
-          `Added context dependency: ${contextKey}=${resolvedContextTag}`
+          `Added context dependency: ${contextKey}=${resolvedContextTag}`,
         );
       } else {
         // Include the context value itself in the hash
@@ -636,14 +636,14 @@ async function buildHashInput(
       try {
         const jqFileContent = readFileSync(
           join(projectDir, calculateOn.jq.filename),
-          "utf-8"
+          "utf-8",
         );
         hashParts.push(
-          `jq:${calculateOn.jq.filename}:${calculateOn.jq.selector}:${jqFileContent}`
+          `jq:${calculateOn.jq.filename}:${calculateOn.jq.selector}:${jqFileContent}`,
         );
       } catch {
         hashParts.push(
-          `jq-path:${calculateOn.jq.filename}:${calculateOn.jq.selector}`
+          `jq-path:${calculateOn.jq.filename}:${calculateOn.jq.selector}`,
         );
       }
     }

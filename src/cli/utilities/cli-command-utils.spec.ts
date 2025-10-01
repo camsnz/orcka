@@ -79,7 +79,9 @@ describe("cli-command-utils", () => {
     });
 
     it("should auto-discover when no file argument provided", async () => {
-      const { ConfigDiscovery } = await import("../../core/config/config-discovery.js");
+      const { ConfigDiscovery } = await import(
+        "../../core/config/config-discovery.js"
+      );
       const mockDiscovery = {
         findConfigFile: vi.fn().mockReturnValue({
           found: true,
@@ -99,8 +101,12 @@ describe("cli-command-utils", () => {
     });
 
     it("should handle missing config file", async () => {
-      const { ConfigDiscovery } = await import("../../core/config/config-discovery.js");
-      const { handleMissingConfig } = await import("../handlers/cli-error-handlers.js");
+      const { ConfigDiscovery } = await import(
+        "../../core/config/config-discovery.js"
+      );
+      const { handleMissingConfig } = await import(
+        "../handlers/cli-error-handlers.js"
+      );
 
       const mockDiscovery = {
         findConfigFile: vi.fn().mockReturnValue({ found: false }),
@@ -135,7 +141,9 @@ describe("cli-command-utils", () => {
     });
 
     it("should handle failure with errors", async () => {
-      const { displayCommandErrors } = await import("../handlers/cli-error-handlers.js");
+      const { displayCommandErrors } = await import(
+        "../handlers/cli-error-handlers.js"
+      );
       const result: CommandExecutionResult = {
         success: false,
         errors: ["Error 1", "Error 2"],
@@ -153,7 +161,9 @@ describe("cli-command-utils", () => {
     });
 
     it("should handle failure without errors", async () => {
-      const { displayCommandErrors } = await import("../handlers/cli-error-handlers.js");
+      const { displayCommandErrors } = await import(
+        "../handlers/cli-error-handlers.js"
+      );
       const result: CommandExecutionResult = { success: false };
 
       expect(() => {
@@ -219,7 +229,9 @@ describe("cli-command-utils", () => {
 
   describe("executeCommand", () => {
     it("should execute command successfully", async () => {
-      const { ConfigDiscovery } = await import("../../core/config/config-discovery.js");
+      const { ConfigDiscovery } = await import(
+        "../../core/config/config-discovery.js"
+      );
       const mockDiscovery = {
         findConfigFile: vi.fn().mockReturnValue({
           found: true,
@@ -239,8 +251,12 @@ describe("cli-command-utils", () => {
     });
 
     it("should handle command failure", async () => {
-      const { ConfigDiscovery } = await import("../../core/config/config-discovery.js");
-      const { displayCommandErrors } = await import("../handlers/cli-error-handlers.js");
+      const { ConfigDiscovery } = await import(
+        "../../core/config/config-discovery.js"
+      );
+      const { displayCommandErrors } = await import(
+        "../handlers/cli-error-handlers.js"
+      );
 
       const mockDiscovery = {
         findConfigFile: vi.fn().mockReturnValue({
@@ -287,7 +303,9 @@ describe("cli-command-utils", () => {
       });
 
       it("should handle missing config file", async () => {
-        const { handleMissingConfig } = await import("../handlers/cli-error-handlers.js");
+        const { handleMissingConfig } = await import(
+          "../handlers/cli-error-handlers.js"
+        );
 
         const mockDiscovery = {
           findConfigFile: vi.fn().mockReturnValue({ found: false }),
@@ -344,7 +362,9 @@ describe("cli-command-utils", () => {
 
   describe("integration scenarios", () => {
     it("should handle complete command flow", async () => {
-      const { ConfigDiscovery } = await import("../../core/config/config-discovery.js");
+      const { ConfigDiscovery } = await import(
+        "../../core/config/config-discovery.js"
+      );
       const mockDiscovery = {
         findConfigFile: vi.fn().mockReturnValue({
           found: true,

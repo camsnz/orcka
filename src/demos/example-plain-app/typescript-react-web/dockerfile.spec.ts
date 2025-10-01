@@ -9,7 +9,7 @@ describe("typescript-react-web Dockerfile", () => {
       "demos",
       "example-plain-app",
       "typescript-react-web",
-      "Dockerfile"
+      "Dockerfile",
     );
 
     const dockerfileContents = readFileSync(dockerfilePath, "utf8");

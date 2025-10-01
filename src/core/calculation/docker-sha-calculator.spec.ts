@@ -82,7 +82,10 @@ target "api" {
       writeFileSync(join(testDir, "web/Dockerfile"), "FROM scratch");
       writeFileSync(join(testDir, "api/Dockerfile"), "FROM scratch");
 
-      const result = await calculateDockerSha({ inputFile: configPath, verbose: true });
+      const result = await calculateDockerSha({
+        inputFile: configPath,
+        verbose: true,
+      });
 
       if (!result.success) {
         console.log("Calculation failed with errors:", result.errors);
@@ -171,7 +174,10 @@ target "api" {
 `;
       writeFileSync(bakePath, bakeHclContent);
       writeFileSync(join(testDir, "web/app.js"), "console.log('preview web');");
-      writeFileSync(join(testDir, "api/server.js"), "console.log('preview api');");
+      writeFileSync(
+        join(testDir, "api/server.js"),
+        "console.log('preview api');",
+      );
       writeFileSync(join(testDir, "web/Dockerfile"), "FROM scratch");
       writeFileSync(join(testDir, "api/Dockerfile"), "FROM scratch");
 
@@ -232,8 +238,12 @@ target "api" {
       expect(existsSync(dotFile)).toBe(true);
       const dotContent = readFileSync(dotFile, "utf-8");
       expect(dotContent).toContain("digraph ServiceDependencies");
-      expect(dotContent).toContain('"web" [label="web\\n(1 files)", fillcolor=lightblue];');
-      expect(dotContent).toContain('"api" [label="api\\n(1 files)", fillcolor=lightblue];');
+      expect(dotContent).toContain(
+        '"web" [label="web\\n(1 files)", fillcolor=lightblue];',
+      );
+      expect(dotContent).toContain(
+        '"api" [label="api\\n(1 files)", fillcolor=lightblue];',
+      );
       // Note: Dependency edges are not currently generated from bake file contexts
       // This is expected behavior until dependency detection is properly implemented
     });

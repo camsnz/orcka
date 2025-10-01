@@ -1,20 +1,20 @@
 /**
  * CLI Formatter Examples
- * 
+ *
  * Demonstrates usage patterns for the CLIFormatter utility
  */
 
 import {
+  checkbox,
   CLIFormatter,
-  formatTable,
+  divider,
   formatBanner,
   formatList,
-  checkbox,
-  status,
+  formatTable,
   keyValue,
   progress,
+  status,
   tree,
-  divider,
 } from "./cli-formatter.js";
 
 /**

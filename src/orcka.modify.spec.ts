@@ -1,18 +1,15 @@
 import { describe, it, expect } from "vitest";
-import { setupOrckaTestHarness, ExitError } from "@/test-utils/orcka-cli-test-harness.js";
+import {
+  setupOrckaTestHarness,
+  ExitError,
+} from "@/test-utils/orcka-cli-test-harness.js";
 
 const harness = setupOrckaTestHarness();
 
 describe("orcka CLI main - modify command", () => {
   it("modifies docker-compose files when modify command succeeds", async () => {
     const { main, mocks } = await harness.loadCli();
-    process.argv = [
-      "node",
-      "orcka",
-      "modify",
-      "--file",
-      "docker-compose.yml",
-    ];
+    process.argv = ["node", "orcka", "modify", "--file", "docker-compose.yml"];
 
     mocks.parseArgumentsMock.mockReturnValue({
       file: "docker-compose.yml",

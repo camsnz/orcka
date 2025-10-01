@@ -41,7 +41,10 @@ function registryHasAuth(
   return candidates.some((candidate) => candidate in auths);
 }
 
-export function gatherRegistryInfo(): Array<{ name: string; authenticated: boolean }> {
+export function gatherRegistryInfo(): Array<{
+  name: string;
+  authenticated: boolean;
+}> {
   try {
     const raw = execSync(
       "docker info --format {{json .RegistryConfig.IndexConfigs}}",

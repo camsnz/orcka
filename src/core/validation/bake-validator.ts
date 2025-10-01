@@ -5,11 +5,11 @@ import type {
   DockerShaConfig,
   ValidationError,
 } from "../../types";
+import { parseHclForValidation } from "../../utils/file/file-utils.js";
 import {
   buildDependencyTree,
   CyclicDependencyError,
 } from "../dependencies/dependency-calculator.js";
-import { parseHclForValidation } from "../../utils/file/file-utils.js";
 
 /**
  * Validates bake file dependencies and target existence
@@ -39,7 +39,7 @@ export function validateBakeFileDependencies(
     try {
       // Parse HCL bake file
       const hclResult = parseHclForValidation(bakeFilePath);
-      
+
       if (!hclResult.success) {
         errors.push({
           type: "file",

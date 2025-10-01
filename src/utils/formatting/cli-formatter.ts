@@ -1,6 +1,6 @@
 /**
  * CLI Formatter - Flexible console output formatting utility
- * 
+ *
  * Provides comprehensive formatting for tables, lists, banners, and status indicators
  * with precise control over width, alignment, and overflow handling.
  */
@@ -167,11 +167,7 @@ export class CLIFormatter {
   /**
    * Format a cell with width, alignment, and overflow handling
    */
-  formatCell(
-    text: string,
-    column: ColumnConfig,
-    padding = 1,
-  ): string {
+  formatCell(text: string, column: ColumnConfig, padding = 1): string {
     const overflow = column.overflow || DEFAULT_OVERFLOW;
     const truncated = this.truncate(text, column.width, overflow);
     const padded = this.pad(truncated, column.width, column.align);
@@ -348,9 +344,7 @@ export class CLIFormatter {
     const { numbered, bullet, indent, startIndex } = listConfig;
 
     return items.map((item, index) => {
-      const prefix = numbered
-        ? `${startIndex! + index}.`
-        : bullet!;
+      const prefix = numbered ? `${startIndex! + index}.` : bullet!;
       const indentStr = " ".repeat(indent);
       return `${indentStr}${prefix} ${item}`;
     });
@@ -359,12 +353,7 @@ export class CLIFormatter {
   /**
    * Create a key-value pair display
    */
-  keyValue(
-    key: string,
-    value: string,
-    keyWidth = 20,
-    separator = ":",
-  ): string {
+  keyValue(key: string, value: string, keyWidth = 20, separator = ":"): string {
     const paddedKey = this.pad(key, keyWidth, "left");
     return `${paddedKey}${separator} ${value}`;
   }

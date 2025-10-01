@@ -16,7 +16,7 @@ export interface ParsedBakeConfig {
 /**
  * Validates that each target in docker-sha.yml has a corresponding target in the bake files
  * and that generated TAG_VER variables are declared in the bake files.
- * 
+ *
  * ARCHITECTURE NOTE: Uses parsed HCL objects from @cdktf/hcl2json instead of regex parsing
  */
 export function validateTargetsAndVariables(

@@ -35,11 +35,13 @@
   },
   "dependencies": {
     "@cdktf/hcl2json": "^0.21.0",
+    "cli-table": "^0.3.11",
     "js-yaml": "^4.1.0",
     "yaml": "^2.8.1"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.2.4",
+    "@types/cli-table": "^0.3.4",
     "@types/node": "^24.6.0",
     "@vitest/coverage-istanbul": "^3.2.4",
     "@vitest/coverage-v8": "^3.2.4",

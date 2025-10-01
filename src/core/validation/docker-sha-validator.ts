@@ -9,8 +9,8 @@ import type {
   ValidationResult,
   ValidationWarning,
 } from "../../types.js";
+import { extractBakeConfigs, HclParser } from "../../utils/file/hcl-parser.js";
 import { findOrckaConfig } from "../config/config-discovery.js";
-import { HclParser, extractBakeConfigs } from "../../utils/file/hcl-parser.js";
 import { validateBakeFileDependencies } from "./bake-validator.js";
 import { validateDependencies } from "./dependency-validator.js";
 import { validateFileExistence } from "./file-validator.js";
@@ -50,7 +50,7 @@ export async function parseBakeConfigs(
   const parseResults = await HclParser.parseHclFilesFromContext(
     contextDir,
     config.project.bake,
-    { useFallback: true, silent: true }
+    { useFallback: true, silent: true },
   );
 
   // Convert parse results to the expected format
@@ -62,7 +62,9 @@ export async function parseBakeConfigs(
  * @param filePath - Path to the docker-sha.yml file
  * @returns ValidationResult with errors and warnings
  */
-export async function validateDockerShaFile(filePath: string): Promise<ValidationResult> {
+export async function validateDockerShaFile(
+  filePath: string,
+): Promise<ValidationResult> {
   const errors: ValidationError[] = [];
   const warnings: ValidationWarning[] = [];
 

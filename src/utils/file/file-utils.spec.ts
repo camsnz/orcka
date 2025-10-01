@@ -1,11 +1,15 @@
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { existsSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { safeReadFile, parseHclForValidation, type FileResult } from "./file-utils.js";
+import {
+  safeReadFile,
+  parseHclForValidation,
+  type FileResult,
+} from "./file-utils.js";
 
 describe("file-utils", () => {
   const testDir = join(process.cwd(), "tmp", "file-utils-spec");
-  
+
   beforeEach(() => {
     // Create test directory
     mkdirSync(testDir, { recursive: true });
@@ -79,18 +83,18 @@ describe("file-utils", () => {
       expect(result.success).toBe(true);
       if (result.success) {
         expect(result.data).toBe(content);
-        expect(result.data.split('\n')).toHaveLength(1001); // 1000 lines + 1 empty line at end
+        expect(result.data.split("\n")).toHaveLength(1001); // 1000 lines + 1 empty line at end
       }
     });
 
     it("should handle permission errors gracefully", () => {
       const filePath = join(testDir, "permission-test.txt");
       writeFileSync(filePath, "test content", "utf-8");
-      
+
       // Note: This test is platform-dependent and may not work on all systems
       // We're testing the error handling structure rather than actual permission errors
       const result = safeReadFile(filePath);
-      
+
       // The file should be readable in our test environment
       expect(result.success).toBe(true);
     });
@@ -182,7 +186,7 @@ target "web" {
         const targets = result.data.target as Record<string, any>;
         expect(targets.web.contexts).toEqual({
           base_image: "node:20",
-          build_context: "target:builder"
+          build_context: "target:builder",
         });
       }
     });
@@ -211,19 +215,19 @@ target "web" {
       expect(result.success).toBe(true);
       if (result.success) {
         const targets = result.data.target as Record<string, any>;
-        
+
         expect(targets).toHaveProperty("base");
         expect(targets).toHaveProperty("web");
-        
+
         expect(targets.base.dockerfile).toBe("Dockerfile.base");
         expect(targets.base.context).toBe(".");
-        
+
         expect(targets.web.dockerfile).toBe("Dockerfile.web");
         expect(targets.web.context).toBe("./web");
         expect(targets.web.depends_on).toEqual(["base"]);
         expect(targets.web.contexts).toEqual({
           base_image: "target:base",
-          node_modules: "./node_modules"
+          node_modules: "./node_modules",
         });
       }
     });

@@ -32,9 +32,7 @@ describe("orcka e2e tests", () => {
   });
 
   describe("orcka stat command", () => {
-    it(
-      "should calculate tags and write HCL output for valid configuration",
-      () => {
+    it("should calculate tags and write HCL output for valid configuration", () => {
       const dockerShaYml = `
 project:
   name: test-project
@@ -104,9 +102,7 @@ target "api" {
 
       const outputFile = join(testDir, ".orcka", "docker-sha.hcl");
       expect(existsSync(outputFile)).toBe(false);
-      },
-      60000,
-    );
+    }, 60000);
 
     it("should fail with invalid configuration", () => {
       const invalidDockerShaYml = `
@@ -127,9 +123,7 @@ targets:
       }).toThrow();
     });
 
-    it(
-      "should calculate tags for services regardless of calculate_on criteria",
-      () => {
+    it("should calculate tags for services regardless of calculate_on criteria", () => {
       const dockerShaYml = `
 project:
   name: test-project
@@ -185,9 +179,7 @@ target "api" {
 
       const hclPath = join(testDir, ".orcka", "docker-sha.hcl");
       expect(existsSync(hclPath)).toBe(false);
-      },
-      60000,
-    );
+    }, 60000);
   });
 
   describe("orcka write command", () => {

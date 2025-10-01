@@ -1,9 +1,9 @@
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
-import type { DockerShaConfig } from "@/types.js";
 import { ContextResolver } from "@/core/config/context-resolver.js";
 import { parseBakeConfigs } from "@/core/validation/docker-sha-validator.js";
+import type { DockerShaConfig } from "@/types.js";
 import { resolveTagsOutputPath } from "@/utils/orcka-output-paths.js";
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 
 export interface VerboseConfigInfo {
   dockerShaFile: string;
@@ -60,7 +60,9 @@ export async function buildVerboseReport({
   };
 
   const targets: VerboseConfigInfo["targets"] = [];
-  for (const [targetName, targetConfig] of Object.entries(config.targets || {})) {
+  for (const [targetName, targetConfig] of Object.entries(
+    config.targets || {},
+  )) {
     const contextOf = targetConfig.context_of ?? "orcka";
     const resolvedContext = contextResolver.resolveTargetContext(
       targetName,

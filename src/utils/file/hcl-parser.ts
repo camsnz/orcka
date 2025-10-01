@@ -55,7 +55,7 @@ export class HclParser {
   static async parseHclFile(
     filePath: string,
     fileName?: string,
-    options: HclParseOptions = {}
+    options: HclParseOptions = {},
   ): Promise<HclParseResult> {
     // Check if file exists
     if (!existsSync(filePath)) {
@@ -70,7 +70,7 @@ export class HclParser {
       return await HclParser.parseHclContent(
         content,
         fileName || filePath,
-        options
+        options,
       );
     } catch (error) {
       return {
@@ -93,7 +93,7 @@ export class HclParser {
   static async parseHclContent(
     _content: string,
     fileName: string,
-    options: HclParseOptions = {}
+    options: HclParseOptions = {},
   ): Promise<HclParseResult> {
     const { useFallback = true, silent = false } = options;
 
@@ -118,7 +118,7 @@ export class HclParser {
           console.warn(
             `HCL parsing failed for ${fileName}: ${
               error instanceof Error ? error.message : String(error)
-            }`
+            }`,
           );
         }
 
@@ -153,7 +153,7 @@ export class HclParser {
    */
   static async parseMultipleHclFiles(
     filePaths: string[],
-    options: HclParseOptions = {}
+    options: HclParseOptions = {},
   ): Promise<Map<string, HclParseResult>> {
     const results = new Map<string, HclParseResult>();
 
@@ -177,7 +177,7 @@ export class HclParser {
   static async parseHclFilesFromContext(
     contextDir: string,
     fileNames: string[],
-    options: HclParseOptions = {}
+    options: HclParseOptions = {},
   ): Promise<Map<string, HclParseResult>> {
     const results = new Map<string, HclParseResult>();
 
@@ -210,14 +210,14 @@ export class HclParser {
    * The HCL parser sometimes returns targets as arrays, this normalizes the structure
    */
   private static normalizeHclData(
-    parsedHcl: Record<string, unknown>
+    parsedHcl: Record<string, unknown>,
   ): DockerBakeConfig {
     const bakeConfig: DockerBakeConfig = {};
 
     if (parsedHcl?.target) {
       bakeConfig.target = {}; // Initialize target object once
       for (const [targetName, targetConfig] of Object.entries(
-        parsedHcl.target
+        parsedHcl.target,
       )) {
         // Skip invalid target names (HCL parser artifacts)
         if (targetName.includes(")") || targetName.includes("(")) {
@@ -238,7 +238,7 @@ export class HclParser {
     if (parsedHcl?.variable) {
       bakeConfig.variable = {}; // Initialize variable object
       for (const [variableName, variableConfig] of Object.entries(
-        parsedHcl.variable
+        parsedHcl.variable,
       )) {
         // Skip invalid variable names (HCL parser artifacts)
         if (variableName.includes(")") || variableName.includes("(")) {
@@ -250,7 +250,10 @@ export class HclParser {
           ? variableConfig[0]
           : variableConfig;
         if (variableData && typeof variableData === "object") {
-          bakeConfig.variable[variableName] = variableData as Record<string, unknown>;
+          bakeConfig.variable[variableName] = variableData as Record<
+            string,
+            unknown
+          >;
         }
       }
     }
@@ -263,11 +266,11 @@ export class HclParser {
    */
   private static getFallbackResult(
     fileName: string,
-    silent: boolean
+    silent: boolean,
   ): HclParseResult {
     if (!silent) {
       console.warn(
-        `HCL parsing disabled for ${fileName}, using empty fallback`
+        `HCL parsing disabled for ${fileName}, using empty fallback`,
       );
     }
 
@@ -278,12 +281,11 @@ export class HclParser {
   }
 }
 
-
 /**
  * Legacy compatibility: Extract bake configs from HCL parsing results
  */
 export function extractBakeConfigs(
-  parseResults: Map<string, HclParseResult>
+  parseResults: Map<string, HclParseResult>,
 ): Map<string, DockerBakeConfig> {
   const bakeConfigs = new Map<string, DockerBakeConfig>();
   for (const [fileName, result] of parseResults) {

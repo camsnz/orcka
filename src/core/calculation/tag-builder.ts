@@ -159,9 +159,7 @@ export function generateTagVersion(
   period: DockerShaCalculateOnConfig["period"],
   hash: string,
 ): string {
-  const timestamp = period
-    ? formatTimestamp(currentTime, period)
-    : "";
+  const timestamp = period ? formatTimestamp(currentTime, period) : "";
 
   if (timestamp === "") {
     return hash;

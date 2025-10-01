@@ -39,7 +39,9 @@ targets:
 `;
 
       writeFileSync(join(testDir, "project", "orcka.yml"), dockerShaYml);
-      writeFileSync(join(testDir, "project", "build", "docker-bake.hcl"), `
+      writeFileSync(
+        join(testDir, "project", "build", "docker-bake.hcl"),
+        `
 variable "WEB_TAG_VER" {
   default = ""
 }
@@ -48,8 +50,12 @@ target "web" {
   dockerfile = "web/Dockerfile"
   tags = ["web:latest"]
 }
-`);
-      writeFileSync(join(testDir, "project", "build", "web", "Dockerfile"), "FROM node:18");
+`,
+      );
+      writeFileSync(
+        join(testDir, "project", "build", "web", "Dockerfile"),
+        "FROM node:18",
+      );
       writeFileSync(
         join(testDir, "project", "build", "web", "app.js"),
         "console.log('web');",
@@ -64,7 +70,13 @@ target "web" {
       expect(result).toContain("✅ Would write files:");
       expect(result).toContain("  • build/.orcka/output.hcl");
 
-      const outputPath = join(testDir, "project", "build", ".orcka", "output.hcl");
+      const outputPath = join(
+        testDir,
+        "project",
+        "build",
+        ".orcka",
+        "output.hcl",
+      );
       expect(existsSync(outputPath)).toBe(false);
 
       expect(result).toMatch(/WEB_TAG_VER = "[a-f0-9_]+"/);

@@ -10,7 +10,7 @@ vi.mock("node:fs", () => ({
 }));
 
 vi.mock("node:path", async (importOriginal) => {
-  const actual = await importOriginal() as any;
+  const actual = (await importOriginal()) as any;
   return {
     ...actual,
     resolve: vi.fn(),
@@ -25,17 +25,17 @@ const mockDirname = vi.mocked(dirname);
 describe("file-validator", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    
+
     // Mock dirname to return the parent directory
     mockDirname.mockImplementation((path) => {
       const parts = path.split("/");
       return parts.slice(0, -1).join("/") || "/";
     });
-    
+
     // Mock resolve to properly handle path resolution
     mockResolve.mockImplementation((...args) => {
       if (args.length === 1) return args[0];
-      
+
       let result = args[0];
       for (let i = 1; i < args.length; i++) {
         const segment = args[i];
@@ -51,7 +51,9 @@ describe("file-validator", () => {
           result = segment;
         } else {
           // Relative path - append
-          result = result.endsWith("/") ? result + segment : result + "/" + segment;
+          result = result.endsWith("/")
+            ? result + segment
+            : result + "/" + segment;
         }
       }
       return result;
@@ -68,15 +70,15 @@ describe("file-validator", () => {
         project: {
           name: "test-project",
           write: "output.hcl",
-          bake: ["docker-bake.hcl"]
+          bake: ["docker-bake.hcl"],
         },
         targets: {
           web: {
             calculate_on: {
-              files: ["package.json", "yarn.lock"]
-            }
-          }
-        }
+              files: ["package.json", "yarn.lock"],
+            },
+          },
+        },
       };
 
       // Mock all files exist
@@ -93,9 +95,9 @@ describe("file-validator", () => {
         project: {
           name: "test-project",
           write: "output.hcl",
-          bake: ["docker-bake.hcl", "missing-bake.hcl"]
+          bake: ["docker-bake.hcl", "missing-bake.hcl"],
         },
-        targets: {}
+        targets: {},
       };
 
       // Mock first file exists, second doesn't
@@ -109,7 +111,7 @@ describe("file-validator", () => {
       expect(errors[0]).toEqual({
         type: "file",
         message: "Bake file not found: missing-bake.hcl",
-        path: "/test/missing-bake.hcl"
+        path: "/test/missing-bake.hcl",
       });
     });
 
@@ -118,15 +120,15 @@ describe("file-validator", () => {
         project: {
           name: "test-project",
           write: "output.hcl",
-          bake: ["docker-bake.hcl"]
+          bake: ["docker-bake.hcl"],
         },
         targets: {
           web: {
             calculate_on: {
-              files: ["package.json", "missing-file.txt"]
-            }
-          }
-        }
+              files: ["package.json", "missing-file.txt"],
+            },
+          },
+        },
       };
 
       // Mock bake file exists, package.json exists, missing-file.txt doesn't
@@ -141,7 +143,7 @@ describe("file-validator", () => {
         type: "file",
         target: "web",
         message: "File not found: missing-file.txt",
-        path: expect.any(String)
+        path: expect.any(String),
       });
     });
 
@@ -150,20 +152,20 @@ describe("file-validator", () => {
         project: {
           name: "test-project",
           write: "output.hcl",
-          bake: ["missing-bake.hcl"]
+          bake: ["missing-bake.hcl"],
         },
         targets: {
           web: {
             calculate_on: {
-              files: ["missing-web.json"]
-            }
+              files: ["missing-web.json"],
+            },
           },
           api: {
             calculate_on: {
-              files: ["missing-api.json", "also-missing.txt"]
-            }
-          }
-        }
+              files: ["missing-api.json", "also-missing.txt"],
+            },
+          },
+        },
       };
 
       // Mock all files don't exist
@@ -172,12 +174,12 @@ describe("file-validator", () => {
       const errors = validateFileExistence(config, "/test/docker-sha.yml");
 
       expect(errors).toHaveLength(4); // 1 bake + 1 web + 2 api files
-      
+
       // Check bake file error
       expect(errors[0]).toEqual({
         type: "file",
         message: "Bake file not found: missing-bake.hcl",
-        path: "/test/missing-bake.hcl"
+        path: "/test/missing-bake.hcl",
       });
 
       // Check web target error
@@ -185,7 +187,7 @@ describe("file-validator", () => {
         type: "file",
         target: "web",
         message: "File not found: missing-web.json",
-        path: expect.any(String)
+        path: expect.any(String),
       });
 
       // Check api target errors
@@ -193,14 +195,14 @@ describe("file-validator", () => {
         type: "file",
         target: "api",
         message: "File not found: missing-api.json",
-        path: expect.any(String)
+        path: expect.any(String),
       });
 
       expect(errors[3]).toEqual({
         type: "file",
         target: "api",
         message: "File not found: also-missing.txt",
-        path: expect.any(String)
+        path: expect.any(String),
       });
     });
 
@@ -209,16 +211,16 @@ describe("file-validator", () => {
         project: {
           name: "test-project",
           write: "output.hcl",
-          bake: []
+          bake: [],
           // Empty bake array instead of missing
         },
         targets: {
           web: {
             calculate_on: {
-              files: ["package.json"]
-            }
-          }
-        }
+              files: ["package.json"],
+            },
+          },
+        },
       };
 
       mockExistsSync.mockReturnValue(true);
@@ -233,8 +235,8 @@ describe("file-validator", () => {
         project: {
           name: "test-project",
           write: "output.hcl",
-          bake: ["docker-bake.hcl"]
-        }
+          bake: ["docker-bake.hcl"],
+        },
         // No targets field
       } as DockerShaConfig;
 
@@ -251,19 +253,19 @@ describe("file-validator", () => {
         project: {
           name: "test-project",
           write: "output.hcl",
-          bake: ["docker-bake.hcl"]
+          bake: ["docker-bake.hcl"],
         },
         targets: {
           web: {
-            calculate_on: {}
+            calculate_on: {},
             // Empty calculate_on
           },
           api: {
             calculate_on: {
-              files: ["requirements.txt"]
-            }
-          }
-        }
+              files: ["requirements.txt"],
+            },
+          },
+        },
       };
 
       mockExistsSync.mockReturnValue(true);
@@ -278,16 +280,16 @@ describe("file-validator", () => {
         project: {
           name: "test-project",
           write: "output.hcl",
-          bake: ["docker-bake.hcl"]
+          bake: ["docker-bake.hcl"],
         },
         targets: {
           web: {
             calculate_on: {
-              period: "hourly"
+              period: "hourly",
               // No files
-            }
-          }
-        }
+            },
+          },
+        },
       };
 
       mockExistsSync.mockReturnValue(true);
@@ -302,9 +304,9 @@ describe("file-validator", () => {
         project: {
           name: "test-project",
           write: "output.hcl",
-          bake: [] // Empty array
+          bake: [], // Empty array
         },
-        targets: {}
+        targets: {},
       };
 
       mockExistsSync.mockReturnValue(true);
@@ -319,15 +321,15 @@ describe("file-validator", () => {
         project: {
           name: "test-project",
           write: "output.hcl",
-          bake: ["docker-bake.hcl"]
+          bake: ["docker-bake.hcl"],
         },
         targets: {
           web: {
             calculate_on: {
-              files: [] // Empty array
-            }
-          }
-        }
+              files: [], // Empty array
+            },
+          },
+        },
       };
 
       mockExistsSync.mockReturnValue(true);
@@ -342,29 +344,33 @@ describe("file-validator", () => {
         project: {
           name: "test-project",
           write: "output.hcl",
-          bake: ["docker-bake.hcl"]
+          bake: ["docker-bake.hcl"],
         },
         targets: {
           web: {
             calculate_on: {
-              files: ["package.json"]
-            }
-          }
-        }
+              files: ["package.json"],
+            },
+          },
+        },
       };
 
       const bakeConfigs = new Map<string, DockerBakeConfig>();
       bakeConfigs.set("docker-bake.hcl", {
         target: {
           web: {
-            dockerfile: "Dockerfile"
-          }
-        }
+            dockerfile: "Dockerfile",
+          },
+        },
       });
 
       mockExistsSync.mockReturnValue(true);
 
-      const errors = validateFileExistence(config, "/test/docker-sha.yml", bakeConfigs);
+      const errors = validateFileExistence(
+        config,
+        "/test/docker-sha.yml",
+        bakeConfigs,
+      );
 
       expect(errors).toEqual([]);
     });
@@ -374,16 +380,16 @@ describe("file-validator", () => {
         project: {
           name: "test-project",
           write: "output.hcl",
-          bake: ["docker-bake.hcl"]
+          bake: ["docker-bake.hcl"],
         },
         targets: {
           web: {
             context_of: "dockerfile",
             calculate_on: {
-              files: ["package.json"]
-            }
-          }
-        }
+              files: ["package.json"],
+            },
+          },
+        },
       };
 
       mockExistsSync.mockReturnValue(true);
@@ -403,43 +409,51 @@ describe("file-validator", () => {
           name: "multi-service-app",
           context: ".",
           write: "generated/docker-tags.hcl",
-          bake: ["docker-bake.hcl", "docker-bake.override.hcl"]
+          bake: ["docker-bake.hcl", "docker-bake.override.hcl"],
         },
         targets: {
           frontend: {
             calculate_on: {
-              files: ["frontend/package.json", "frontend/yarn.lock"]
-            }
+              files: ["frontend/package.json", "frontend/yarn.lock"],
+            },
           },
           backend: {
             calculate_on: {
-              files: ["backend/requirements.txt", "backend/missing.txt"]
-            }
+              files: ["backend/requirements.txt", "backend/missing.txt"],
+            },
           },
           worker: {
             calculate_on: {
-              period: "hourly"
+              period: "hourly",
               // No files to check
-            }
-          }
-        }
+            },
+          },
+        },
       };
 
       // Mock: first bake exists, second doesn't; frontend files exist, one backend file missing
       mockExistsSync.mockImplementation((path) => {
         const pathStr = path.toString();
-        return !pathStr.includes("override.hcl") && !pathStr.includes("missing.txt");
+        return (
+          !pathStr.includes("override.hcl") && !pathStr.includes("missing.txt")
+        );
       });
 
       const errors = validateFileExistence(config, "/app/docker-sha.yml");
 
       expect(errors).toHaveLength(2);
-      
+
       // Should find missing bake file
-      expect(errors.some(e => e.message.includes("docker-bake.override.hcl"))).toBe(true);
-      
+      expect(
+        errors.some((e) => e.message.includes("docker-bake.override.hcl")),
+      ).toBe(true);
+
       // Should find missing backend file
-      expect(errors.some(e => e.target === "backend" && e.message.includes("missing.txt"))).toBe(true);
+      expect(
+        errors.some(
+          (e) => e.target === "backend" && e.message.includes("missing.txt"),
+        ),
+      ).toBe(true);
     });
 
     it("should handle absolute and relative path resolution correctly", () => {
@@ -447,15 +461,15 @@ describe("file-validator", () => {
         project: {
           name: "test-project",
           write: "output.hcl",
-          bake: ["../shared/docker-bake.hcl"]
+          bake: ["../shared/docker-bake.hcl"],
         },
         targets: {
           web: {
             calculate_on: {
-              files: ["./src/package.json"]
-            }
-          }
-        }
+              files: ["./src/package.json"],
+            },
+          },
+        },
       };
 
       mockExistsSync.mockReturnValue(true);

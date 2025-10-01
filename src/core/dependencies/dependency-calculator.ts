@@ -33,10 +33,15 @@ function extractImageAncestry(target: DockerBakeTarget): string[] {
 
   // Check for bake-style contexts field
   if (target.contexts) {
-    for (const [_contextName, contextValue] of Object.entries(target.contexts)) {
+    for (const [_contextName, contextValue] of Object.entries(
+      target.contexts,
+    )) {
       // Context values like "target:api" indicate this image depends on the "api" image
-      if (typeof contextValue === 'string' && contextValue.startsWith('target:')) {
-        const targetName = contextValue.substring('target:'.length);
+      if (
+        typeof contextValue === "string" &&
+        contextValue.startsWith("target:")
+      ) {
+        const targetName = contextValue.substring("target:".length);
         dependencies.push(targetName);
       }
     }
@@ -58,11 +63,10 @@ function extractRuntimeDependencies(target: DockerBakeTarget): string[] {
     dependencies.push(...target.depends_on);
   }
 
-// health-checks: ignore TODO until 2025-10-04  // TODO: Add support for x-bake.contexts in compose files when needed
+  // health-checks: ignore TODO until 2025-10-04  // TODO: Add support for x-bake.contexts in compose files when needed
 
   return dependencies;
 }
-
 
 /**
  * Builds an image ancestry dependency tree from Docker Bake targets.

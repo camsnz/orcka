@@ -48,7 +48,9 @@ describe("command-configs", () => {
       expect(StatCommandConfig.examples).toBeInstanceOf(Array);
       expect(StatCommandConfig.examples!.length).toBeGreaterThanOrEqual(5);
       expect(StatCommandConfig.examples).toContain("orcka stat");
-      expect(StatCommandConfig.examples).toContain("orcka stat --dotfile services.dot");
+      expect(StatCommandConfig.examples).toContain(
+        "orcka stat --dotfile services.dot",
+      );
       expect(StatCommandConfig.examples).toContain("orcka stat --ascii");
     });
   });
@@ -138,7 +140,9 @@ describe("command-configs", () => {
       expect(skipValidationArg.names).toEqual(["--skip-validation"]);
       expect(skipValidationArg.hasValue).toBe(false);
       expect(skipValidationArg.required).toBe(false);
-      expect(skipValidationArg.description).toContain("Skip Docker environment");
+      expect(skipValidationArg.description).toContain(
+        "Skip Docker environment",
+      );
     });
 
     it("should configure pull-policy argument correctly", () => {
@@ -152,10 +156,14 @@ describe("command-configs", () => {
       expect(BuildCommandConfig.examples).toBeInstanceOf(Array);
       expect(BuildCommandConfig.examples).toContain("orcka build");
       expect(
-        BuildCommandConfig.examples!.some((example) => example.includes("--target")),
+        BuildCommandConfig.examples!.some((example) =>
+          example.includes("--target"),
+        ),
       ).toBe(true);
       expect(
-        BuildCommandConfig.examples!.some((example) => example.includes("--pull-policy")),
+        BuildCommandConfig.examples!.some((example) =>
+          example.includes("--pull-policy"),
+        ),
       ).toBe(true);
     });
   });

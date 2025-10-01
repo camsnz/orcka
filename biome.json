@@ -10,7 +10,9 @@
   },
   "linter": {
     "enabled": true,
-    "includes": ["{scripts,src,test/fixtures}/**/*.{js,jsx,ts,tsx,cjs,cts,mts}"],
+    "includes": [
+      "{scripts,src,test/fixtures}/**/*.{js,jsx,ts,tsx,cjs,cts,mts}"
+    ],
     "rules": {
       "recommended": true,
       "style": {

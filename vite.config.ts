@@ -28,10 +28,24 @@ export default defineConfig({
     },
     rollupOptions: {
       external: [
-        "crypto", "fs", "path", "child_process", "minimist", "yaml",
-        "node:crypto", "node:fs", "node:path", "node:child_process",
-        "util", "zlib", "stream", "assert", "constants", "perf_hooks",
-        "@cdktf/hcl2json", "js-yaml"
+        "crypto",
+        "fs",
+        "path",
+        "child_process",
+        "minimist",
+        "yaml",
+        "node:crypto",
+        "node:fs",
+        "node:path",
+        "node:child_process",
+        "util",
+        "zlib",
+        "stream",
+        "assert",
+        "constants",
+        "perf_hooks",
+        "@cdktf/hcl2json",
+        "js-yaml",
       ],
       output: {
         format: "cjs",

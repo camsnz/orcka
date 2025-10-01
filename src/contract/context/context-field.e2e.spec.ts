@@ -50,8 +50,14 @@ target "web" {
 `;
 
       writeFileSync(join(testDir, "config", "orcka.yml"), dockerShaYml);
-      writeFileSync(join(testDir, "config", "build", "docker-bake.hcl"), dockerBakeHcl);
-      writeFileSync(join(testDir, "config", "build", "web", "Dockerfile"), "FROM node:18");
+      writeFileSync(
+        join(testDir, "config", "build", "docker-bake.hcl"),
+        dockerBakeHcl,
+      );
+      writeFileSync(
+        join(testDir, "config", "build", "web", "Dockerfile"),
+        "FROM node:18",
+      );
       writeFileSync(
         join(testDir, "config", "build", "web", "app.js"),
         "console.log('web');",
@@ -67,7 +73,13 @@ target "web" {
       expect(result).toContain("  • build/.orcka/docker-sha.hcl");
       expect(result).toMatch(/WEB_TAG_VER = "[a-f0-9_]+"/);
 
-      const outputFile = join(testDir, "config", "build", ".orcka", "docker-sha.hcl");
+      const outputFile = join(
+        testDir,
+        "config",
+        "build",
+        ".orcka",
+        "docker-sha.hcl",
+      );
       expect(existsSync(outputFile)).toBe(false);
     }, 20000);
 
@@ -91,7 +103,9 @@ targets:
 `;
 
       writeFileSync(join(testDir, "config", "orcka.yml"), dockerShaYml);
-      writeFileSync(join(testDir, "config", "docker-bake.hcl"), `
+      writeFileSync(
+        join(testDir, "config", "docker-bake.hcl"),
+        `
 variable "WEB_TAG_VER" {
   default = ""
 }
@@ -100,7 +114,8 @@ target "web" {
   dockerfile = "web/Dockerfile"
   tags = ["web:latest"]
 }
-`);
+`,
+      );
 
       expect(() => {
         execSync(`node ${orckaBin} stat --file orcka.yml`, {
@@ -110,9 +125,7 @@ target "web" {
       }).toThrow();
     });
 
-    it(
-      "should resolve bake files relative to context directory (new behavior)",
-      () => {
+    it("should resolve bake files relative to context directory (new behavior)", () => {
       mkdirSync(join(testDir, "config", "build", "web"), { recursive: true });
 
       const dockerShaYml = `
@@ -142,8 +155,14 @@ target "web" {
 `;
 
       writeFileSync(join(testDir, "config", "orcka.yml"), dockerShaYml);
-      writeFileSync(join(testDir, "config", "build", "docker-bake.hcl"), dockerBakeHcl);
-      writeFileSync(join(testDir, "config", "build", "web", "Dockerfile"), "FROM node:18");
+      writeFileSync(
+        join(testDir, "config", "build", "docker-bake.hcl"),
+        dockerBakeHcl,
+      );
+      writeFileSync(
+        join(testDir, "config", "build", "web", "Dockerfile"),
+        "FROM node:18",
+      );
       writeFileSync(
         join(testDir, "config", "build", "web", "app.js"),
         "console.log('web');",
@@ -158,10 +177,14 @@ target "web" {
       expect(result).toContain("✅ Would write files:");
       expect(result).toContain("  • build/.orcka/docker-sha.hcl");
 
-      const outputFile = join(testDir, "config", "build", ".orcka", "docker-sha.hcl");
+      const outputFile = join(
+        testDir,
+        "config",
+        "build",
+        ".orcka",
+        "docker-sha.hcl",
+      );
       expect(existsSync(outputFile)).toBe(false);
-      },
-      20000,
-    );
+    }, 20000);
   });
 });

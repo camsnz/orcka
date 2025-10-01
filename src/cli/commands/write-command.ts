@@ -1,17 +1,17 @@
-import { writeFileSync } from "node:fs";
 import {
-  WRITE_HELP_TEXT,
   handleCommandHelp,
   parseAndValidateCommonOptions,
   parseCommandArguments,
+  WRITE_HELP_TEXT,
 } from "@/cli/handlers/command-handlers.js";
 import { WriteCommandConfig } from "@/cli/parsers/command-configs.js";
-import {
-  resolveConfigFile,
-  runStatCalculation,
-} from "./shared.js";
 import { generateComposeOverridesYaml } from "@/generators/compose/compose-overrides-generator.js";
-import { ensureOrckaDirectory, resolveComposeOverridePath } from "@/utils/orcka-output-paths.js";
+import {
+  ensureOrckaDirectory,
+  resolveComposeOverridePath,
+} from "@/utils/orcka-output-paths.js";
+import { writeFileSync } from "node:fs";
+import { resolveConfigFile, runStatCalculation } from "./shared.js";
 
 export async function handleWriteCommand(argv: string[]): Promise<void> {
   try {
@@ -25,7 +25,9 @@ export async function handleWriteCommand(argv: string[]): Promise<void> {
     const { verbose, quiet } = parseAndValidateCommonOptions(parsed);
     const fileArg = typeof parsed.file === "string" ? parsed.file : undefined;
     const pullPolicy =
-      typeof parsed["pull-policy"] === "string" ? parsed["pull-policy"] : "never";
+      typeof parsed["pull-policy"] === "string"
+        ? parsed["pull-policy"]
+        : "never";
 
     const resolved = resolveConfigFile(fileArg, quiet);
 
@@ -40,7 +42,9 @@ export async function handleWriteCommand(argv: string[]): Promise<void> {
       writeOutput: true,
     });
 
-    const serviceNames = statResult.generatedServices.map((service) => service.name);
+    const serviceNames = statResult.generatedServices.map(
+      (service) => service.name,
+    );
     const overrideYaml = generateComposeOverridesYaml(serviceNames, pullPolicy);
 
     ensureOrckaDirectory(statResult.projectContext);

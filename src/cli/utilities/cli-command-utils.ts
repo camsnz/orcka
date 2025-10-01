@@ -63,10 +63,10 @@ export function resolveInputFile(
   const discoveryResult = discovery.findConfigFile(".");
 
   if (!discoveryResult.found) {
-      handleMissingConfig(discovery.getNotFoundMessage("."), [
-        "Create an orcka.yml or docker-orcka.yml file",
-        "Use --file option to specify path",
-      ]);
+    handleMissingConfig(discovery.getNotFoundMessage("."), [
+      "Create an orcka.yml or docker-orcka.yml file",
+      "Use --file option to specify path",
+    ]);
   }
 
   const inputFile = discoveryResult.filePath!;

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
-import { showMainUsage, showVersion } from "@/cli/utilities/cli-utilities.js";
 import { handleBuildCommand } from "@/cli/commands/build-command.js";
 import { handleDownCommand } from "@/cli/commands/down-command.js";
 import { handleModifyCommand } from "@/cli/commands/modify-command.js";
+import { handleStatCommand } from "@/cli/commands/stat-command.js";
 import { handleUpCommand } from "@/cli/commands/up-command.js";
 import { handleWorkflowCommand } from "@/cli/commands/workflow-command.js";
-import { handleStatCommand } from "@/cli/commands/stat-command.js";
 import { handleWriteCommand } from "@/cli/commands/write-command.js";
+import { showMainUsage, showVersion } from "@/cli/utilities/cli-utilities.js";
 
 type CommandHandler = (args: string[]) => Promise<void> | void;
 

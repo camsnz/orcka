@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { validateSchema } from "./schema-validator.js";
-import { createConfig, createTarget } from "./test-utils/schema-test-helpers.js";
+import {
+  createConfig,
+  createTarget,
+} from "./test-utils/schema-test-helpers.js";
 import type { DockerShaTarget } from "../../types.js";
 
 describe("schema-validator", () => {
@@ -84,7 +87,9 @@ describe("schema-validator", () => {
     it("rejects invalid string periods", () => {
       const config = createConfig({
         targets: {
-          web: createTarget({ calculate_on: { period: "invalid" as unknown as string } }),
+          web: createTarget({
+            calculate_on: { period: "invalid" as unknown as string },
+          }),
         },
       });
 
@@ -134,7 +139,9 @@ describe("schema-validator", () => {
       const config = createConfig({
         targets: {
           web: createTarget({
-            calculate_on: { period: { number: 7 } as unknown as { unit: string } },
+            calculate_on: {
+              period: { number: 7 } as unknown as { unit: string },
+            },
           }),
         },
       });
@@ -152,7 +159,11 @@ describe("schema-validator", () => {
       const config = createConfig({
         targets: {
           web: createTarget({
-            calculate_on: { period: { unit: "invalid", number: 1 } as unknown as { unit: string } },
+            calculate_on: {
+              period: { unit: "invalid", number: 1 } as unknown as {
+                unit: string;
+              },
+            },
           }),
         },
       });
@@ -181,7 +192,8 @@ describe("schema-validator", () => {
       expect(errors).toContainEqual({
         type: "schema",
         target: "web",
-        message: "Target 'web' period must have a positive number when unit is not 'none'",
+        message:
+          "Target 'web' period must have a positive number when unit is not 'none'",
       });
     });
 
@@ -189,7 +201,9 @@ describe("schema-validator", () => {
       const config = createConfig({
         targets: {
           web: createTarget({
-            calculate_on: { period: { unit: "days", number: "7" as unknown as number } },
+            calculate_on: {
+              period: { unit: "days", number: "7" as unknown as number },
+            },
           }),
         },
       });
@@ -199,7 +213,8 @@ describe("schema-validator", () => {
       expect(errors).toContainEqual({
         type: "schema",
         target: "web",
-        message: "Target 'web' period must have a positive number when unit is not 'none'",
+        message:
+          "Target 'web' period must have a positive number when unit is not 'none'",
       });
     });
   });
@@ -236,7 +251,8 @@ describe("schema-validator", () => {
       expect(errors).toContainEqual({
         type: "schema",
         target: "web",
-        message: "Target 'web' has invalid context_of value 'invalid'. Valid values are: dockerfile, orcka, target, bake",
+        message:
+          "Target 'web' has invalid context_of value 'invalid'. Valid values are: dockerfile, orcka, target, bake",
       });
     });
   });

@@ -25,27 +25,30 @@ describe("CLIFormatter", () => {
     });
 
     it("truncates at start", () => {
-      expect(truncate("hello world", 8, { strategy: "start", ellipsis: "..." })).toBe(
-        "...world",
-      );
+      expect(
+        truncate("hello world", 8, { strategy: "start", ellipsis: "..." }),
+      ).toBe("...world");
     });
 
     it("truncates in middle", () => {
       expect(
-        truncate("hello beautiful world", 15, { strategy: "middle", ellipsis: "..." }),
+        truncate("hello beautiful world", 15, {
+          strategy: "middle",
+          ellipsis: "...",
+        }),
       ).toBe("hello ... world");
     });
 
     it("uses custom ellipsis", () => {
-      expect(truncate("hello world", 8, { strategy: "end", ellipsis: "…" })).toBe(
-        "hello w…",
-      );
+      expect(
+        truncate("hello world", 8, { strategy: "end", ellipsis: "…" }),
+      ).toBe("hello w…");
     });
 
     it("handles ellipsis longer than available space", () => {
-      expect(
-        truncate("hello", 3, { strategy: "end", ellipsis: "..." }),
-      ).toBe("...");
+      expect(truncate("hello", 3, { strategy: "end", ellipsis: "..." })).toBe(
+        "...",
+      );
     });
   });
 

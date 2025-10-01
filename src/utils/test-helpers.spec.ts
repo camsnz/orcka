@@ -5,7 +5,7 @@ import { writeYamlFile } from "./test-helpers.js";
 
 describe("test-helpers", () => {
   const testDir = join(process.cwd(), "tmp", "test-helpers-spec");
-  
+
   beforeEach(() => {
     // Create test directory
     mkdirSync(testDir, { recursive: true });

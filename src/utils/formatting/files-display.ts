@@ -86,7 +86,7 @@ export function displayFilesSection(
 export function collectCalculationFiles(
   mainConfigFile: string,
   bakeFiles: string[],
-  composeFiles: string[] = []
+  composeFiles: string[] = [],
 ): FilesSectionData {
   return {
     orcka: [mainConfigFile],

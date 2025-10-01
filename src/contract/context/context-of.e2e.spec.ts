@@ -26,7 +26,9 @@ targets:
 `;
 
         writeFileSync(join(workspace.path, "orcka.yml"), invalidConfig);
-        writeFileSync(join(workspace.path, "docker-bake.hcl"), `
+        writeFileSync(
+          join(workspace.path, "docker-bake.hcl"),
+          `
 variable "WEB_TAG_VER" {
   default = ""
 }
@@ -35,7 +37,8 @@ target "web" {
   dockerfile = "Dockerfile"
   context = "."
 }
-`);
+`,
+        );
 
         expect(() => {
           execSync(`node ${orckaBin} stat --file orcka.yml`, {
@@ -53,7 +56,10 @@ target "web" {
 
       try {
         mkdirSync(join(workspace.path, "src"));
-        writeFileSync(join(workspace.path, "src", "app.js"), "console.log('test');");
+        writeFileSync(
+          join(workspace.path, "src", "app.js"),
+          "console.log('test');",
+        );
         writeFileSync(join(workspace.path, "Dockerfile"), "FROM node:18");
 
         const validConfigs = [
@@ -77,7 +83,9 @@ targets:
 `;
 
           writeFileSync(join(workspace.path, "orcka.yml"), config);
-          writeFileSync(join(workspace.path, "docker-bake.hcl"), `
+          writeFileSync(
+            join(workspace.path, "docker-bake.hcl"),
+            `
 variable "WEB_TAG_VER" {
   default = ""
 }
@@ -86,7 +94,8 @@ target "web" {
   dockerfile = "Dockerfile"
   context = "."
 }
-`);
+`,
+          );
 
           const result = execSync(`node ${orckaBin} stat --file orcka.yml`, {
             cwd: workspace.path,
@@ -109,7 +118,10 @@ target "web" {
           join(workspace.path, "app", "src", "index.js"),
           "console.log('app');",
         );
-        writeFileSync(join(workspace.path, "app", "Dockerfile"), "FROM node:18");
+        writeFileSync(
+          join(workspace.path, "app", "Dockerfile"),
+          "FROM node:18",
+        );
 
         const config = `
 project:
@@ -124,7 +136,9 @@ targets:
 `;
 
         writeFileSync(join(workspace.path, "orcka.yml"), config);
-        writeFileSync(join(workspace.path, "docker-bake.hcl"), `
+        writeFileSync(
+          join(workspace.path, "docker-bake.hcl"),
+          `
 variable "WEB_TAG_VER" {
   default = ""
 }
@@ -133,7 +147,8 @@ target "web" {
   dockerfile = "app/Dockerfile"
   context = "app"
 }
-`);
+`,
+        );
 
         const result = execSync(`node ${orckaBin} stat --file orcka.yml`, {
           cwd: workspace.path,

@@ -27,7 +27,9 @@ describe("verbose-report-builder", () => {
     writeFileSync(dockerShaFilePath, "orcka: true");
 
     const bakeFilePath = join(workspace, "docker-bake.hcl");
-    writeFileSync(bakeFilePath, `
+    writeFileSync(
+      bakeFilePath,
+      `
 variable "WEB_TAG_VER" {
   default = ""
 }
@@ -36,7 +38,8 @@ target "web" {
   context    = "project/app"
   dockerfile = "Dockerfile"
 }
-`);
+`,
+    );
 
     const orckaDir = join(projectDir, ".orcka");
     mkdirSync(orckaDir, { recursive: true });
@@ -71,9 +74,7 @@ target "web" {
 
     expect(report.dockerShaFile).toBe(dockerShaFilePath);
     expect(report.projectContext).toBe(projectDir);
-    expect(report.bakeFiles).toEqual([
-      { path: bakeFilePath, exists: true },
-    ]);
+    expect(report.bakeFiles).toEqual([{ path: bakeFilePath, exists: true }]);
     expect(report.outputFile).toEqual({
       path: join(projectDir, ".orcka", "docker-sha.hcl"),
       exists: true,

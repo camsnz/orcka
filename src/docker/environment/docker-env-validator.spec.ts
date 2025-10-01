@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { execSync } from "node:child_process";
-import { DockerEnvValidator, validateDockerEnvironment } from "./docker-env-validator.js";
+import {
+  DockerEnvValidator,
+  validateDockerEnvironment,
+} from "./docker-env-validator.js";
 
 // Mock node modules
 vi.mock("node:child_process", () => ({
@@ -58,12 +61,14 @@ describe("docker-env-validator", () => {
         });
 
         const result = await validator.validateEnvironment();
-        console.log('JSON buildx result', result);
+        console.log("JSON buildx result", result);
 
         expect(result.valid).toBe(false);
         expect(result.errors.length).toBeGreaterThan(0);
         expect(result.environment).toBeUndefined();
-        expect(result.errors[0]).toContain("Failed to validate Docker environment");
+        expect(result.errors[0]).toContain(
+          "Failed to validate Docker environment",
+        );
       });
 
       it("should handle Docker version command failure", async () => {
@@ -76,7 +81,7 @@ describe("docker-env-validator", () => {
         });
 
         const result = await validator.validateEnvironment();
-        console.log('Plain buildx result', result);
+        console.log("Plain buildx result", result);
 
         expect(result.valid).toBe(false);
         expect(result.errors.length).toBeGreaterThan(0);
@@ -84,7 +89,7 @@ describe("docker-env-validator", () => {
 
       it("should work without logger", async () => {
         const validatorWithoutLogger = new DockerEnvValidator();
-        
+
         // Mock failure to test error path
         mockExecSync.mockImplementation(() => {
           throw new Error("Command failed");
@@ -118,8 +123,12 @@ describe("docker-env-validator", () => {
 
         const result = await validator.validateEnvironment();
 
-        const commands = mockExecSync.mock.calls.map((call) => call[0].toString());
-        expect(commands).toContain('docker buildx version --format "{{json .}}"');
+        const commands = mockExecSync.mock.calls.map((call) =>
+          call[0].toString(),
+        );
+        expect(commands).toContain(
+          'docker buildx version --format "{{json .}}"',
+        );
         expect(result.environment?.buildx).toBeDefined();
         expect(result.errors).toEqual([]);
         expect(result.valid).toBe(true);
@@ -155,9 +164,13 @@ describe("docker-env-validator", () => {
 
         const result = await validator.validateEnvironment();
 
-        const commands = mockExecSync.mock.calls.map((call) => call[0].toString());
-        expect(commands).toContain('docker buildx version --format "{{json .}}"');
-        expect(commands).toContain('docker buildx version');
+        const commands = mockExecSync.mock.calls.map((call) =>
+          call[0].toString(),
+        );
+        expect(commands).toContain(
+          'docker buildx version --format "{{json .}}"',
+        );
+        expect(commands).toContain("docker buildx version");
         expect(result.environment?.buildx).toBeDefined();
         expect(result.errors).toEqual([]);
         expect(result.valid).toBe(true);
@@ -168,7 +181,7 @@ describe("docker-env-validator", () => {
       it("should handle malformed JSON from docker version", async () => {
         mockExecSync.mockImplementation((command) => {
           if (command.toString().includes("docker version")) {
-            return 'invalid json';
+            return "invalid json";
           }
           throw new Error("Command failed");
         });

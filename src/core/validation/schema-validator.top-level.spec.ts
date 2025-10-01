@@ -62,7 +62,11 @@ describe("schema-validator", () => {
       const errors: ValidationError[] = [];
 
       expect(() => {
-        validateRequiredTopLevelFields(null as unknown as object, errors, "/test/docker-sha.yml");
+        validateRequiredTopLevelFields(
+          null as unknown as object,
+          errors,
+          "/test/docker-sha.yml",
+        );
       }).toThrow();
     });
   });

@@ -40,7 +40,9 @@ describe("formatCalculationCriteria", () => {
 
   it("defaults to P when period unit is missing", () => {
     expect(
-      formatCalculationCriteria({ period: { number: 3 } as unknown as { unit: string } }),
+      formatCalculationCriteria({
+        period: { number: 3 } as unknown as { unit: string },
+      }),
     ).toBe("P");
   });
 
@@ -73,7 +75,9 @@ describe("displayTargetsSection", () => {
       },
     ]);
 
-    const [firstCall, secondCall] = logSpy.mock.calls.map((args) => args[0] as string);
+    const [firstCall, secondCall] = logSpy.mock.calls.map(
+      (args) => args[0] as string,
+    );
     expect(firstCall).toContain("❌ not found");
     expect(firstCall).toContain("...");
     expect(secondCall).toContain("requires db");
