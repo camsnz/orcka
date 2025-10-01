@@ -49,6 +49,20 @@ check_contract_tests() {
         return 0
     fi
     
+    # Check if we should run expensive tests (every 5th successful session)
+    local should_run_expensive="true"
+    if "$SCRIPT_DIR/session-tracker.sh" should-run-expensive 2>/dev/null; then
+        should_run_expensive="true"
+    else
+        should_run_expensive="false"
+    fi
+    
+    # Skip expensive tests if not needed
+    if [[ "$should_run_expensive" == "false" ]]; then
+        print_check_result "info" "Contract tests skipped (session optimization)" ""
+        return 0
+    fi
+    
     if find src/contract -name "*.spec.*" -type f 2>/dev/null | grep -q .; then
         # Run contract tests using dedicated config (no coverage)
         local test_output

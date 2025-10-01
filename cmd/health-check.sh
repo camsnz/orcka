@@ -252,6 +252,12 @@ main() {
     local quick_mode="$QUICK_MODE"
     local streaming_mode="$STREAMING_MODE"
     
+    # Initialize session tracking
+    local session_id
+    if session_id=$("$SCRIPT_DIR/health-check/session-tracker.sh" start 2>/dev/null); then
+        export HEALTH_CHECK_SESSION_ID="$session_id"
+    fi
+    
     # Initialize
     start_timer
     
@@ -267,12 +273,18 @@ main() {
     
     # Run selected health checks
     for check in "${checks_to_run[@]}"; do
+        # Track segment start
+        "$SCRIPT_DIR/health-check/session-tracker.sh" start-segment "$check" 2>/dev/null || true
+        
         if [[ "$summary_mode" != "true" ]]; then
             run_health_check "$check" "$streaming_mode" || true
         else
             # In summary mode, capture output and only show summaries
             run_health_check "$check" "false" 2>/dev/null || true
         fi
+        
+        # Track segment end
+        "$SCRIPT_DIR/health-check/session-tracker.sh" end-segment "$check" 2>/dev/null || true
     done
     
     # Show results
@@ -287,8 +299,12 @@ main() {
         print_summaries
     fi
     
+    # End session tracking with exit code
+    local exit_code=$(get_exit_code)
+    "$SCRIPT_DIR/health-check/session-tracker.sh" end "$exit_code" 2>/dev/null || true
+    
     # Exit with appropriate code
-    exit $(get_exit_code)
+    exit $exit_code
 }
 
 # Run main function with all arguments
