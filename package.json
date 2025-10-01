@@ -10,7 +10,7 @@
   },
   "scripts": {
     "ci": "pnpm install && pnpm run type-check:ci && pnpm run lint:ci && pnpm run build && pnpm test:ci && pnpm test:contract",
-    "build": "vite build && node scripts/post-build.js",
+    "build": "vite build && node cmd/post-build.js",
     "dev": "vite build --watch",
     "start": "node bin/orcka.cjs",
     "test": "vitest run",
