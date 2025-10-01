@@ -239,14 +239,30 @@ class HealthCheckSessionTracker {
     }
   }
 
-  endSession(result: SessionResult): void {
-    if (!this.db || !this.currentSessionId) return;
+  endSession(result: SessionResult, sessionId?: string): void {
+    if (!this.db) return;
+
+    // Use provided sessionId, or currentSessionId, or find most recent uncompleted session
+    let targetSessionId = sessionId || this.currentSessionId;
+    
+    if (!targetSessionId) {
+      // Find the most recent session without an end_time
+      const recentResult = this.db.exec(
+        `SELECT id FROM sessions WHERE end_time IS NULL ORDER BY start_time DESC LIMIT 1`
+      );
+      
+      if (recentResult.length > 0 && recentResult[0].values.length > 0) {
+        targetSessionId = recentResult[0].values[0][0] as string;
+      } else {
+        return; // No uncompleted session found
+      }
+    }
 
     const endTime = new Date().toISOString();
 
     const sessionResult = this.db.exec(
       `SELECT start_time FROM sessions WHERE id = ?`,
-      [this.currentSessionId]
+      [targetSessionId]
     );
 
     if (sessionResult.length > 0 && sessionResult[0].values.length > 0) {
@@ -257,13 +273,15 @@ class HealthCheckSessionTracker {
 
       this.db.run(
         `UPDATE sessions SET end_time = ?, success = ?, exit_code = ?, duration_ms = ? WHERE id = ?`,
-        [endTime, result.success ? 1 : 0, result.exitCode, durationMs, this.currentSessionId]
+        [endTime, result.success ? 1 : 0, result.exitCode, durationMs, targetSessionId]
       );
 
       this.saveDb();
     }
 
-    this.currentSessionId = null;
+    if (this.currentSessionId === targetSessionId) {
+      this.currentSessionId = null;
+    }
   }
 
   shouldRunExpensiveTests(): boolean {
