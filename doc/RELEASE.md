@@ -12,10 +12,10 @@ The project now ships via npm and GitHub Releases with provenance-enabled builds
 1. Pull the latest `main`.
 2. Run `task release` (optionally override `SEMVER=minor` or `SEMVER=major`).
    - Runs checks (`type-check`, `lint`, unit + contract tests, build).
-   - Executes `npm version <semver>` to bump the version, commit, and tag.
+   - Executes `pnpm version <semver>` to bump the version, commit, and tag.
    - Pushes `main` and the new `v*` tag.
 
-> Tip: If you prefer a dry-run, run `task check` first, then `npm version --no-git-tag-version <semver>` to preview the changes.
+> Tip: If you prefer a dry-run, run `task check` first, then `pnpm version --no-git-tag-version <semver>` to preview the changes.
 
 ## Continuous Delivery
 
