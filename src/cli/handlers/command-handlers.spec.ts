@@ -3,6 +3,8 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { Cmds } from "@/consts";
 import {
   BUILD_HELP_TEXT,
   handleCommandHelp,
@@ -118,7 +120,7 @@ describe("command-handlers", () => {
 
   describe("help text constants", () => {
     it("should contain stat help text", () => {
-      expect(STAT_HELP_TEXT).toContain("Usage: orcka stat");
+      expect(STAT_HELP_TEXT).toContain(`Usage: orcka ${Cmds.stat}`);
       expect(STAT_HELP_TEXT).toContain("--file <path>");
       expect(STAT_HELP_TEXT).toContain("--dotfile <path>");
       expect(STAT_HELP_TEXT).toContain("--ascii");
@@ -128,14 +130,14 @@ describe("command-handlers", () => {
     });
 
     it("should contain modify help text", () => {
-      expect(MODIFY_HELP_TEXT).toContain("Usage: orcka modify");
+      expect(MODIFY_HELP_TEXT).toContain(`Usage: orcka ${Cmds.modify}`);
       expect(MODIFY_HELP_TEXT).toContain("--file <path>");
       expect(MODIFY_HELP_TEXT).toContain("--verbose, -v");
       expect(MODIFY_HELP_TEXT).toContain("Examples:");
     });
 
     it("should contain build help text", () => {
-      expect(BUILD_HELP_TEXT).toContain("Usage: orcka build");
+      expect(BUILD_HELP_TEXT).toContain(`Usage: orcka ${Cmds.build}`);
       expect(BUILD_HELP_TEXT).toContain("--file <path>");
       expect(BUILD_HELP_TEXT).toContain("--target <name>");
       expect(BUILD_HELP_TEXT).toContain("--extra-bake <path>");
@@ -147,7 +149,7 @@ describe("command-handlers", () => {
     });
 
     it("should contain write help text", () => {
-      expect(WRITE_HELP_TEXT).toContain("Usage: orcka write");
+      expect(WRITE_HELP_TEXT).toContain(`Usage: orcka ${Cmds.write}`);
       expect(WRITE_HELP_TEXT).toContain("--file <path>");
       expect(WRITE_HELP_TEXT).toContain("--output, -o <path>");
       expect(WRITE_HELP_TEXT).toContain("--pull-policy <value>");
@@ -155,7 +157,7 @@ describe("command-handlers", () => {
     });
 
     it("should contain workflow help text", () => {
-      expect(WORKFLOW_HELP_TEXT).toContain("Usage: orcka workflow");
+      expect(WORKFLOW_HELP_TEXT).toContain(`Usage: orcka ${Cmds.workflow}`);
       expect(WORKFLOW_HELP_TEXT).toContain("--ancestry");
       expect(WORKFLOW_HELP_TEXT).toContain("--skip-bake");
       expect(WORKFLOW_HELP_TEXT).toContain("Examples:");

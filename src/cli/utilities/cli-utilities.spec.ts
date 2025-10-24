@@ -3,6 +3,8 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { Cmds } from "@/consts";
 import { BUILD_INFO_CONFIG, showMainUsage, showVersion } from "./cli-utilities.js";
 
 describe("cli-utilities", () => {
@@ -57,12 +59,12 @@ describe("cli-utilities", () => {
       const calls = consoleSpy.mock.calls.flat();
       const usageText = calls.join(" ");
 
-      expect(usageText).toContain("stat");
-      expect(usageText).toContain("write");
-      expect(usageText).toContain("modify");
-      expect(usageText).toContain("build");
-      expect(usageText).toContain("write");
-      expect(usageText).toContain("workflow");
+      expect(usageText).toContain(Cmds.stat);
+      expect(usageText).toContain(Cmds.write);
+      expect(usageText).toContain(Cmds.modify);
+      expect(usageText).toContain(Cmds.build);
+      expect(usageText).toContain(Cmds.write);
+      expect(usageText).toContain(Cmds.workflow);
     });
 
     it("should include global options", () => {
@@ -81,11 +83,11 @@ describe("cli-utilities", () => {
       const calls = consoleSpy.mock.calls.flat();
       const usageText = calls.join(" ");
 
-      expect(usageText).toContain("orcka stat");
-      expect(usageText).toContain("orcka write");
-      expect(usageText).toContain("orcka build");
-      expect(usageText).toContain("orcka write");
-      expect(usageText).toContain("orcka workflow");
+      expect(usageText).toContain(`orcka ${Cmds.stat}`);
+      expect(usageText).toContain(`orcka ${Cmds.write}`);
+      expect(usageText).toContain(`orcka ${Cmds.build}`);
+      expect(usageText).toContain(`orcka ${Cmds.write}`);
+      expect(usageText).toContain(`orcka ${Cmds.workflow}`);
     });
 
     it("should include help instruction", () => {

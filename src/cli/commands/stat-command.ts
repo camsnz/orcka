@@ -5,6 +5,7 @@ import {
   STAT_HELP_TEXT,
 } from "@/cli/handlers/command-handlers.js";
 import { StatCommandConfig } from "@/cli/parsers/command-configs.js";
+import { Cmds } from "@/consts";
 import { analyzeRegistries } from "@/docker/registry/registry-analyzer.js";
 import { Logger } from "@/utils/logging/logger.js";
 import { displayRegistrySection } from "@/utils/formatting/registry-display.js";
@@ -26,7 +27,7 @@ export async function handleStatCommand(argv: string[], options: { invokedByDefa
     const logger = new Logger({ verbose, quiet });
 
     if (!quiet && options.invokedByDefault) {
-      logger.info("Running default stat command. Use `orcka stat --help` for options.");
+      logger.info(`Running default ${Cmds.stat} command. Use \`orcka ${Cmds.stat} --help\` for options.`);
     }
 
     const resolved = resolveConfigFile(fileArg, quiet);

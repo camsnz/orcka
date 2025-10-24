@@ -2,14 +2,16 @@
  * Command configurations for orcka CLI using the reusable argument parser
  */
 
+import { Cmds, ParamNames } from "@/consts";
+
 import type { CommandConfig } from "./arg-parser.js";
 import { CommonArgs } from "./arg-parser.js";
 
 export const StatCommandConfig: CommandConfig = {
-  name: "stat",
+  name: Cmds.stat,
   args: {
-    file: CommonArgs.file,
-    help: CommonArgs.help,
+    [ParamNames.file]: CommonArgs[ParamNames.file],
+    [ParamNames.help]: CommonArgs[ParamNames.help],
     dotfile: {
       names: ["--dotfile"],
       description: "Generate DOT file for visualizing service relationships and rebuild criteria",
@@ -36,25 +38,25 @@ export const StatCommandConfig: CommandConfig = {
     },
   },
   examples: [
-    "orcka stat",
-    "orcka stat --file docker-sha.yml",
-    "orcka stat --dotfile services.dot",
-    "orcka stat --ascii",
-    "orcka stat --verbose",
-    "orcka stat --quiet",
+    `orcka ${Cmds.stat}`,
+    `orcka ${Cmds.stat} --file docker-sha.yml`,
+    `orcka ${Cmds.stat} --dotfile services.dot`,
+    `orcka ${Cmds.stat} --ascii`,
+    `orcka ${Cmds.stat} --verbose`,
+    `orcka ${Cmds.stat} --quiet`,
   ],
 };
 
 export const ModifyCommandConfig: CommandConfig = {
-  name: "modify",
+  name: Cmds.modify,
   args: {
-    file: {
+    [ParamNames.file]: {
       names: ["--file", "-f"],
       description: "Path to docker-compose.yml file to modify",
       hasValue: true,
       required: true,
     },
-    help: CommonArgs.help,
+    [ParamNames.help]: CommonArgs[ParamNames.help],
     verbose: {
       names: ["--verbose", "-v"],
       description: "Output detailed information about modifications",
@@ -62,14 +64,17 @@ export const ModifyCommandConfig: CommandConfig = {
       required: false,
     },
   },
-  examples: ["orcka modify --file docker-compose.yml", "orcka modify -f docker-compose.yml --verbose"],
+  examples: [
+    `orcka ${Cmds.modify} --file docker-compose.yml`,
+    `orcka ${Cmds.modify} -f docker-compose.yml --verbose`,
+  ],
 };
 
 export const BuildCommandConfig: CommandConfig = {
-  name: "build",
+  name: Cmds.build,
   args: {
-    file: CommonArgs.file,
-    help: CommonArgs.help,
+    [ParamNames.file]: CommonArgs[ParamNames.file],
+    [ParamNames.help]: CommonArgs[ParamNames.help],
     target: {
       names: ["--target", "-t"],
       description: "Specific target to build (optional, builds all targets if not specified)",
@@ -114,20 +119,20 @@ export const BuildCommandConfig: CommandConfig = {
     },
   },
   examples: [
-    "orcka build",
-    "orcka build --file orcka.yaml",
-    "orcka build --target web-app",
-    "orcka build --extra-bake additional.hcl",
-    "orcka build --pull-policy always",
-    "orcka build --verbose",
+    `orcka ${Cmds.build}`,
+    `orcka ${Cmds.build} --file orcka.yaml`,
+    `orcka ${Cmds.build} --target web-app`,
+    `orcka ${Cmds.build} --extra-bake additional.hcl`,
+    `orcka ${Cmds.build} --pull-policy always`,
+    `orcka ${Cmds.build} --verbose`,
   ],
 };
 
 export const UpCommandConfig: CommandConfig = {
-  name: "up",
+  name: Cmds.up,
   args: {
-    file: CommonArgs.file,
-    help: CommonArgs.help,
+    [ParamNames.file]: CommonArgs[ParamNames.file],
+    [ParamNames.help]: CommonArgs[ParamNames.help],
     "pull-policy": {
       names: ["--pull-policy"],
       description: "Override pull_policy when generating compose overrides",
@@ -147,15 +152,19 @@ export const UpCommandConfig: CommandConfig = {
       required: false,
     },
   },
-  examples: ["orcka up", "orcka up audit-engine", "orcka up --pull-policy always"],
+  examples: [
+    `orcka ${Cmds.up}`,
+    `orcka ${Cmds.up} audit-engine`,
+    `orcka ${Cmds.up} --pull-policy always`,
+  ],
 };
 
 export const WriteCommandConfig: CommandConfig = {
-  name: "write",
+  name: Cmds.write,
   args: {
-    file: CommonArgs.file,
-    help: CommonArgs.help,
-    output: {
+    [ParamNames.file]: CommonArgs[ParamNames.file],
+    [ParamNames.help]: CommonArgs[ParamNames.help],
+    [ParamNames.output]: {
       names: ["--output", "-o"],
       description: "Path to write docker-compose override file",
       hasValue: true,
@@ -168,14 +177,18 @@ export const WriteCommandConfig: CommandConfig = {
       required: false,
     },
   },
-  examples: ["orcka write", "orcka write --output compose.override.yml", "orcka write --pull-policy always"],
+  examples: [
+    `orcka ${Cmds.write}`,
+    `orcka ${Cmds.write} --output compose.override.yml`,
+    `orcka ${Cmds.write} --pull-policy always`,
+  ],
 };
 
 export const WorkflowCommandConfig: CommandConfig = {
-  name: "workflow",
+  name: Cmds.workflow,
   args: {
-    file: CommonArgs.file,
-    help: CommonArgs.help,
+    [ParamNames.file]: CommonArgs[ParamNames.file],
+    [ParamNames.help]: CommonArgs[ParamNames.help],
     ancestry: {
       names: ["--ancestry"],
       description: "Display dependency ancestry as part of the workflow run",
@@ -213,14 +226,18 @@ export const WorkflowCommandConfig: CommandConfig = {
       required: false,
     },
   },
-  examples: ["orcka workflow", "orcka workflow --ancestry", "orcka workflow --skip-bake --skip-up"],
+  examples: [
+    `orcka ${Cmds.workflow}`,
+    `orcka ${Cmds.workflow} --ancestry`,
+    `orcka ${Cmds.workflow} --skip-bake --skip-up`,
+  ],
 };
 
 export const RunCommandConfig: CommandConfig = {
-  name: "run",
+  name: Cmds.run,
   args: {
-    file: CommonArgs.file,
-    help: CommonArgs.help,
+    [ParamNames.file]: CommonArgs[ParamNames.file],
+    [ParamNames.help]: CommonArgs[ParamNames.help],
     target: {
       names: ["--target"],
       description: "Specific target to include",
@@ -259,9 +276,9 @@ export const RunCommandConfig: CommandConfig = {
     },
   },
   examples: [
-    "orcka run",
-    "orcka run web api",
-    "orcka run --skip-build",
-    "orcka run --detached",
+    `orcka ${Cmds.run}`,
+    `orcka ${Cmds.run} web api`,
+    `orcka ${Cmds.run} --skip-build`,
+    `orcka ${Cmds.run} --detached`,
   ],
 };

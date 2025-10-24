@@ -3,6 +3,8 @@
  * Provides a declarative approach to define command-line arguments
  */
 
+import { Cmd, Cmds, ParamName, ParamNames } from "@/consts";
+
 interface ArgDefinition {
   /** Argument names (e.g., ['--file', '-f']) */
   names: string[];
@@ -26,7 +28,7 @@ interface ParsedArgs {
 
 export interface CommandConfig {
   /** Command name for error messages */
-  name: string;
+  name: Cmd;
   /** Argument definitions */
   args: Record<string, ArgDefinition>;
   /** Usage examples */
@@ -148,31 +150,68 @@ function showCommandHelp(config: CommandConfig): void {
 /**
  * Common argument definitions that can be reused across commands
  */
-export const CommonArgs = {
-  file: {
+// export const CommonArgs: Record<ParamName, ArgDefinition> = Object.fromEntries(Object.entries(ParamDefs).map(([key, value]) => [key, {
+//   names: value.names,
+//   description: value.description,
+//   hasValue: value.hasValue,
+//   required: value.required,
+//   defaultValue: value.defaultValue,
+//   validator: value.validator,
+// }]));
+
+type CommonArgs = Record<ParamName, ArgDefinition>;
+export const CommonArgs: CommonArgs = {
+  [ParamNames.file]: {
     names: ["--file", "-f"],
     description: "Path to input file",
     hasValue: true,
-  } as ArgDefinition,
-
-  help: {
+    required: true,
+    defaultValue: undefined,
+    validator: undefined,
+  },
+  [ParamNames.help]: {
     names: ["--help", "-h"],
     description: "Show help message",
     hasValue: false,
-  } as ArgDefinition,
-
-  dryRun: {
+  },
+  [ParamNames.dryRun]: {
     names: ["--dry-run"],
     description: "Show commands without executing",
     hasValue: false,
-    defaultValue: false,
-  } as ArgDefinition,
-
-  output: {
+  },
+  [ParamNames.output]: {
     names: ["--output", "-o"],
     description: "Output file path",
     hasValue: true,
-  } as ArgDefinition,
+  },
+};
+
+export const ParamDefinitionsForCmd: Record<Cmd, Partial<Record<ParamName, ArgDefinition>>> = {
+  [Cmds.init]: {},
+  [Cmds.stat]: {
+    [ParamNames.file]: CommonArgs[ParamNames.file],
+  },
+  [Cmds.write]: {
+    [ParamNames.file]: CommonArgs[ParamNames.file],
+  },
+  [Cmds.modify]: {
+    [ParamNames.file]: CommonArgs[ParamNames.file],
+  },
+  [Cmds.build]: {
+    [ParamNames.file]: CommonArgs[ParamNames.file],
+  },
+  [Cmds.up]: {
+    [ParamNames.file]: CommonArgs[ParamNames.file],
+  },
+  [Cmds.down]: {
+    [ParamNames.file]: CommonArgs[ParamNames.file],
+  },
+  [Cmds.run]: {
+    [ParamNames.file]: CommonArgs[ParamNames.file],
+  },
+  [Cmds.workflow]: {
+    [ParamNames.file]: CommonArgs[ParamNames.file],
+  },
 };
 
 /**

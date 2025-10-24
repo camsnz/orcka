@@ -2,6 +2,8 @@
  * CLI utilities for orcka - banner, version, and usage display functions
  */
 
+import { Cmds } from "@/consts";
+
 import { Clout } from "./clout";
 
 // Build info - will be replaced during build
@@ -43,28 +45,28 @@ export function showMainUsage(): void {
 Usage: orcka [command] [options]
 
 Commands:
-  stat               Validate configuration, compute tags, and emit HCL
-  write              Generate docker-sha.hcl and compose overrides
-  modify             Modify docker-compose.yml with calculated tags
-  build              Build docker images using calculated tags
-  up                 Start services using docker compose
-  down               Stop and remove services, networks, and volumes
-  run                Assess, auto-build missing images, and start services
-  workflow           Run stat, checks, bake, and compose up as a single pipeline
+  ${Cmds.stat}               Validate configuration, compute tags, and emit HCL
+  ${Cmds.write}              Generate docker-sha.hcl and compose overrides
+  ${Cmds.modify}             Modify docker-compose.yml with calculated tags
+  ${Cmds.build}              Build docker images using calculated tags
+  ${Cmds.up}                 Start services using docker compose
+  ${Cmds.down}               Stop and remove services, networks, and volumes
+  ${Cmds.run}                Assess, auto-build missing images, and start services
+  ${Cmds.workflow}           Run ${Cmds.stat}, checks, bake, and compose ${Cmds.up} as a single pipeline
 
 Global Options:
   --help, -h   Show this help message
   --version, -v Show version information
 
 Examples:
-  orcka stat                     # Run validation and tag generation
-  orcka stat --file orcka.yml    # Stat a specific config file
-  orcka write                    # Write docker-sha.hcl and compose overrides
-  orcka build --target web       # Build specific target with calculated tags
-  orcka up                       # Start all services
-  orcka down --volumes           # Stop services and remove volumes
-  orcka run                      # Smart run: assess, build if needed, start
-  orcka workflow                 # Execute the cached-build workflow
+  orcka ${Cmds.stat}                     # Run validation and tag generation
+  orcka ${Cmds.stat} --file orcka.yml    # Stat a specific config file
+  orcka ${Cmds.write}                    # Write docker-sha.hcl and compose overrides
+  orcka ${Cmds.build} --target web       # Build specific target with calculated tags
+  orcka ${Cmds.up}                       # Start all services
+  orcka ${Cmds.down} --volumes           # Stop services and remove volumes
+  orcka ${Cmds.run}                      # Smart run: assess, build if needed, start
+  orcka ${Cmds.workflow}                 # Execute the cached-build workflow
 
 For command-specific help, use: orcka [command] --help
 `);

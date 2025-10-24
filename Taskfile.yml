@@ -169,3 +169,8 @@ tasks:
       - "pnpm run build"
       # - "cp bin/orcka.cjs ../../git/qcore/ci/cmd"
       - "cp bin/orcka.cjs test/fixtures/example-plain-app/node_modules/.bin/orcka"
+
+  run:
+    desc: ""
+    dir: "{{.TASKFILE_DIR}}"
+    cmd: "bin/orcka.cjs {{.CLI_ARGS}}"
