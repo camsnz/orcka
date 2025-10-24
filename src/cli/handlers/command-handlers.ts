@@ -38,7 +38,7 @@ export function parseAndValidateCommonOptions(result: Record<string, unknown>): 
  * Standard help text for stat command
  */
 export const STAT_HELP_TEXT = `
-Usage: orcka ${Cmds.stat} [options]
+Usage: orcka ${Cmds.status} [options]
 
 Validate the manifest, calculate deterministic tags, and write the HCL output.
 
@@ -51,12 +51,12 @@ Options:
   --help                               Show this help message.
 
 Examples:
-  orcka ${Cmds.stat}
-  orcka ${Cmds.stat} --file docker-sha.yml
-  orcka ${Cmds.stat} --dotfile services.dot
-  orcka ${Cmds.stat} --ascii
-  orcka ${Cmds.stat} --verbose
-  orcka ${Cmds.stat} --quiet
+  orcka ${Cmds.status}
+  orcka ${Cmds.status} --file docker-sha.yml
+  orcka ${Cmds.status} --dotfile services.dot
+  orcka ${Cmds.status} --ascii
+  orcka ${Cmds.status} --verbose
+  orcka ${Cmds.status} --quiet
 `;
 
 /**
@@ -176,7 +176,7 @@ export const RUN_HELP_TEXT = `
 Usage: orcka ${Cmds.run} [services...] [options]
 
 Intelligent workflow that assesses image availability and auto-builds missing images before starting services.
-Performs: ${Cmds.stat} → assess → ${Cmds.build} (if needed) → ${Cmds.up}.
+Performs: ${Cmds.status} → assess → ${Cmds.build} (if needed) → ${Cmds.up}.
 
 Positional Arguments:
   services                             List of services to run (optional, runs all services if not specified).

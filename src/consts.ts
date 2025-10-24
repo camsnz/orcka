@@ -1,6 +1,6 @@
 export const Cmds = {
   init: "init",
-  stat: "stat",
+  status: "status",
   write: "write",
   modify: "modify",
   build: "build",

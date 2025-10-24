@@ -27,7 +27,7 @@ export async function handleStatCommand(argv: string[], options: { invokedByDefa
     const logger = new Logger({ verbose, quiet });
 
     if (!quiet && options.invokedByDefault) {
-      logger.info(`Running default ${Cmds.stat} command. Use \`orcka ${Cmds.stat} --help\` for options.`);
+      logger.info(`Running default ${Cmds.status} command. Use \`orcka ${Cmds.status} --help\` for options.`);
     }
 
     const resolved = resolveConfigFile(fileArg, quiet);

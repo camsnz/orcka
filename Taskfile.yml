@@ -170,7 +170,7 @@ tasks:
       # - "cp bin/orcka.cjs ../../git/qcore/ci/cmd"
       - "cp bin/orcka.cjs test/fixtures/example-plain-app/node_modules/.bin/orcka"
 
-  run:
-    desc: ""
+  orcka:
+    desc: "Run the orcka CLI from bin/orcka.cjs"
     dir: "{{.TASKFILE_DIR}}"
-    cmd: "bin/orcka.cjs {{.CLI_ARGS}}"
+    cmd: "./bin/orcka.cjs {{.CLI_ARGS}}"

@@ -8,7 +8,7 @@ import type { CommandConfig } from "./arg-parser.js";
 import { CommonArgs } from "./arg-parser.js";
 
 export const StatCommandConfig: CommandConfig = {
-  name: Cmds.stat,
+  name: Cmds.status,
   args: {
     [ParamNames.file]: CommonArgs[ParamNames.file],
     [ParamNames.help]: CommonArgs[ParamNames.help],
@@ -38,12 +38,12 @@ export const StatCommandConfig: CommandConfig = {
     },
   },
   examples: [
-    `orcka ${Cmds.stat}`,
-    `orcka ${Cmds.stat} --file docker-sha.yml`,
-    `orcka ${Cmds.stat} --dotfile services.dot`,
-    `orcka ${Cmds.stat} --ascii`,
-    `orcka ${Cmds.stat} --verbose`,
-    `orcka ${Cmds.stat} --quiet`,
+    `orcka ${Cmds.status}`,
+    `orcka ${Cmds.status} --file docker-sha.yml`,
+    `orcka ${Cmds.status} --dotfile services.dot`,
+    `orcka ${Cmds.status} --ascii`,
+    `orcka ${Cmds.status} --verbose`,
+    `orcka ${Cmds.status} --quiet`,
   ],
 };
 
