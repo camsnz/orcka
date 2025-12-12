@@ -1,9 +1,6 @@
 use crate::model::{scan_directory, FileSystemNode};
-use fuzzy_matcher::skim::SkimMatcherV2;
-use fuzzy_matcher::FuzzyMatcher;
-use ratatui::style::{Color, Modifier, Style};
-use ratatui::text::Span;
-use ratatui::widgets::{ListState};
+use crate::tree::{NodeStyle, TreeAction, TreeCallbacks, TreeState};
+use ratatui::style::Color;
 use std::path::PathBuf;
 
 pub enum InputMode {
@@ -11,199 +8,106 @@ pub enum InputMode {
     Search,
 }
 
-#[derive(Clone)]
-pub enum NodeItem {
-    ParentDir,
-    Node(Vec<usize>),
-}
-
 pub struct App {
     pub current_path: PathBuf,
-    pub root: FileSystemNode,
+    pub tree_state: TreeState<FileSystemNode>,
     pub show_all: bool,
-    pub state: ListState,
-    // (display_name_spans, is_docker, contains_docker, depth)
-    pub flat_list: Vec<(Vec<Span<'static>>, bool, bool, usize)>,
-    pub visible_items: Vec<NodeItem>,
     pub input_mode: InputMode,
-    pub search_query: String,
-    pub matcher: SkimMatcherV2,
-    pub jump_stack: Option<usize>, // Track where we jumped from
 }
 
 impl App {
     pub fn new(path: PathBuf) -> Self {
         let root = scan_directory(&path).unwrap_or_else(|_| FileSystemNode::new(path.clone(), true));
+        let tree_state = TreeState::new(root);
+        
         let mut app = Self {
             current_path: path,
-            root,
+            tree_state,
             show_all: false,
-            state: ListState::default(),
-            flat_list: Vec::new(),
-            visible_items: Vec::new(),
             input_mode: InputMode::Normal,
-            search_query: String::new(),
-            matcher: SkimMatcherV2::default(),
-            jump_stack: None,
         };
-        app.update_view();
-        if !app.visible_items.is_empty() {
-            app.state.select(Some(0));
-        }
+        app.tree_state.update_view(&app.clone_callbacks());
         app
     }
 
-    pub fn update_view(&mut self) {
-        self.visible_items.clear();
-        self.flat_list.clear();
-        
-        // Add parent directory entry ("..")
-        self.visible_items.push(NodeItem::ParentDir);
-        self.flat_list.push((
-            vec![Span::raw("  ▲ ..".to_string())],
-            false,
-            false,
-            0,
-        ));
-        
-        compute_visible(
-            &self.root,
-            vec![],
-            0,
-            &mut self.visible_items,
-            &mut self.flat_list,
-            self.show_all,
-            &self.search_query,
-            &self.matcher,
-        );
+    // Helper to create a callbacks reference (since we need &self for callbacks but &mut self for tree_state)
+    fn clone_callbacks(&self) -> AppCallbacks {
+        AppCallbacks {
+            show_all: self.show_all,
+        }
     }
 
-    pub fn get_node_mut(&mut self, path: &[usize]) -> Option<&mut FileSystemNode> {
-        let mut current = &mut self.root;
-        for &idx in path {
-            if idx >= current.children.len() {
-                return None;
+    pub fn update_view(&mut self) {
+        let callbacks = self.clone_callbacks();
+        self.tree_state.update_view(&callbacks);
+    }
+
+    pub fn next(&mut self) {
+        self.tree_state.next();
+    }
+
+    pub fn previous(&mut self) {
+        self.tree_state.previous();
+    }
+
+    pub fn expand(&mut self) {
+        // Need mutable access to both tree_state and callbacks logic
+        // First, check if we need lazy loading
+        if let Some(crate::tree::TreeItem::Node(path)) = self.tree_state.selected_item().cloned() {
+            if let Some(node) = self.tree_state.get_node_mut(&path) {
+                // Lazy load services for compose files
+                if !node.is_dir && node.is_docker_related && !node.services_loaded {
+                    node.load_services();
+                }
             }
-            current = &mut current.children[idx];
         }
-        Some(current)
+        
+        let callbacks = self.clone_callbacks();
+        // Use a local struct that implements TreeCallbacks for the expand call
+        let mut expand_callbacks = ExpandCallbacks { inner: callbacks };
+        self.tree_state.expand(&mut expand_callbacks);
+    }
+
+    pub fn collapse(&mut self) {
+        let callbacks = self.clone_callbacks();
+        self.tree_state.collapse(&callbacks);
     }
 
     pub fn enter(&mut self) {
-        if let Some(selected) = self.state.selected() {
-            match self.visible_items.get(selected).cloned() {
-                Some(NodeItem::ParentDir) => {
-                    // Navigate to parent directory
+        // Handle enter based on current selection
+        if let Some(item) = self.tree_state.selected_item().cloned() {
+            match item {
+                crate::tree::TreeItem::ParentDir => {
                     if let Some(parent) = self.current_path.parent() {
                         let parent_path = parent.to_path_buf();
                         if let Ok(new_root) = scan_directory(&parent_path) {
                             self.current_path = parent_path;
-                            self.root = new_root;
+                            self.tree_state.set_root(new_root);
                             self.update_view();
-                            self.state.select(Some(0));
+                            self.tree_state.list_state.select(Some(0));
                         }
                     }
                 }
-                Some(NodeItem::Node(path)) => {
+                crate::tree::TreeItem::Node(path) => {
                     // Check if it's a directory
-                    if let Some(node) = self.get_node_ref(&path) {
-                        if node.is_dir {
-                            // Navigate into this directory
+                    let should_navigate = if let Some(node) = self.tree_state.get_node(&path) {
+                        node.is_dir
+                    } else {
+                        false
+                    };
+                    
+                    if should_navigate {
+                        if let Some(node) = self.tree_state.get_node(&path) {
                             let new_path = node.path.clone();
                             if let Ok(new_root) = scan_directory(&new_path) {
                                 self.current_path = new_path;
-                                self.root = new_root;
+                                self.tree_state.set_root(new_root);
                                 self.update_view();
-                                self.state.select(Some(0));
+                                self.tree_state.list_state.select(Some(0));
                             }
                         }
                     }
                 }
-                None => {}
-            }
-        }
-    }
-
-    pub fn get_node_ref(&self, path: &[usize]) -> Option<&FileSystemNode> {
-        let mut current = &self.root;
-        for &idx in path {
-            if idx >= current.children.len() {
-                return None;
-            }
-            current = &current.children[idx];
-        }
-        Some(current)
-    }
-
-    pub fn expand(&mut self) {
-        // If we have a jump stack and we are at the parent (implied), pop check?
-        // Logic: specific requirement "An immediate <right> after this would move back to the prior selection."
-        // Meaning if I haven't moved since the jump.
-        // But "immediate" implies sequence. Left -> Right.
-        
-        if let Some(jump_target) = self.jump_stack {
-            // Restore selection
-            self.state.select(Some(jump_target));
-            self.jump_stack = None;
-            return;
-        }
-
-        if let Some(selected) = self.state.selected() {
-            if let Some(NodeItem::Node(path)) = self.visible_items.get(selected).cloned() {
-                if let Some(node) = self.get_node_mut(&path) {
-                    // If file, load services
-                     if !node.is_dir && node.is_docker_related && !node.services_loaded {
-                        node.load_services();
-                    }
-                    
-                    if (node.is_dir || !node.children.is_empty()) && !node.expanded {
-                        node.expanded = true;
-                        self.update_view();
-                    }
-                }
-            }
-        }
-    }
-
-    pub fn collapse(&mut self) {
-        if let Some(selected) = self.state.selected() {
-            // Logic: 
-            // 1. If currently expanded, collapse.
-            // 2. If already collapsed, Jump to Parent.
-            
-            let mut jump_target = None;
-            
-            if let Some(NodeItem::Node(path)) = self.visible_items.get(selected).cloned() {
-                if let Some(node) = self.get_node_mut(&path) {
-                    if (node.is_dir || !node.children.is_empty()) && node.expanded {
-                        node.expanded = false;
-                        self.update_view();
-                        self.jump_stack = None; // Reset stack on explicit action
-                        return;
-                    }
-                }
-                
-                // If we are here, it wasn't expanded. Try to jump to parent.
-                // Current path: [0, 1, 2]. Parent path: [0, 1].
-                if path.len() > 1 {
-                    let parent_path = path[..path.len()-1].to_vec();
-                    // Find index of parent_path in visible_nodes
-                     for (i, item) in self.visible_items.iter().enumerate() {
-                        if let NodeItem::Node(p) = item {
-                            if *p == parent_path {
-                                jump_target = Some(i);
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-            
-            if let Some(idx) = jump_target {
-                self.jump_stack = Some(selected); // Save where we came from
-                self.state.select(Some(idx));
-            } else {
-                self.jump_stack = None;
             }
         }
     }
@@ -213,134 +117,105 @@ impl App {
         self.update_view();
     }
 
-    pub fn next(&mut self) {
-        self.jump_stack = None; // Moving clears jump history
-        let i = match self.state.selected() {
-            Some(i) => {
-                if i >= self.visible_items.len().saturating_sub(1) {
-                    0
-                } else {
-                    i + 1
-                }
-            }
-            None => 0,
-        };
-        self.state.select(Some(i));
+    /// Get the search query for display
+    pub fn search_query(&self) -> &str {
+        &self.tree_state.search_query
     }
 
-    pub fn previous(&mut self) {
-        self.jump_stack = None; // Moving clears jump history
-        let i = match self.state.selected() {
-            Some(i) => {
-                if i == 0 {
-                    if !self.visible_items.is_empty() {
-                        self.visible_items.len() - 1
-                    } else {
-                        0
-                    }
-                } else {
-                    i - 1
-                }
-            }
-            None => 0,
-        };
-        self.state.select(Some(i));
+    /// Push a character to the search query
+    pub fn search_push(&mut self, c: char) {
+        self.tree_state.search_query.push(c);
+        self.update_view();
+    }
+
+    /// Pop a character from the search query
+    pub fn search_pop(&mut self) {
+        self.tree_state.search_query.pop();
+        self.update_view();
+    }
+
+    /// Clear the search query
+    pub fn search_clear(&mut self) {
+        self.tree_state.search_query.clear();
+        self.update_view();
     }
 }
 
-fn compute_visible(
-    node: &FileSystemNode,
-    path: Vec<usize>,
-    depth: usize,
-    visible_items: &mut Vec<NodeItem>,
-    flat_list: &mut Vec<(Vec<Span<'static>>, bool, bool, usize)>,
+/// Callbacks struct for tree operations (separates borrow of callbacks data from tree_state)
+#[derive(Clone)]
+struct AppCallbacks {
     show_all: bool,
-    search_query: &str,
-    matcher: &SkimMatcherV2,
-) {
-    let interesting = node.is_docker_related || node.contains_docker_related;
-    if !show_all && !interesting {
-        // Exception: If node is a Service, always show it if parent is expanded?
-        // Service nodes have is_docker_related=true.
-        // Wait, if parent is visible, children are processed.
+}
+
+impl TreeCallbacks<FileSystemNode> for AppCallbacks {
+    fn on_enter(&mut self, _path: &[usize]) -> TreeAction {
+        // Handled in App::enter() directly due to borrowing constraints
+        TreeAction::None
     }
 
-    let mut matches = true;
-    let mut indices = Vec::new();
-    if !search_query.is_empty() {
-        if let Some((_score, idxs)) = matcher.fuzzy_indices(&node.name, search_query) {
-            indices = idxs;
-        } else {
-            matches = false;
-        }
+    fn on_navigate_parent(&mut self) -> TreeAction {
+        // Handled in App::enter() directly due to borrowing constraints
+        TreeAction::None
     }
 
-    if matches {
-        visible_items.push(NodeItem::Node(path.clone()));
-        let indent = "  ".repeat(depth);
-        let prefix = if node.is_dir || (!node.children.is_empty() && node.is_service) || (node.is_docker_related && !node.is_dir && (node.services_loaded || node.name.contains("compose"))) {
-             // Show arrow for dirs, or services that have children (unlikely), or dockefiles that can extend? 
-             // Logic: Show arrow if it has children OR if it CAN have children (compose file)
-             // Simpler: Show arrow if expanded or children > 0?
-             // But valid compose file might not have been loaded yet.
-             // We use expanded state.
-             if node.expanded { "▼ " } else if node.is_dir || (!node.children.is_empty()) || (node.is_docker_related && !node.is_service && !node.is_dir) { "▶ " } else { "  " }
+    fn on_before_expand(&mut self, _path: &[usize]) {
+        // Handled in App::expand() directly due to borrowing constraints
+    }
+
+    fn node_style(&self, node: &FileSystemNode, _path: &[usize]) -> NodeStyle {
+        let fg_color = if node.is_docker_related {
+            Some(Color::Blue)
         } else {
-            "  "
+            None
         };
-        // Fix logic: Only files that are compose-like can expand. 
-        // We'll trust `node.load_services()` logic. 
-        
-        let mut spans = Vec::new();
-        spans.push(Span::raw(format!("{}{}", indent, prefix)));
 
-        if indices.is_empty() {
-            spans.push(Span::raw(node.name.clone()));
+        let secondary_style = node.contains_docker_related;
+
+        let suffix_label = if node.is_service {
+            Some(("(Service)".to_string(), Color::Yellow))
         } else {
-            let name = &node.name;
-            let mut last_idx = 0;
-            for idx in indices {
-                if idx > last_idx {
-                    spans.push(Span::raw(name[last_idx..idx].to_string()));
-                }
-                spans.push(Span::styled(
-                    name[idx..idx + 1].to_string(),
-                    Style::default().fg(Color::Red).add_modifier(Modifier::BOLD),
-                ));
-                last_idx = idx + 1;
-            }
-            if last_idx < name.len() {
-                spans.push(Span::raw(name[last_idx..].to_string()));
-            }
-        }
-        
-        // Add (Service) tag?
-        if node.is_service {
-             spans.push(Span::styled(" (Service)", Style::default().fg(Color::Yellow)));
-        }
+            None
+        };
 
-        flat_list.push((
-            spans,
-            node.is_docker_related,
-            node.contains_docker_related,
-            depth,
-        ));
+        NodeStyle {
+            fg_color,
+            secondary_style,
+            suffix_label,
+        }
     }
 
-    if (node.is_dir || !node.children.is_empty()) && node.expanded {
-        for (i, child) in node.children.iter().enumerate() {
-            let mut new_path = path.clone();
-            new_path.push(i);
-            compute_visible(
-                child,
-                new_path,
-                depth + 1,
-                visible_items,
-                flat_list,
-                show_all,
-                search_query,
-                matcher,
-            );
+    fn should_show(&self, node: &FileSystemNode, _path: &[usize]) -> bool {
+        if self.show_all {
+            return true;
         }
+        // Show if docker-related or contains docker-related items
+        node.is_docker_related || node.contains_docker_related || node.is_service
+    }
+}
+
+/// Wrapper for expand callbacks (needs mutable reference)
+struct ExpandCallbacks {
+    inner: AppCallbacks,
+}
+
+impl TreeCallbacks<FileSystemNode> for ExpandCallbacks {
+    fn on_enter(&mut self, path: &[usize]) -> TreeAction {
+        self.inner.on_enter(path)
+    }
+
+    fn on_navigate_parent(&mut self) -> TreeAction {
+        self.inner.on_navigate_parent()
+    }
+
+    fn on_before_expand(&mut self, _path: &[usize]) {
+        // Lazy loading is handled in App::expand() before calling tree_state.expand()
+    }
+
+    fn node_style(&self, node: &FileSystemNode, path: &[usize]) -> NodeStyle {
+        self.inner.node_style(node, path)
+    }
+
+    fn should_show(&self, node: &FileSystemNode, path: &[usize]) -> bool {
+        self.inner.should_show(node, path)
     }
 }

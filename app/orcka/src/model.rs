@@ -123,6 +123,37 @@ impl FileSystemNode {
     }
 }
 
+// Implement TreeNode trait for use with generic tree component
+use crate::tree::TreeNode;
+
+impl TreeNode for FileSystemNode {
+    fn name(&self) -> &str {
+        &self.name
+    }
+
+    fn is_expandable(&self) -> bool {
+        // Directories can always expand
+        // Docker-related files (compose) can expand to show services
+        self.is_dir || (self.is_docker_related && !self.is_service)
+    }
+
+    fn is_expanded(&self) -> bool {
+        self.expanded
+    }
+
+    fn set_expanded(&mut self, expanded: bool) {
+        self.expanded = expanded;
+    }
+
+    fn children(&self) -> &[Self] {
+        &self.children
+    }
+
+    fn children_mut(&mut self) -> &mut Vec<Self> {
+        &mut self.children
+    }
+}
+
 pub fn scan_directory(path: &Path) -> io::Result<FileSystemNode> {
     let mut root = FileSystemNode::new(path.to_path_buf(), true);
 

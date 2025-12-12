@@ -1,5 +1,6 @@
 mod app;
 mod model;
+mod tree;
 mod ui;
 
 use crate::app::{App, InputMode};
@@ -69,16 +70,13 @@ fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App) -> io::Result<
                         }
                         KeyCode::Esc => {
                             app.input_mode = InputMode::Normal;
-                            app.search_query.clear();
-                            app.update_view();
+                            app.search_clear();
                         }
                         KeyCode::Backspace => {
-                            app.search_query.pop();
-                            app.update_view();
+                            app.search_pop();
                         }
                         KeyCode::Char(c) => {
-                            app.search_query.push(c);
-                            app.update_view();
+                            app.search_push(c);
                         }
                         _ => {}
                     }
