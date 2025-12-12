@@ -24,6 +24,7 @@ use fuzzy_matcher::skim::SkimMatcherV2;
 
 #[derive(Debug, Clone)]
 struct FileSystemNode {
+    #[allow(dead_code)]
     path: PathBuf,
     name: String,
     is_dir: bool,
@@ -84,7 +85,7 @@ fn scan_directory(path: &Path) -> io::Result<FileSystemNode> {
                 let path = entry.path();
                 let is_dir = path.is_dir();
                 
-                let mut child = if is_dir {
+                let child = if is_dir {
                     scan_directory(&path)?
                 } else {
                     FileSystemNode::new(path, false)
@@ -154,96 +155,21 @@ impl App {
         self.flat_list.clear();
         
         let root = &self.root;
+        let show_all = self.show_all;
+        let search_query = &self.search_query;
+        let matcher = &self.matcher;
+
         for (i, child) in root.children.iter().enumerate() {
-             self.compute_visible(child, vec![i], 0);
-        }
-    }
-
-    fn compute_visible(
-        &mut self,
-        node: &FileSystemNode,
-        path: Vec<usize>,
-        depth: usize,
-    ) {
-        // Docker visibility check
-        let interesting = node.is_docker_related || node.contains_docker_related;
-        if !self.show_all && !interesting {
-            // However, if searching, we might want to search everything?
-            // "Displaying non-docker files and folders will also display hidden files and folders"
-            // "Fuzzy filtering... further filter".
-            // Implementation: Filter applies to the CURRENT display set.
-            return;
-        }
-
-        // Search check
-        let mut matches = true;
-        let mut indices = Vec::new();
-        if !self.search_query.is_empty() {
-            if let Some((_score, idxs)) = self.matcher.fuzzy_indices(&node.name, &self.search_query) {
-                indices = idxs;
-            } else {
-                matches = false;
-            }
-        }
-
-        if matches {
-            self.visible_paths.push(path.clone());
-            let indent = "  ".repeat(depth);
-            let prefix = if node.is_dir { 
-                if node.expanded { "▼ " } else { "▶ " }
-            } else { 
-                "  " 
-            };
-            
-            // Build spans
-            // Indent + Prefix + Name (with highlights)
-            let mut spans = Vec::new();
-            spans.push(Span::raw(format!("{}{}", indent, prefix)));
-            
-            if indices.is_empty() {
-                spans.push(Span::raw(node.name.clone()));
-            } else {
-                let name = &node.name;
-                let mut last_idx = 0;
-                for idx in indices {
-                    if idx > last_idx {
-                        spans.push(Span::raw(name[last_idx..idx].to_string()));
-                    }
-                    spans.push(Span::styled(
-                        name[idx..idx+1].to_string(),
-                        Style::default().fg(Color::Red).add_modifier(Modifier::BOLD)
-                    ));
-                    last_idx = idx + 1;
-                }
-                if last_idx < name.len() {
-                    spans.push(Span::raw(name[last_idx..].to_string()));
-                }
-            }
-
-            self.flat_list.push((spans, node.is_docker_related, node.contains_docker_related, depth));
-        }
-
-        // Recurse if expanded
-        // NOTE: If searching, should we implicitly expand? 
-        // "each keystroke will further filter which files are displayed".
-        // Usually file tree search filters strict matches.
-        // If I search "foo", and "foo" is inside a collapsed folder, should it show?
-        // Requirement: "user can navigate... expand folders...".
-        // If search filters out the parent folder because it doesn't match query, then children won't be reached?
-        // Or does search matching apply recursively?
-        // Simplest interpretation: Filter the *visible* list.
-        // Better interpretation: Show any file matching query, showing its parents too.
-        // Given complexity, I'll stick to: Standard tree behavior + filtering visible nodes.
-        // If a folder doesn't match the query, but its child does... standard file explorers usually show the path.
-        // But for "fuzzy filtering... displayed", matching the current view is safest for TUI.
-        // I will recurse if expanded.
-        
-        if node.is_dir && node.expanded {
-            for (i, child) in node.children.iter().enumerate() {
-                let mut new_path = path.clone();
-                new_path.push(i);
-                self.compute_visible(child, new_path, depth + 1);
-            }
+             compute_visible(
+                child, 
+                vec![i], 
+                0, 
+                &mut self.visible_paths, 
+                &mut self.flat_list, 
+                show_all, 
+                search_query, 
+                matcher
+            );
         }
     }
 
@@ -281,11 +207,6 @@ impl App {
                     if node.is_dir && node.expanded {
                         node.expanded = false;
                         self.update_view();
-                    } else {
-                        // Go to parent?
-                        // If strict tree behavior, left on a file or collapsed dir goes to parent.
-                        // I can implement this by looking at `path` len.
-                        // For now, toggle is sufficient or just collapse.
                     }
                 }
             }
@@ -330,6 +251,78 @@ impl App {
     }
 }
 
+fn compute_visible(
+    node: &FileSystemNode,
+    path: Vec<usize>,
+    depth: usize,
+    visible_paths: &mut Vec<Vec<usize>>,
+    flat_list: &mut Vec<(Vec<Span<'static>>, bool, bool, usize)>,
+    show_all: bool,
+    search_query: &str,
+    matcher: &SkimMatcherV2,
+) {
+    // Docker visibility check
+    let interesting = node.is_docker_related || node.contains_docker_related;
+    if !show_all && !interesting {
+        return;
+    }
+
+    // Search check
+    let mut matches = true;
+    let mut indices = Vec::new();
+    if !search_query.is_empty() {
+        if let Some((_score, idxs)) = matcher.fuzzy_indices(&node.name, search_query) {
+            indices = idxs;
+        } else {
+            matches = false;
+        }
+    }
+
+    if matches {
+        visible_paths.push(path.clone());
+        let indent = "  ".repeat(depth);
+        let prefix = if node.is_dir { 
+            if node.expanded { "▼ " } else { "▶ " }
+        } else { 
+            "  " 
+        };
+        
+        // Build spans
+        let mut spans = Vec::new();
+        spans.push(Span::raw(format!("{}{}", indent, prefix)));
+        
+        if indices.is_empty() {
+            spans.push(Span::raw(node.name.clone()));
+        } else {
+            let name = &node.name;
+            let mut last_idx = 0;
+            for idx in indices {
+                if idx > last_idx {
+                    spans.push(Span::raw(name[last_idx..idx].to_string()));
+                }
+                spans.push(Span::styled(
+                    name[idx..idx+1].to_string(),
+                    Style::default().fg(Color::Red).add_modifier(Modifier::BOLD)
+                ));
+                last_idx = idx + 1;
+            }
+            if last_idx < name.len() {
+                spans.push(Span::raw(name[last_idx..].to_string()));
+            }
+        }
+
+        flat_list.push((spans, node.is_docker_related, node.contains_docker_related, depth));
+    }
+
+    if node.is_dir && node.expanded {
+        for (i, child) in node.children.iter().enumerate() {
+            let mut new_path = path.clone();
+            new_path.push(i);
+            compute_visible(child, new_path, depth + 1, visible_paths, flat_list, show_all, search_query, matcher);
+        }
+    }
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     enable_raw_mode()?;
     let mut stdout = io::stdout();
@@ -363,44 +356,39 @@ fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App) -> io::Result<
         terminal.draw(|f| ui(f, app))?;
 
         if let Event::Key(key) = event::read()? {
-            match app.input_mode {
-                InputMode::Normal => match key.code {
-                    KeyCode::Char('q') => return Ok(()),
-                    KeyCode::Char('h') => app.toggle_hidden(),
-                    KeyCode::Down | KeyCode::Char('j') => app.next(),
-                    KeyCode::Up | KeyCode::Char('k') => app.previous(),
-                    KeyCode::Right | KeyCode::Char('l') => app.expand(),
-                    KeyCode::Left | KeyCode::Char('h') if key.code != KeyCode::Char('h') => app.collapse(), // careful, 'h' is toggle
-                    // Wait, 'h' is toggle hidden.
-                    // Vim keybindings: h=left, j=down, k=up, l=right.
-                    // If 'h' is toggle hidden, it conflicts with vim left.
-                    // The prompt says "user can show/hide non-docker files with h."
-                    // So 'h' MUST be toggle hidden. I will remove vim 'h' for left.
-                    // Left Arrow works.
-                    KeyCode::Left => app.collapse(),
-                    KeyCode::Char('/') => {
-                        app.input_mode = InputMode::Search;
+            if key.kind == KeyEventKind::Press {
+                match app.input_mode {
+                    InputMode::Normal => match key.code {
+                        KeyCode::Char('q') => return Ok(()),
+                        KeyCode::Char('h') => app.toggle_hidden(),
+                        KeyCode::Down | KeyCode::Char('j') => app.next(),
+                        KeyCode::Up | KeyCode::Char('k') => app.previous(),
+                        KeyCode::Right | KeyCode::Char('l') => app.expand(),
+                        KeyCode::Left => app.collapse(),
+                        KeyCode::Char('/') => {
+                            app.input_mode = InputMode::Search;
+                        }
+                        _ => {}
+                    },
+                    InputMode::Search => match key.code {
+                        KeyCode::Enter => {
+                             app.input_mode = InputMode::Normal;
+                        }
+                        KeyCode::Esc => {
+                            app.input_mode = InputMode::Normal;
+                            app.search_query.clear();
+                            app.update_view();
+                        }
+                        KeyCode::Backspace => {
+                            app.search_query.pop();
+                            app.update_view();
+                        }
+                        KeyCode::Char(c) => {
+                            app.search_query.push(c);
+                            app.update_view();
+                        }
+                        _ => {}
                     }
-                    _ => {}
-                },
-                InputMode::Search => match key.code {
-                    KeyCode::Enter => {
-                         app.input_mode = InputMode::Normal;
-                    }
-                    KeyCode::Esc => {
-                        app.input_mode = InputMode::Normal;
-                        app.search_query.clear();
-                        app.update_view();
-                    }
-                    KeyCode::Backspace => {
-                        app.search_query.pop();
-                        app.update_view();
-                    }
-                    KeyCode::Char(c) => {
-                        app.search_query.push(c);
-                        app.update_view();
-                    }
-                    _ => {}
                 }
             }
         }
@@ -417,7 +405,7 @@ fn ui(f: &mut Frame, app: &mut App) {
             ]
             .as_ref(),
         )
-        .split(f.size());
+        .split(f.area());
 
     let items: Vec<ListItem> = app.flat_list.iter().map(|(spans, is_docker, contains_docker, _depth)| {
         let mut style = Style::default();
