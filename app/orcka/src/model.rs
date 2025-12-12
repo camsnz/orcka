@@ -133,7 +133,7 @@ pub fn scan_directory(path: &Path) -> io::Result<FileSystemNode> {
                 let path = entry.path();
                 let is_dir = path.is_dir();
 
-                let mut child = if is_dir {
+                let child = if is_dir {
                     scan_directory(&path)?
                 } else {
                     FileSystemNode::new(path, false)

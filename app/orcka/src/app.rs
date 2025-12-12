@@ -4,13 +4,14 @@ use fuzzy_matcher::FuzzyMatcher;
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::Span;
 use ratatui::widgets::{ListState};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 pub enum InputMode {
     Normal,
     Search,
 }
 
+#[derive(Clone)]
 pub enum NodeItem {
     ParentDir,
     Node(Vec<usize>),
@@ -51,7 +52,89 @@ impl App {
         }
         app
     }
-// ...
+
+    pub fn update_view(&mut self) {
+        self.visible_items.clear();
+        self.flat_list.clear();
+        
+        // Add parent directory entry ("..")
+        self.visible_items.push(NodeItem::ParentDir);
+        self.flat_list.push((
+            vec![Span::raw("  ▲ ..".to_string())],
+            false,
+            false,
+            0,
+        ));
+        
+        compute_visible(
+            &self.root,
+            vec![],
+            0,
+            &mut self.visible_items,
+            &mut self.flat_list,
+            self.show_all,
+            &self.search_query,
+            &self.matcher,
+        );
+    }
+
+    pub fn get_node_mut(&mut self, path: &[usize]) -> Option<&mut FileSystemNode> {
+        let mut current = &mut self.root;
+        for &idx in path {
+            if idx >= current.children.len() {
+                return None;
+            }
+            current = &mut current.children[idx];
+        }
+        Some(current)
+    }
+
+    pub fn enter(&mut self) {
+        if let Some(selected) = self.state.selected() {
+            match self.visible_items.get(selected).cloned() {
+                Some(NodeItem::ParentDir) => {
+                    // Navigate to parent directory
+                    if let Some(parent) = self.current_path.parent() {
+                        let parent_path = parent.to_path_buf();
+                        if let Ok(new_root) = scan_directory(&parent_path) {
+                            self.current_path = parent_path;
+                            self.root = new_root;
+                            self.update_view();
+                            self.state.select(Some(0));
+                        }
+                    }
+                }
+                Some(NodeItem::Node(path)) => {
+                    // Check if it's a directory
+                    if let Some(node) = self.get_node_ref(&path) {
+                        if node.is_dir {
+                            // Navigate into this directory
+                            let new_path = node.path.clone();
+                            if let Ok(new_root) = scan_directory(&new_path) {
+                                self.current_path = new_path;
+                                self.root = new_root;
+                                self.update_view();
+                                self.state.select(Some(0));
+                            }
+                        }
+                    }
+                }
+                None => {}
+            }
+        }
+    }
+
+    pub fn get_node_ref(&self, path: &[usize]) -> Option<&FileSystemNode> {
+        let mut current = &self.root;
+        for &idx in path {
+            if idx >= current.children.len() {
+                return None;
+            }
+            current = &current.children[idx];
+        }
+        Some(current)
+    }
+
     pub fn expand(&mut self) {
         // If we have a jump stack and we are at the parent (implied), pop check?
         // Logic: specific requirement "An immediate <right> after this would move back to the prior selection."
@@ -133,11 +216,22 @@ impl App {
     pub fn next(&mut self) {
         self.jump_stack = None; // Moving clears jump history
         let i = match self.state.selected() {
-// ...
+            Some(i) => {
+                if i >= self.visible_items.len().saturating_sub(1) {
+                    0
+                } else {
+                    i + 1
+                }
+            }
+            None => 0,
+        };
+        self.state.select(Some(i));
+    }
+
     pub fn previous(&mut self) {
         self.jump_stack = None; // Moving clears jump history
         let i = match self.state.selected() {
-
+            Some(i) => {
                 if i == 0 {
                     if !self.visible_items.is_empty() {
                         self.visible_items.len() - 1

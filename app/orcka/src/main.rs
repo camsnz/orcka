@@ -3,7 +3,6 @@ mod model;
 mod ui;
 
 use crate::app::{App, InputMode};
-use crate::model::scan_directory;
 use crate::ui::ui;
 use crossterm::{
     event::{self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEventKind},
@@ -25,8 +24,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut terminal = Terminal::new(backend)?;
 
     let current_dir = std::env::current_dir()?;
-    let root = scan_directory(&current_dir)?;
-    let mut app = App::new(root);
+    let mut app = App::new(current_dir);
 
     let res = run_app(&mut terminal, &mut app);
 
