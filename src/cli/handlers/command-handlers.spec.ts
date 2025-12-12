@@ -11,6 +11,7 @@ import {
   MODIFY_HELP_TEXT,
   parseAndValidateCommonOptions,
   parseCommandArguments,
+  STATUS_HELP_TEXT,
   STAT_HELP_TEXT,
   WORKFLOW_HELP_TEXT,
   WRITE_HELP_TEXT,
@@ -119,6 +120,12 @@ describe("command-handlers", () => {
   });
 
   describe("help text constants", () => {
+    it("should contain status help text", () => {
+      expect(STATUS_HELP_TEXT).toContain(`Usage: orcka ${Cmds.status}`);
+      expect(STATUS_HELP_TEXT).toContain("Scan the workspace");
+      expect(STATUS_HELP_TEXT).toContain("Examples:");
+    });
+
     it("should contain stat help text", () => {
       expect(STAT_HELP_TEXT).toContain(`Usage: orcka ${Cmds.stat}`);
       expect(STAT_HELP_TEXT).toContain("--file <path>");

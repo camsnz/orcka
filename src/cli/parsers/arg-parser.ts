@@ -188,9 +188,10 @@ export const CommonArgs: CommonArgs = {
 
 export const ParamDefinitionsForCmd: Record<Cmd, Partial<Record<ParamName, ArgDefinition>>> = {
   [Cmds.init]: {},
-  [Cmds.status]: {
+  [Cmds.stat]: {
     [ParamNames.file]: CommonArgs[ParamNames.file],
   },
+  [Cmds.scan]: {},
   [Cmds.write]: {
     [ParamNames.file]: CommonArgs[ParamNames.file],
   },

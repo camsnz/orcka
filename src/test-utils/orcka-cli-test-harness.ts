@@ -52,6 +52,7 @@ export function setupOrckaTestHarness() {
     const handleCommandHelp = vi.fn();
 
     const STAT_HELP_TEXT = "help:stat";
+    const STATUS_HELP_TEXT = "help:status";
     const WRITE_HELP_TEXT = "help:write";
     const MODIFY_HELP_TEXT = "help:modify";
     const BUILD_HELP_TEXT = "help:build";
@@ -59,6 +60,7 @@ export function setupOrckaTestHarness() {
 
     vi.doMock("@/cli/handlers/command-handlers.js", () => ({
       STAT_HELP_TEXT,
+      STATUS_HELP_TEXT,
       WRITE_HELP_TEXT,
       MODIFY_HELP_TEXT,
       BUILD_HELP_TEXT,
@@ -66,6 +68,16 @@ export function setupOrckaTestHarness() {
       handleCommandHelp,
       parseCommandArguments: parseArgumentsMock,
       parseAndValidateCommonOptions,
+    }));
+
+    const scanProjectStatus = vi.fn().mockResolvedValue({
+      rootDir: process.cwd(),
+      orckaConfigs: [],
+      composeFiles: [],
+      bakeFiles: [],
+    });
+    vi.doMock("@/status/status-scanner.js", () => ({
+      scanProjectStatus,
     }));
 
     const calculateDockerSha = vi.fn();
@@ -192,7 +204,9 @@ export function setupOrckaTestHarness() {
         parseArgumentsMock,
         parseAndValidateCommonOptions,
         handleCommandHelp,
+        STATUS_HELP_TEXT,
         calculateDockerSha,
+        scanProjectStatus,
         createStatResult,
         ConfigDiscovery,
         configDiscoveryInstance,

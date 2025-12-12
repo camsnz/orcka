@@ -60,10 +60,10 @@ describe("cli-utilities", () => {
       const usageText = calls.join(" ");
 
       expect(usageText).toContain(Cmds.stat);
+      expect(usageText).toContain(Cmds.status);
       expect(usageText).toContain(Cmds.write);
       expect(usageText).toContain(Cmds.modify);
       expect(usageText).toContain(Cmds.build);
-      expect(usageText).toContain(Cmds.write);
       expect(usageText).toContain(Cmds.workflow);
     });
 
@@ -84,9 +84,9 @@ describe("cli-utilities", () => {
       const usageText = calls.join(" ");
 
       expect(usageText).toContain(`orcka ${Cmds.stat}`);
+      expect(usageText).toContain(`orcka ${Cmds.status}`);
       expect(usageText).toContain(`orcka ${Cmds.write}`);
       expect(usageText).toContain(`orcka ${Cmds.build}`);
-      expect(usageText).toContain(`orcka ${Cmds.write}`);
       expect(usageText).toContain(`orcka ${Cmds.workflow}`);
     });
 

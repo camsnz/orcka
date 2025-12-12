@@ -4,6 +4,7 @@ import { Cmds, ParamNames } from "@/consts";
 import {
   BuildCommandConfig,
   ModifyCommandConfig,
+  StatusCommandConfig,
   StatCommandConfig,
   UpCommandConfig,
   WorkflowCommandConfig,
@@ -45,6 +46,22 @@ describe("command-configs", () => {
       expect(StatCommandConfig.examples).toContain(`orcka ${Cmds.stat}`);
       expect(StatCommandConfig.examples).toContain(`orcka ${Cmds.stat} --dotfile services.dot`);
       expect(StatCommandConfig.examples).toContain(`orcka ${Cmds.stat} --ascii`);
+    });
+  });
+
+  describe("StatusCommandConfig", () => {
+    it("should have correct command name", () => {
+      expect(StatusCommandConfig.name).toBe(Cmds.status);
+    });
+
+    it("should include help argument", () => {
+      expect(StatusCommandConfig.args).toHaveProperty(ParamNames.help);
+      expect(Object.keys(StatusCommandConfig.args)).toHaveLength(1);
+    });
+
+    it("should provide helpful examples", () => {
+      expect(StatusCommandConfig.examples).toContain(`orcka ${Cmds.status}`);
+      expect(StatusCommandConfig.examples).toContain(`orcka ${Cmds.status} --help`);
     });
   });
 
@@ -210,6 +227,7 @@ describe("command-configs", () => {
   describe("configuration consistency", () => {
     const allConfigs = [
       StatCommandConfig,
+      StatusCommandConfig,
       WriteCommandConfig,
       ModifyCommandConfig,
       BuildCommandConfig,
