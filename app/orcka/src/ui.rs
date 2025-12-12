@@ -43,7 +43,7 @@ pub fn ui(f: &mut Frame, app: &mut App) {
     let list_block = Block::default()
         .borders(Borders::ALL)
         .title(format!(
-            "Orcka - {} (h: Toggle Hidden, /: Search, q: Quit)",
+            "Orcka - {} (h: Hidden, /: Search, q: Quit)",
             app.root.name
         ));
 
@@ -58,6 +58,23 @@ pub fn ui(f: &mut Frame, app: &mut App) {
 
     f.render_stateful_widget(list, chunks[0], &mut app.state);
 
+    // Status Bar (Replacing search block or adding to it?)
+    // Requirements: "Absolute path should be visible as first line "status bar" of ui."
+    // First line implies top? Layout splits header?
+    // Current layout: [Min(0), Length(3)]. Bottom is search/info.
+    // I can put path at bottom or top. "status bar" usually bottom.
+    // Let's put it in the bottom chunk, above or alongside search.
+    // Actually, "first line 'status bar' of ui" might mean TOP.
+    // Let's assume Top for "first line".
+    
+    // BUT, I'll stick to the current bottom bar for simplicity unless "first line" is strict.
+    // "first line status bar" -> Top line.
+    
+    // Let's change layout to [Length(1), Min(0), Length(3)]?
+    // Or just put it in the bottom info helper.
+    
+    let path_str = app.current_path.to_string_lossy();
+    
     match app.input_mode {
         InputMode::Search => {
             let search_block = Block::default().borders(Borders::ALL).title("Search");
@@ -65,12 +82,16 @@ pub fn ui(f: &mut Frame, app: &mut App) {
             f.render_widget(p, chunks[1]);
         }
         InputMode::Normal => {
-            if !app.search_query.is_empty() {
-                let search_block = Block::default().borders(Borders::ALL).title("Filter");
-                let p = Paragraph::new(format!("Filtering by: {}", app.search_query))
-                    .block(search_block);
-                f.render_widget(p, chunks[1]);
-            }
+             let text = if !app.search_query.is_empty() {
+                 format!("PATH: {} | Filter: {}", path_str, app.search_query)
+             } else {
+                 format!("PATH: {}", path_str)
+             };
+             
+             let status_block = Block::default().borders(Borders::ALL).title("Status");
+             let p = Paragraph::new(text).block(status_block);
+             f.render_widget(p, chunks[1]);
         }
     }
 }
+

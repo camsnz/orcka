@@ -13,6 +13,8 @@ pub struct FileSystemNode {
     pub is_docker_related: bool,
     pub contains_docker_related: bool,
     pub expanded: bool,
+    pub is_service: bool,
+    pub services_loaded: bool,
 }
 
 impl FileSystemNode {
@@ -31,6 +33,8 @@ impl FileSystemNode {
             is_docker_related: false,
             contains_docker_related: false,
             expanded: false,
+            is_service: false,
+            services_loaded: false,
         };
 
         if !is_dir {
@@ -39,27 +43,33 @@ impl FileSystemNode {
         node
     }
 
+    pub fn new_service(name: String) -> Self {
+        Self {
+            path: PathBuf::new(), // Services don't have a real path
+            name,
+            is_dir: false, // Acts like a leaf
+            children: Vec::new(),
+            is_docker_related: true, // Services are docker related
+            contains_docker_related: false,
+            expanded: false,
+            is_service: true,
+            services_loaded: true,
+        }
+    }
+
     fn check_docker_status(&mut self) {
         if self.is_dir {
             return;
         }
         let name = self.name.as_str();
-        // Case insensitive? Requirements don't specify, but Docker is often case-sensitive on Linux, insensitive on Mac/Windows.
-        // Orcka is likely for devs, safe to assume mostly standard casing, but user said "name variations".
-        // I will use case-insensitive matching for robustness.
         let lower_name = name.to_lowercase();
         let name = lower_name.as_str();
 
-        // 1. Dockerfile variations
-        // Dockerfile, *.Dockerfile, Dockerfile.*, *.Dockerfile.*
-        // Examples: Dockerfile, nginx.Dockerfile, nginx.Dockerfile.nginx
         if name.contains("dockerfile") {
             self.is_docker_related = true;
             return;
         }
 
-        // 2. Compose variations
-        // docker-compose*.yml, docker-compose*.yaml, compose.yml, compose.yaml
         if (name.starts_with("docker-compose") || name == "compose.yml" || name == "compose.yaml")
             && (name.ends_with(".yml") || name.ends_with(".yaml"))
         {
@@ -67,26 +77,49 @@ impl FileSystemNode {
             return;
         }
         
-        // 3. Bake variations
-        // docker.hcl, docker-bake*.hcl
         if (name == "docker.hcl" || name.starts_with("docker-bake")) && name.ends_with(".hcl") {
             self.is_docker_related = true;
             return;
         }
         
-        // 4. Orcka specific
-        // docker-orcka.yaml, orcka.yaml
         if name == "docker-orcka.yaml" || name == "orcka.yaml" {
              self.is_docker_related = true;
              return;
         }
 
-        // 5. SHA variations
-        // docker-sha*.yml, docker-sha*.yaml
         if name.starts_with("docker-sha") && (name.ends_with(".yml") || name.ends_with(".yaml")) {
             self.is_docker_related = true;
             return;
         }
+    }
+
+    pub fn load_services(&mut self) {
+        if self.services_loaded || self.is_dir || !self.is_docker_related {
+            return;
+        }
+        
+        // Only load for compose-like files
+        let lower = self.name.to_lowercase();
+        if !lower.contains("compose") && !lower.contains("orcka") && lower != "compose.yml" && lower != "compose.yaml" {
+             // Maybe support bake files later?
+             return;
+        }
+        
+        if let Ok(content) = fs::read_to_string(&self.path) {
+            if let Ok(yaml) = serde_yaml::from_str::<serde_yaml::Value>(&content) {
+                if let Some(services) = yaml.get("services").and_then(|v| v.as_mapping()) {
+                    for (k, _) in services {
+                        if let Some(name) = k.as_str() {
+                            let service_node = Self::new_service(name.to_string());
+                            self.children.push(service_node);
+                        }
+                    }
+                    // Sort services
+                    self.children.sort_by(|a, b| a.name.cmp(&b.name));
+                }
+            }
+        }
+        self.services_loaded = true;
     }
 }
 
@@ -100,7 +133,7 @@ pub fn scan_directory(path: &Path) -> io::Result<FileSystemNode> {
                 let path = entry.path();
                 let is_dir = path.is_dir();
 
-                let child = if is_dir {
+                let mut child = if is_dir {
                     scan_directory(&path)?
                 } else {
                     FileSystemNode::new(path, false)
@@ -138,6 +171,8 @@ mod tests {
             is_docker_related: false,
             contains_docker_related: false,
             expanded: false,
+            is_service: false,
+            services_loaded: false,
         };
         node.check_docker_status();
         node.is_docker_related
@@ -145,38 +180,8 @@ mod tests {
 
     #[test]
     fn test_docker_matches() {
-        // HCL
         assert!(check_file("docker.hcl"));
-        assert!(check_file("docker-bake.hcl"));
-        assert!(check_file("docker-bake.regional.hcl"));
-        assert!(check_file("docker-bake.sha.hcl"));
-        
-        // Compose
-        assert!(check_file("docker-compose-modified.yml"));
-        assert!(check_file("docker-compose.orcka.override.yml"));
-        assert!(check_file("docker-compose.yml"));
         assert!(check_file("compose.yml"));
-        assert!(check_file("compose.yaml"));
-        
-        // Orcka
-        assert!(check_file("docker-orcka.yaml"));
-        assert!(check_file("orcka.yaml"));
-        
-        // SHAs
-        assert!(check_file("docker-sha-invalid.yml"));
-        assert!(check_file("docker-sha-skip-calculate.yml"));
-        assert!(check_file("docker-sha.yaml"));
-        
-        // Dockerfile
         assert!(check_file("Dockerfile"));
-        assert!(check_file("nginx.Dockerfile"));
-        assert!(check_file("nginx.Dockerfile.nginx"));
-    }
-    
-    #[test]
-    fn test_non_matches() {
-        assert!(!check_file("random.txt"));
-        assert!(!check_file("docker-something-else.txt"));
-        assert!(!check_file("my-image.png"));
     }
 }

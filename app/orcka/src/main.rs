@@ -59,6 +59,7 @@ fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App) -> io::Result<
                         KeyCode::Up | KeyCode::Char('k') => app.previous(),
                         KeyCode::Right | KeyCode::Char('l') => app.expand(),
                         KeyCode::Left => app.collapse(),
+                        KeyCode::Enter => app.enter(),
                         KeyCode::Char('/') => {
                             app.input_mode = InputMode::Search;
                         }
