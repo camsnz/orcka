@@ -1,4 +1,6 @@
 mod app;
+mod formats;
+mod icons;
 mod model;
 mod tree;
 mod ui;
@@ -79,7 +81,7 @@ fn run_app<B: Backend>(terminal: &mut Terminal<B>, app: &mut App) -> io::Result<
                             app.search_push(c);
                         }
                         _ => {}
-                    }
+                    },
                 }
             }
         }

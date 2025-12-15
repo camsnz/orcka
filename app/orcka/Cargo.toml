@@ -10,3 +10,4 @@ walkdir = "2.5"
 fuzzy-matcher = "0.3"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_yaml = "0.9.34"
+regex = "1.11.1"
