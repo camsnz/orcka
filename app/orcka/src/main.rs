@@ -1,4 +1,5 @@
 mod app;
+mod cmds;
 mod formats;
 mod icons;
 mod model;
@@ -6,7 +7,9 @@ mod tree;
 mod ui;
 
 use crate::app::{App, InputMode};
+use crate::cmds::info::{self, InfoArgs};
 use crate::ui::ui;
+use clap::{Parser, Subcommand};
 use crossterm::{
     event::{self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEventKind},
     execute,
@@ -19,7 +22,36 @@ use ratatui::{
 use std::error::Error;
 use std::io;
 
+#[derive(Parser)]
+#[command(name = "orcka")]
+#[command(about = "Orchestration TUI", long_about = None)]
+struct Cli {
+    #[command(subcommand)]
+    command: Option<Commands>,
+}
+
+#[derive(Subcommand)]
+enum Commands {
+    /// Inspect a file and print its dependency graph
+    Info(InfoArgs),
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
+    let cli = Cli::parse();
+
+    match cli.command {
+        Some(Commands::Info(args)) => {
+            info::run(args)?;
+        }
+        None => {
+            run_tui()?;
+        }
+    }
+
+    Ok(())
+}
+
+fn run_tui() -> Result<(), Box<dyn Error>> {
     enable_raw_mode()?;
     let mut stdout = io::stdout();
     execute!(stdout, EnterAlternateScreen, EnableMouseCapture)?;

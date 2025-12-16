@@ -1,4 +1,6 @@
 use regex::Regex;
+use serde::Deserialize;
+use std::collections::HashMap;
 use std::sync::OnceLock;
 
 pub fn is_match(filename: &str) -> bool {
@@ -15,6 +17,27 @@ pub fn is_match(filename: &str) -> bool {
     });
 
     re.is_match(filename)
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Bake {
+    pub target: Option<HashMap<String, Target>>,
+    pub group: Option<HashMap<String, Group>>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Target {
+    pub inherits: Option<Vec<String>>,
+    pub contexts: Option<HashMap<String, String>>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Group {
+    pub targets: Option<Vec<String>>,
+}
+
+pub fn parse(content: &str) -> Result<Bake, hcl::Error> {
+    hcl::from_str(content)
 }
 
 #[cfg(test)]
@@ -51,5 +74,38 @@ mod tests {
         for name in non_matching {
             assert!(!is_match(name), "Expected '{}' not to match", name);
         }
+    }
+
+    #[test]
+    fn test_parse_bake() {
+        let hcl = r#"
+        target "default" {
+            inherits = ["base"]
+        }
+        target "base" {
+            contexts = {
+                src = "target:src"
+            }
+        }
+        group "all" {
+            targets = ["default", "test"]
+        }
+        "#;
+
+        let bake = parse(hcl).unwrap();
+        let targets = bake.target.unwrap();
+
+        assert!(targets.contains_key("default"));
+        assert!(targets.contains_key("base"));
+
+        let default_target = targets.get("default").unwrap();
+        assert!(default_target
+            .inherits
+            .as_ref()
+            .unwrap()
+            .contains(&"base".to_string()));
+
+        let groups = bake.group.unwrap();
+        assert!(groups.contains_key("all"));
     }
 }

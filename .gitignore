@@ -3,3 +3,7 @@ node_modules/
 tmp/
 
 etc/reports
+
+# incremental data
+incremental/
+target/
