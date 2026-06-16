@@ -1,5 +1,5 @@
-use crate::model::{scan_directory, FileSystemNode};
-use crate::tree::{NodeStyle, TreeAction, TreeCallbacks, TreeState};
+use crate::model::{FileSystemNode, scan_directory};
+use crate::tui::tree::{NodeStyle, TreeAction, TreeCallbacks, TreeState};
 use ratatui::style::Color;
 use std::path::PathBuf;
 
@@ -17,9 +17,10 @@ pub struct App {
 
 impl App {
     pub fn new(path: PathBuf) -> Self {
-        let root = scan_directory(&path).unwrap_or_else(|_| FileSystemNode::new(path.clone(), true));
+        let root =
+            scan_directory(&path).unwrap_or_else(|_| FileSystemNode::new(path.clone(), true));
         let tree_state = TreeState::new(root);
-        
+
         let mut app = Self {
             current_path: path,
             tree_state,
@@ -53,7 +54,9 @@ impl App {
     pub fn expand(&mut self) {
         // Need mutable access to both tree_state and callbacks logic
         // First, check if we need lazy loading
-        if let Some(crate::tree::TreeItem::Node(path)) = self.tree_state.selected_item().cloned() {
+        if let Some(crate::tui::tree::TreeItem::Node(path)) =
+            self.tree_state.selected_item().cloned()
+        {
             if let Some(node) = self.tree_state.get_node_mut(&path) {
                 // Lazy load services for compose files
                 if !node.is_dir && node.is_docker_related && !node.services_loaded {
@@ -61,7 +64,7 @@ impl App {
                 }
             }
         }
-        
+
         let callbacks = self.clone_callbacks();
         // Use a local struct that implements TreeCallbacks for the expand call
         let mut expand_callbacks = ExpandCallbacks { inner: callbacks };
@@ -77,7 +80,7 @@ impl App {
         // Handle enter based on current selection
         if let Some(item) = self.tree_state.selected_item().cloned() {
             match item {
-                crate::tree::TreeItem::ParentDir => {
+                crate::tui::tree::TreeItem::ParentDir => {
                     if let Some(parent) = self.current_path.parent() {
                         let parent_path = parent.to_path_buf();
                         if let Ok(new_root) = scan_directory(&parent_path) {
@@ -88,14 +91,14 @@ impl App {
                         }
                     }
                 }
-                crate::tree::TreeItem::Node(path) => {
+                crate::tui::tree::TreeItem::Node(path) => {
                     // Check if it's a directory
                     let should_navigate = if let Some(node) = self.tree_state.get_node(&path) {
                         node.is_dir
                     } else {
                         false
                     };
-                    
+
                     if should_navigate {
                         if let Some(node) = self.tree_state.get_node(&path) {
                             let new_path = node.path.clone();

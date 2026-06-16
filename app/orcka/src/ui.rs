@@ -1,10 +1,10 @@
-use crate::app::{App, InputMode};
+use crate::app::App;
 use crate::model::FileSystemNode;
-use crate::tree::TreeView;
+use crate::tui::tree::TreeView;
 use ratatui::Frame;
 use ratatui::layout::{Constraint, Direction, Layout};
 use ratatui::style::{Color, Modifier, Style};
-use ratatui::widgets::{Block, Borders, Paragraph, StatefulWidget};
+use ratatui::widgets::{Block, Borders, StatefulWidget};
 
 pub fn ui(f: &mut Frame, app: &mut App) {
     let chunks = Layout::default()

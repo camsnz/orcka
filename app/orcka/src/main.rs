@@ -4,6 +4,7 @@ mod formats;
 mod icons;
 mod model;
 mod tree;
+mod tui;
 mod ui;
 
 use crate::app::{App, InputMode};
@@ -13,11 +14,11 @@ use clap::{Parser, Subcommand};
 use crossterm::{
     event::{self, DisableMouseCapture, EnableMouseCapture, Event, KeyCode, KeyEventKind},
     execute,
-    terminal::{disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen},
+    terminal::{EnterAlternateScreen, LeaveAlternateScreen, disable_raw_mode, enable_raw_mode},
 };
 use ratatui::{
-    backend::{Backend, CrosstermBackend},
     Terminal,
+    backend::{Backend, CrosstermBackend},
 };
 use std::error::Error;
 use std::io;
